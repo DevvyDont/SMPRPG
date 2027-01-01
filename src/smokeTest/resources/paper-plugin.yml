@@ -1,0 +1,15 @@
+name: SMPRPGSmokeTest
+version: '1'
+main: xyz.devvydont.smprpg.smoketest.SmokeTestPlugin
+api-version: '26.4.1'
+description: Checks SMPRPG inside a throwaway server. Never install this on a real one.
+dependencies:
+  server:
+    SMPRPG:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    CraftEngine:
+      load: BEFORE
+      required: true
+      join-classpath: true

@@ -1,3 +1,6 @@
+import java.time.Duration
+import xyz.jpenilla.runpaper.task.RunServer
+
 plugins {
     id 'java'
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.22"
@@ -61,6 +64,13 @@ dependencies {
 
 }
 
+// Checks that run inside a real server. See docs/testing.md.
+sourceSets {
+    smokeTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
 def targetJavaVersion = 25
 java {
     def javaVersion = JavaVersion.toVersion(targetJavaVersion)
@@ -86,7 +96,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks {
     shadowJar {
-        def isDevRun = project.hasProperty("dev") || gradle.startParameter.taskNames.any { it.contains("runServer") }
+        def isDevRun = project.hasProperty("dev") || gradle.startParameter.taskNames.any { it.contains("runServer") || it.contains("smokeTest") }
         if (!isDevRun) {
             relocate("kotlin", "xyz.devvydont.libs.kotlin")
             relocate("kotlinx", "xyz.devvydont.libs.kotlinx")
@@ -99,6 +109,60 @@ tasks {
         minecraftVersion("26.4.1")
         jvmArgs("-XX:+UseParallelGC")
     }
+}
+
+def smokeServer = layout.buildDirectory.dir('smoke-server')
+
+tasks.register('smokeTestJar', Jar) {
+    from sourceSets.smokeTest.output
+    archiveBaseName = 'SMPRPGSmokeTest'
+    destinationDirectory = layout.buildDirectory.dir('smoke-libs')
+}
+
+// Starts from a clean server each time, using the plugins and CraftEngine content of the normal test server. Downloaded
+// libraries are kept because unpacking them is slow.
+tasks.register('prepareSmokeServer', Sync) {
+    from('run/plugins') {
+        include '*.jar', 'CraftEngine/**', 'BetterModel/**'
+        exclude 'CraftEngine/generated/**', 'CraftEngine/data.db*', 'BetterModel/players/**', 'BetterModel/build.zip'
+        into 'plugins'
+    }
+    from('src/smokeTest/server')
+    into smokeServer
+    preserve { include 'libraries/**', 'versions/**', 'cache/**' }
+    // Gradle doesn't notice the files a server leaves behind, and old results would count as new ones.
+    outputs.upToDateWhen { false }
+}
+
+def smokeBoot = { String taskName, String resultFile, Object previous ->
+    tasks.register(taskName, RunServer) {
+        dependsOn previous
+        minecraftVersion('26.4.1')
+        runDirectory = smokeServer
+        pluginJars(tasks.named('shadowJar').flatMap { it.archiveFile }, tasks.named('smokeTestJar').flatMap { it.archiveFile })
+        args '--nogui'
+        timeout = Duration.ofMinutes(10)
+        doFirst { delete smokeServer.get().file(resultFile) }
+        doLast {
+            def results = smokeServer.get().file(resultFile).asFile
+            def lines = results.exists() ? results.readLines() : []
+            lines.each { logger.lifecycle(it) }
+            if (lines.isEmpty() || lines.last() != 'FINISHED') {
+                throw new GradleException("The smoke test server stopped early. See ${smokeServer.get()}/logs/latest.log")
+            }
+            if (lines.any { it.startsWith('FAIL') }) {
+                throw new GradleException("Smoke tests failed. See ${smokeServer.get()}/logs/latest.log")
+            }
+        }
+    }
+}
+def smokeTestFirstBoot = smokeBoot('smokeTestFirstBoot', 'smoke-first-boot.txt', 'prepareSmokeServer')
+def smokeTestRestart = smokeBoot('smokeTestRestart', 'smoke-restart.txt', smokeTestFirstBoot)
+
+tasks.register('smokeTest') {
+    group = 'verification'
+    description = 'Boots a throwaway server twice and checks gameplay, menus and saving on it.'
+    dependsOn smokeTestRestart
 }
 
 tasks.register('zipResourcePack', Zip) {
