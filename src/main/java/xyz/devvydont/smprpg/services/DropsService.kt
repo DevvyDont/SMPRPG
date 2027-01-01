@@ -45,8 +45,6 @@ import xyz.devvydont.smprpg.util.persistence.PDCAdapters
 import xyz.devvydont.smprpg.util.tasks.VoidProtectionTask
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.ExecutionException
 import java.util.function.Consumer
 import kotlin.math.min
 
@@ -84,8 +82,7 @@ class DropsService : IService, Listener {
     // A timestamp on when this drop should expire from the world and disappear. Varying rarity items have different times.
     private val dropExpireKey: NamespacedKey
 
-    private val expiredItemQueue = CopyOnWriteArrayList<Item>()
-    private var itemsToUpdateQueue = CopyOnWriteArrayList<Item>()
+    private val itemsToUpdateQueue = ArrayDeque<Item>()
 
     // A task that cleans up items.
     private var itemCleanupTask: BukkitRunnable? = null
@@ -319,43 +316,22 @@ class DropsService : IService, Listener {
                 dropAnnouncementQueue.removeFirst()
             }
         }
-        dropAnnouncementTask!!.runTaskTimerAsynchronously(plugin, TickTime.INSTANTANEOUSLY, TickTime.HALF_SECOND)
+        dropAnnouncementTask!!.runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, TickTime.HALF_SECOND)
 
-        // A synchronous cleanup job for items that are considered expired. Our async task is in charge of populating
-        // the list of stale items for us. The reason for this is so we can async observe items without lagging the TPS.
+        // Updates the nametags of items that the timer below has queued, spread over several ticks.
         itemCleanupTask = object : BukkitRunnable() {
             override fun run() {
-                // Update any items that were flagged as needing it. We should only be allowed to do this ~1,000 times
-                // on a single tick, so hard cap the amount of items we do.
-                var toProcess = ArrayList(itemsToUpdateQueue)
-                if (toProcess.size > 1000) {
-                    toProcess = ArrayList(toProcess.subList(0, 1000))
-                    itemsToUpdateQueue =
-                        CopyOnWriteArrayList<Item>(itemsToUpdateQueue.subList(1000, itemsToUpdateQueue.size))
-                } else {
-                    itemsToUpdateQueue.clear()
-                }
+                repeat(min(itemsToUpdateQueue.size, MAX_ITEM_UPDATES_PER_TICK)) {
+                    val item = itemsToUpdateQueue.removeFirst()
 
-                for (item in toProcess) {
                     // Common items don't display a tag.
                     if (blueprint(item.itemStack).getRarity(item.itemStack) == ItemRarity.COMMON) {
                         item.isCustomNameVisible = false
-                        continue
+                        return@repeat
                     }
 
                     val itemName = generateItemName(item)
                     item.customName(itemName)
-                }
-
-                // Simple. Delete any items in the queue.
-                for (item in expiredItemQueue.stream().toList()) {
-                    // We need to try except this because it can fail. It's not a serious issue though.
-                    try {
-                        item.remove()
-                        expiredItemQueue.remove(item)
-                    } catch (e: Exception) {
-                        SMPRPG.plugin.logger.warning(e.message)
-                    }
                 }
             }
         }
@@ -367,22 +343,10 @@ class DropsService : IService, Listener {
                 val now = System.currentTimeMillis()
 
                 // We are about to refresh the queue so clear it.
-                expiredItemQueue.clear()
                 itemsToUpdateQueue.clear()
 
-
-                var entities: MutableList<Item>? = null
-                try {
-                    entities = Bukkit.getScheduler().callSyncMethod(SMPRPG.plugin) { allLoadedItems }.get()
-                } catch (e: InterruptedException) {
-                    SMPRPG.plugin.logger.warning("Item cleanup query task was interrupted. " + e.message)
-                } catch (e: ExecutionException) {
-                    SMPRPG.plugin.logger.warning("Item cleanup query task ran into an error. " + e.message)
-                }
-                if (entities == null) return
-
                 // Loop through every item loaded on the server currently.
-                for (item in entities) {
+                for (item in allLoadedItems) {
                     // If this item doesn't have the expiry tag, we can't do anything with it
 
                     if (!hasExpiryTimestamp(item)) continue
@@ -390,7 +354,7 @@ class DropsService : IService, Listener {
                     // This item has an expiry time, see if it has expired, if it has then removed it
                     val expiresAt = getExpiryTimestamp(item)
                     if (expiresAt < now) {
-                        expiredItemQueue.add(item)
+                        item.remove()
                         continue
                     }
                     itemsToUpdateQueue.add(item)
@@ -398,7 +362,7 @@ class DropsService : IService, Listener {
             }
         }
 
-        itemTimerTask!!.runTaskTimerAsynchronously(plugin, 0, TickTime.seconds(1))
+        itemTimerTask!!.runTaskTimer(plugin, 0, TickTime.seconds(1))
 
         VoidProtectionTask().runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, TickTime.TICK)
     }
@@ -595,7 +559,7 @@ class DropsService : IService, Listener {
         // If this entity has a damage map go through all participants and add them to the involved players
         if (entity is IDamageTrackable)
             for (entry in entity.getDamageTracker().getPlayerDamageTracker().entries)  // Add this player damage to max hp ratio
-                involvedPlayers.put(entry.key, min(entry.value / entity.getMaxHp(), 1.0))
+                involvedPlayers.merge(entry.key, min(entry.value / entity.getMaxHp(), 1.0), ::maxOf)
 
         // Loop through every involved player
         for (entry in involvedPlayers.entries) {
@@ -617,8 +581,8 @@ class DropsService : IService, Listener {
 
             // Loop through all the droppable items from the entity
             val drops = entity.itemDrops
-            if (drops == null || drops.isEmpty())
-                return
+            if (drops.isNullOrEmpty())
+                continue
 
             for (drop in drops) {
                 val allInvolvedPlayersDrops: MutableList<ItemStack> = ArrayList<ItemStack>()
@@ -797,6 +761,8 @@ class DropsService : IService, Listener {
         }
 
         val rarityToTeam: MutableMap<ItemRarity, Team> = HashMap<ItemRarity, Team>()
+
+        private const val MAX_ITEM_UPDATES_PER_TICK = 1000
 
         val allLoadedItems: MutableList<Item>
             get() {

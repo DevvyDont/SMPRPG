@@ -188,7 +188,7 @@ public class AttributeUtil {
             for (var enchantmentAttribute : attributeContainer.getHeldAttributes())
                 modifiers.put(
                         enchantmentAttribute.attribute,
-                        new SourcedAttributeModifier(enchantmentAttribute.asModifier(AttributeModifierType.ENCHANTMENT.keyForItem(nameKey), attributeItem.getActiveSlot()), AttributeModifierType.ENCHANTMENT)
+                        new SourcedAttributeModifier(enchantmentAttribute.asModifier(AttributeModifierType.ENCHANTMENT.keyForItem(nameKey, enchantment.getKey().value()), attributeItem.getActiveSlot()), AttributeModifierType.ENCHANTMENT)
                 );
         }
 

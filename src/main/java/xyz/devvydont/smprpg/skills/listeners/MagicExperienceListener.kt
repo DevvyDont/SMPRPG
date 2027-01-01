@@ -126,8 +126,7 @@ class MagicExperienceListener : Listener {
         // Set a base experience earning for this enchant. At the start it is just the level of enchant we are performing.
         var exp = 100
         val customEnchant = SMPRPG.getService(EnchantmentService::class.java).getEnchantment(event.enchant)!!
-        customEnchant.level = event.level
-        exp += customEnchant.magicExperience
+        exp += customEnchant.getMagicExperience(event.level)
 
         // Magic multiplier if the item has a power rating
         var multiplier = 1.0

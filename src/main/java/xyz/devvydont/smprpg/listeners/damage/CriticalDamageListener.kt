@@ -1,5 +1,6 @@
 package xyz.devvydont.smprpg.listeners.damage
 
+import kotlin.math.max
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.Particle
@@ -46,9 +47,9 @@ class CriticalDamageListener : ToggleableListener() {
     private fun onCriticalArrowConditionMeet(event: EntityShootBowEvent) {
 
         // Skip non-arrows
-        if (event.getEntity() !is AbstractArrow)
+        if (event.projectile !is AbstractArrow)
             return
-        val arrow = event.entity as AbstractArrow
+        val arrow = event.projectile as AbstractArrow
 
         // All arrow shot at full force are critical.
         if (event.force >= CRITICAL_ARROW_FORCE_THRESHOLD)
@@ -180,6 +181,16 @@ class CriticalDamageListener : ToggleableListener() {
     }
 
     /**
+     * Rolls the tier of a hit that is already known to be critical. Every full 100% of critical chance guarantees a
+     * tier, and the remainder is the chance of one more. The result is at least 1, since the critical itself was rolled before.
+     */
+    private fun rollCriticalTier(criticalChance: Double): Int {
+        val guaranteedTiers = floor(criticalChance / 100)
+        val bonusTier = if (Math.random() < criticalChance / 100 - guaranteedTiers) 1 else 0
+        return max(1, guaranteedTiers.toInt() + bonusTier)
+    }
+
+    /**
      * Implements the damage increase that is added when a critical happens. This is one of the last steps in damage
      * calculation, as critical damage just multiplies the end resulting damage.
      * @param event The [CustomEntityDamageByEntityEvent] that contains the necessary context for us.
@@ -200,19 +211,12 @@ class CriticalDamageListener : ToggleableListener() {
             val critChance = instance.getAttribute(living, AttributeWrapper.CRITICAL_CHANCE)
             val crit = instance.getAttribute(living, AttributeWrapper.CRITICAL_DAMAGE)
 
-            var bonusRolls = 1.0
-            if (critChance != null) {
-                bonusRolls = floor(critChance.value / 100)
-                if (Math.random() < ((critChance.value / 100.0) - bonusRolls))
-                    bonusRolls += 1.0
-            }
-
             // Communicate the crit "tier" to the popup system so it can escalate the visuals.
-            event.criticalTier = bonusRolls.toInt()
+            event.criticalTier = rollCriticalTier(critChance?.value ?: 0.0)
 
             // Only update if they have the attribute, and remember it is an unformatted percentage **boost**.
             if (crit != null)
-                multiplier = 1.0 + ((crit.getValue() / 100.0) * bonusRolls)
+                multiplier = 1.0 + ((crit.getValue() / 100.0) * event.criticalTier)
 
             // Add a transient attack cooldown modifier if the entity is airborne when attacking, and multiply the multiplier by 1.15x
             if (!living.isOnGround) {

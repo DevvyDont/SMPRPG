@@ -51,7 +51,11 @@ class OneForAllArtificeEnchantment(id: String) : CustomEnchantment(id), Attribut
     override val attributeModifierType : AttributeModifierType get() = AttributeModifierType.ENCHANTMENT
     override fun getHeldAttributes() : MutableCollection<AttributeEntry?>? {
         return mutableListOf(
-            MultiplicativeAttributeEntry(AttributeWrapper.STRENGTH, 10.0)
+            MultiplicativeAttributeEntry(AttributeWrapper.STRENGTH, STRENGTH_MULTIPLIER - 1) // Added on top of the base value.
         )
+    }
+
+    private companion object {
+        const val STRENGTH_MULTIPLIER = 10.0
     }
 }

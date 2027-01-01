@@ -42,7 +42,7 @@ class ProficientEnchantment(id: String) : CustomEnchantment(id), AttributeEnchan
         )
     }
 
-    override val magicExperience: Int get() = level * 200 * (1 + (level * 4 / maxLevel))
+    override fun getMagicExperience(level: Int): Int = level * 200 * (1 + (level * 4 / maxLevel))
 
     companion object {
         fun getProficiency(level: Int): Int { return level * 5 }
