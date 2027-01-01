@@ -33,6 +33,7 @@ import xyz.devvydont.smprpg.listeners.nametag.NameTagListener
 import xyz.devvydont.smprpg.loot.LootListener
 import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.services.*
+import xyz.devvydont.smprpg.trading.VillagerTradeListener
 import xyz.devvydont.smprpg.skills.CraftEngineLevelerProvider
 import xyz.devvydont.smprpg.util.animations.AnimationService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -145,6 +146,7 @@ class SMPRPG : JavaPlugin() {
         generalListeners.add(CatPufferfishPoisonListener())  // Feeding our pufferfish to a cat poisons it.
         generalListeners.add(NameTagListener())  // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
         generalListeners.add(ToolListeners())  // Listens for events related to tool progression/management
+        generalListeners.add(VillagerTradeListener())  // Replaces vanilla villager trades with our own.
 
         // Uncomment this if you want some debugging events.
 //        generalListeners.add(new DebuggingListeners());  // Enables some debugging functionality.
