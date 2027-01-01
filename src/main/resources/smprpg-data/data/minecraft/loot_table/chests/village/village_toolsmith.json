@@ -3,20 +3,18 @@
   "pools": [
     {
       "_comment": "SCROLL ROLLS",
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "#smprpg:village_house_enchantments"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#smprpg:village_house_enchantments"
+          },
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "_comment": "COIN ROLLS",
@@ -24,33 +22,36 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 99
               }
             },
             {
+              "type": "minecraft:limit_count",
               "limit": {
-                "type": "minecraft:uniform",
-                "max": 80.0,
-                "min": 20.0
-              },
-              "function": "minecraft:limit_count"
+                "max": 80,
+                "min": 20
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 80.0,
-                "min": 20.0
-              },
-              "function": "minecraft:set_count"
+                "max": 80,
+                "min": 20
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "copper_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "copper_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -58,19 +59,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 8.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+                "max": 8,
+                "min": 2
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "silver_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "silver_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -81,70 +86,62 @@
           "weight": 12
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:diamond"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 5.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 5,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:iron_ingot",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:gold_ingot"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:bread",
           "weight": 15
         },
@@ -155,32 +152,28 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:coal"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:stick",
           "weight": 20
         },
@@ -192,8 +185,8 @@
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 8.0,
-        "min": 3.0
+        "max": 8,
+        "min": 3
       }
     }
   ],

@@ -3,20 +3,18 @@
   "pools": [
     {
       "_comment": "SCROLL ROLLS",
-      "bonus_rolls": 1.0,
+      "bonus_rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "#smprpg:aether_magic_loot_enchantments"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#smprpg:aether_magic_loot_enchantments"
+          },
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "_comment": "REPAIR CORE ROLLS",
@@ -24,33 +22,36 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 1
               }
             },
             {
+              "type": "minecraft:limit_count",
               "limit": {
-                "type": "minecraft:uniform",
-                "max": 1.0,
-                "min": 1.0
-              },
-              "function": "minecraft:limit_count"
+                "max": 1,
+                "min": 1
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 1.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 1,
+                "min": 1
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rare_repair_core"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "rare_repair_core"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -58,33 +59,36 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 1
               }
             },
             {
+              "type": "minecraft:limit_count",
               "limit": {
-                "type": "minecraft:uniform",
-                "max": 1.0,
-                "min": 1.0
-              },
-              "function": "minecraft:limit_count"
+                "max": 1,
+                "min": 1
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 1.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 1,
+                "min": 1
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "uncommon_repair_core"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "uncommon_repair_core"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -95,96 +99,112 @@
           "weight": 15
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "_comment": "RUNE ROLLS",
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_blank"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_blank"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 50
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_potential"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_potential"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_ambition"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_ambition"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_memorization"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_memorization"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_greed"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_greed"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_insight"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_insight"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_fortuity"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_fortuity"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "rune_divinity"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "rune_divinity"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 30
         },
@@ -193,31 +213,35 @@
           "weight": 50
         }
       ],
-      "rolls": 2.0
+      "rolls": 2
     },
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 4.0,
-        "min": 2.0
+        "max": 4,
+        "min": 2
       },
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "ambrosium"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "ambrosium"
+                }
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 6.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+                "max": 6,
+                "min": 2
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -225,19 +249,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "zanite"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "zanite"
+                }
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 3,
+                "min": 1
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -245,19 +273,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "raw_platinum"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "raw_platinum"
+                }
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 2,
+                "min": 1
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -265,19 +297,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "raw_palladium"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "raw_palladium"
+                }
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 2,
+                "min": 1
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -285,12 +321,14 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "gravitite_shards"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "gravitite_shards"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 3
         }
@@ -302,33 +340,36 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 99
               }
             },
             {
+              "type": "minecraft:limit_count",
               "limit": {
-                "type": "minecraft:uniform",
-                "max": 32.0,
-                "min": 4.0
-              },
-              "function": "minecraft:limit_count"
+                "max": 32,
+                "min": 4
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 32.0,
-                "min": 4.0
-              },
-              "function": "minecraft:set_count"
+                "max": 32,
+                "min": 4
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "copper_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "copper_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -336,19 +377,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 16.0,
-                "min": 4.0
-              },
-              "function": "minecraft:set_count"
+                "max": 16,
+                "min": 4
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "silver_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "silver_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -356,19 +401,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 2,
+                "min": 1
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "gold_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "gold_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -379,7 +428,7 @@
           "weight": 12
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ],
   "random_sequence": "smprpg:chests/aether/fountain/small_fountain"

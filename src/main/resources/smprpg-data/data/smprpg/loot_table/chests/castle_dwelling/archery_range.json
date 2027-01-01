@@ -7,16 +7,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "#smprpg:archery_loot_enchantments"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_randomly",
+            "options": "#smprpg:archery_loot_enchantments"
+          },
           "name": "minecraft:book"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "_comment": "COIN ROLLS",
@@ -24,33 +22,36 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_components",
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 99
               }
             },
             {
+              "type": "minecraft:limit_count",
               "limit": {
-                "type": "minecraft:uniform",
-                "max": 80.0,
-                "min": 20.0
-              },
-              "function": "minecraft:limit_count"
+                "max": 80,
+                "min": 20
+              }
             },
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 80.0,
-                "min": 20.0
-              },
-              "function": "minecraft:set_count"
+                "max": 80,
+                "min": 20
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "copper_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "copper_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -58,19 +59,23 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_count",
               "add": true,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 8.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+                "max": 8,
+                "min": 2
+              }
             },
             {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "silver_coin"}}
+              "type": "minecraft:set_custom_data",
+              "tag": {
+                "PublicBukkitValues": {
+                  "smprpg:item-type": "silver_coin"
+                }
+              }
             }
           ],
           "name": "minecraft:poisonous_potato",
@@ -78,12 +83,14 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "gold_coin"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "gold_coin"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 1
         },
@@ -92,79 +99,85 @@
           "weight": 12
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 2.0,
-        "min": 1.0
+        "max": 2,
+        "min": 1
       },
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [],
+          "modifier": [],
           "name": "minecraft:bow",
           "weight": 20
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "iron_bow"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "iron_bow"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 10
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "copper_bow"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "copper_bow"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "mithril_bow"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "mithril_bow"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": {"PublicBukkitValues": {"smprpg:item-type": "titanium_bow"}}
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": {
+              "PublicBukkitValues": {
+                "smprpg:item-type": "titanium_bow"
+              }
             }
-          ],
+          },
           "name": "minecraft:poisonous_potato",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "add": false,
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 48.0,
-                "min": 16.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 48,
+              "min": 16
             }
-          ],
+          },
           "name": "minecraft:arrow",
           "weight": 90
         }
