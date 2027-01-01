@@ -33,6 +33,9 @@ object VillagerTradePools {
     private const val STANDARD = 12
     private const val SCARCE = 3
 
+    /** In gold coins. Each tool a villager offers rolls its own price. */
+    private val TITANIUM_TOOL_PRICE = 15..25
+
     private val TOOL_LOOT_ENCHANTMENTS = TagKey.create(RegistryKey.ENCHANTMENT, Key.key("smprpg", "tool_loot_enchantments"))
     private val TOOL_UTILITY_ENCHANTMENTS = TagKey.create(RegistryKey.ENCHANTMENT, Key.key("smprpg", "tool_utility_enchantments"))
 
@@ -121,7 +124,7 @@ object VillagerTradePools {
             exchanges(custom(CustomItemType.TITANIUM_INGOT, 8), gold(1), 30)
         )),
         VillagerTradePool(4, toolSet(
-            gold(1), 30, CustomItemType.TITANIUM_AXE, CustomItemType.TITANIUM_HATCHET, CustomItemType.TITANIUM_HOE,
+            gold(TITANIUM_TOOL_PRICE), 30, CustomItemType.TITANIUM_AXE, CustomItemType.TITANIUM_HATCHET, CustomItemType.TITANIUM_HOE,
             CustomItemType.TITANIUM_PICKAXE, CustomItemType.TITANIUM_SHOVEL
         ) + REPAIR_CORE)
     )
@@ -170,6 +173,7 @@ object VillagerTradePools {
     private fun emeralds(amount: Int) = plain(Material.EMERALD, amount)
     private fun silver(amount: Int) = custom(CustomItemType.SILVER_COIN, amount)
     private fun gold(amount: Int) = custom(CustomItemType.GOLD_COIN, amount)
+    private fun gold(amounts: IntRange): () -> ItemStack = { gold(amounts.random())() }
 
     /** An everyday exchange whose price barely moves with demand. */
     private fun exchanges(cost: () -> ItemStack, payment: () -> ItemStack, experience: Int, maxUses: Int = STANDARD): VillagerOffer {
