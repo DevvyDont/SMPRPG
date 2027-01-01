@@ -40,7 +40,7 @@ Large refactors without tests would be guesswork.
 
 ## M1. Bug fixes and cleanup
 
-- [ ] Fix everything marked M1 in the audit, starting with the duplication, item loss and `/peek` problems. Each fix gets a test
+- [ ] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. Each fix gets a test
       where M0 makes that possible.
 - [ ] Delete unused code and files, `pom.xml`, and unmodified CraftEngine files.
 - [ ] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.

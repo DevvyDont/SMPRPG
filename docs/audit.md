@@ -107,12 +107,11 @@ There are no tests, and 155 compiler warnings against a stated goal of zero.
 
 | Problem | Where | Confidence | Fix |
 |---|---|---|---|
-| Any player can use `/peek` to see another player's inventory and ender chest | `commands/inventory/CommandPeek.java` | Checked | M1 |
 | Non-player entities entering an Aether portal outside the overworld throw an error | `block/behaviors/PortalBlockBehavior.kt:94` | Checked | M1 |
 | Lumbering breaks logs inside protected regions | `listeners/block/MultiBlockBreakListener.kt:116` | Traced | M1 |
 | Every fireball cast leaves a timer running forever | `items/listeners/AbilityCastingListener.kt:77` | Checked | M1 |
 | Crop critter and loot services are registered twice | `services/CropCritterService.kt:40`, `LootService.kt:64` | Checked | M1 |
-| Any player can use `/wardrobe <player>` on someone else | `commands` | Traced | M1 |
+| Any player can use `/wardrobe <player>` on someone else | `commands` | Traced | Decide |
 | Distance checks across worlds throw errors | `CropCritterService.kt:55`, `SeaCreature.java:120` | Checked, Traced | M1 |
 | Item drop tasks read items and share queues off the main thread | `services/DropsService.kt:310` | Checked | M1 |
 | Mob setup runs twice for some spawns | `services/EntityService.kt:654` | Checked | M2 |
