@@ -1,9 +1,35 @@
 {
   "attributes": {
-	"minecraft:audio/ambient_sounds": {
-	  "loop": "minecraft:ambient.warped_forest.loop"
-	},
-    "minecraft:gameplay/monsters_burn": false
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.warped_forest.loop",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/music_volume": 0.0,
+    "minecraft:gameplay/monsters_burn": false,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [],
+          "misc": [],
+          "monster": [],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#817770",
+    "minecraft:visual/sky_color": "#b9b9b9",
+    "minecraft:visual/water_fog_color": "#5f61b2"
   },
   "carvers": [
     "minecraft:cave",
@@ -12,21 +38,10 @@
   ],
   "downfall": 0.8,
   "effects": {
-    "dry_foliage_color": 10528412,
-    "fog_color": 8484720,
-    "foliage_color": 7121020,
-    "grass_color": 7121020,
-    "mood_sound": {
-      "block_search_extent": 8,
-      "offset": 2.0,
-      "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000
-    },
-    "music": [],
-    "music_volume": 0.0,
-    "sky_color": 12171705,
-    "water_color": 2382845,
-    "water_fog_color": 6250930
+    "dry_foliage_color": "#a0a69c",
+    "foliage_color": "#6ca87c",
+    "grass_color": "#6ca87c",
+    "water_color": "#245bfd"
   },
   "features": [
     [],
@@ -90,16 +105,5 @@
     ]
   ],
   "has_precipitation": true,
-  "spawn_costs": {},
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [],
-    "misc": [],
-    "monster": [],
-    "underground_water_creature": [],
-    "water_ambient": [],
-    "water_creature": []
-  },
   "temperature": 0.7
 }

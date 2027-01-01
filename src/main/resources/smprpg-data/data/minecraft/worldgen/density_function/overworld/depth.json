@@ -1,11 +1,12 @@
 {
   "type": "minecraft:add",
-  "argument1": {
-    "type": "minecraft:y_clamped_gradient",
+  "left": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": -48,
     "from_value": 1.5,
-    "from_y": -48,
-    "to_value": -1.5,
-    "to_y": 384
+    "to_coordinate": 384,
+    "to_value": -1.5
   },
-  "argument2": "minecraft:overworld/offset"
+  "right": "minecraft:overworld/offset"
 }

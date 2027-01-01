@@ -3,17 +3,15 @@
   "criteria": {
     "crystal_island": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "smprpg:crystal_island"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "smprpg:crystal_island"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }
