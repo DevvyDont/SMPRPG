@@ -140,6 +140,9 @@ class MenuContainer(player: Player, private val blueprint: IItemContainer, priva
         this.playInvalidAnimation()
     }
 
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
+        slotIndex in INVENTORY_SLOTS && !isIllegalStorageItem(item)
+
     private fun isBorderDecoration(item: ItemStack): Boolean =
         item.type == Material.BLACK_STAINED_GLASS_PANE
             || item.type == Material.RED_STAINED_GLASS_PANE

@@ -15,8 +15,10 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.ClickType
+import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
@@ -150,6 +152,14 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
             return
         }
 
+        // A double click gathers matching items from every slot, previews and buttons included, and an offhand swap
+        // skips the checks menus run on the clicked item. Menus can't make either safe, so neither ever goes through.
+        val isUnsafeClick = event.click == ClickType.DOUBLE_CLICK
+            || event.click == ClickType.SWAP_OFFHAND
+            || event.action == InventoryAction.COLLECT_TO_CURSOR
+        if (isUnsafeClick)
+            event.isCancelled = true
+
         // Here we use the raw slot index instead of the slot index.
         // This is because buttons should only be inside the menu inventory.
         // The index returned by event.getSlot() is relative to the clicked inventory.
@@ -161,7 +171,31 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
             return
         }
 
+        if (isUnsafeClick)
+            return
+
         this.handleInventoryClicked(event)
+    }
+
+    /**
+     * Blocks drags that touch any menu slot that doesn't accept the dragged item. Without this, items can be left in
+     * slots that are never returned to the player.
+     */
+    @EventHandler
+    fun onInventoryDragged(event: InventoryDragEvent) {
+        if (event.inventory != this.inventory)
+            return
+
+        val menuSlots = event.rawSlots.filter { it < this.inventory.size }
+        if (menuSlots.isEmpty())
+            return
+
+        if (menuSlots.any { !this.canDragInto(it, event.oldCursor) }) {
+            event.isCancelled = true
+            return
+        }
+
+        this.handleInventoryDragged(event)
     }
 
     @EventHandler
@@ -195,6 +229,18 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
      * Called when a non button slot is clicked on the menu.
      */
     protected open fun handleInventoryClicked(event: InventoryClickEvent) {
+    }
+
+    /**
+     * Whether the player may drag an item into a menu slot. Menus that let players place items should override this
+     * with the same rules that they apply to clicks.
+     */
+    protected open fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = false
+
+    /**
+     * Called when an allowed drag places items in the menu.
+     */
+    protected open fun handleInventoryDragged(event: InventoryDragEvent) {
     }
 
     /**
@@ -244,6 +290,11 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
      */
     protected fun giveItemToPlayer(slotIndex: Int, shouldDropOnGround: Boolean) {
         val itemStack = this.inventory.getItem(slotIndex) ?: return
+
+        if (this.player.isDead) {
+            giveItemToPlayer(itemStack)
+            return
+        }
 
         // Give the maximum amount of items to the player.
         val overflowItems = this.player.inventory.addItem(itemStack).values
@@ -547,11 +598,17 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     }
 
     /**
-     * Attempts to add the specified item to the players inventory.
+     * Attempts to add the specified item to the players inventory. Dead players get it dropped where they died, because
+     * their drops are already decided and their inventory is about to be deleted.
      * 
      * @param item The item to give to the player.
      */
     protected fun giveItemToPlayer(item: ItemStack) {
+        if (this.player.isDead) {
+            this.player.world.dropItemNaturally(this.player.location, item)
+            return
+        }
+
         val overflow = this.player.inventory.addItem(item)
         for (overflowItem in overflow.entries) {
             this.player.world.dropItemNaturally(this.player.eyeLocation, overflowItem.value)

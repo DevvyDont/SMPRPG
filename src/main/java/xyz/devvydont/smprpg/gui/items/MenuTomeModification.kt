@@ -74,6 +74,9 @@ class MenuTomeModification(player: Player, val blueprint: TomeBlueprint, val tom
         }
     }
 
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
+        slotIndex in startSlot..<startSlot + blueprint.getModifiedMaxSlots(tome) && blueprint(item) is SpellBlueprint
+
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(
             ComponentUtils.merge(

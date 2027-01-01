@@ -244,6 +244,12 @@ class MenuReforge(player: Player) : MenuBase(player, ROWS) {
         }
     }
 
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex == INPUT_SLOT
+
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
+        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(BUTTON_SLOT, generateAnvilButton()) }, 0L)
+    }
+
     /**
      * When the inventory closes, make sure the item in the input slot is not lost.
      * 
