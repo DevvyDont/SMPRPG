@@ -82,8 +82,9 @@ Declared in `build.gradle` and `paper-plugin.yml`:
 - **BetterModel** (`required`) — custom entity models & animations.
 - **ProtocolLib** (`required`) — packet manipulation (suppressing particle spam on high-damage
   hits, block-break animations). Small surface (~3 files).
-- **Vault / VaultUnlocked** (`required`) — economy, permission & chat bridge. Needs a backing
-  economy plugin (LiteEco recommended).
+- **Vault / VaultUnlocked** (`required`) — permission & chat bridge. SMPRPG owns the economy itself
+  (`EconomyService`, stored in `plugins/SMPRPG/economy.db`) and registers it as the Vault economy provider,
+  so do not install another economy plugin.
 - **WorldGuard** (optional) — region hooks (e.g. block-break prevention in protected regions).
 
 ## Source layout & the one big gotcha
@@ -93,9 +94,9 @@ Declared in `build.gradle` and `paper-plugin.yml`:
 package.
 
 Top-level packages under `xyz.devvydont.smprpg`:
-`ability`, `attribute`, `block`, `blockbreaking`, `commands`, `effects`, `enchantments`,
+`ability`, `attribute`, `block`, `blockbreaking`, `commands`, `economy`, `effects`, `enchantments`,
 `entity`, `events`, `extensions`, `fishing`, `functions`, `gui`, `hooks`, `items`,
-`listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`,
+`listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`, `trading`,
 `unstable`, `util`.
 
 The version-brittle surface for MC upgrades is small: ~16 files import `net.minecraft` /
@@ -151,5 +152,9 @@ These values are **not yet centralized** — update them together:
 6. Migrate the worldgen features in `run/plugins/CraftEngine/resources/smprpg/configuration/blocks/`.
    They use Minecraft's feature format but live outside the jar; CraftEngine logs
    `Invalid configured feature` / `Invalid placement modifier` at boot for broken ones.
+7. Check the boot log for ProtocolLib's `tried to register listener for unknown packet`. The listener is silently dead
+   when this appears; prefer a Paper event over a packet listener where one exists.
+8. Join with a player (or simulate one) and watch the log: Paper keeps adding main-thread checks, and code that runs per
+   player, such as the action bar, only fails once someone is online.
 
 Then `./gradlew build` and a `runServer` smoke test.
