@@ -825,83 +825,59 @@ recipes:
 
 configured-feature:
   smprpg:golden_oak_tree:
-    type: 'minecraft:tree'
-    config:
-      ignore_vines: true
-      force_dirt: false
-      minimum_size:
-        type: 'minecraft:two_layers_feature_size'
-        min_clipped_height: 10
-        limit: 1
-        lower_size: 4
-        upper_size: 2
-      dirt_provider:
-        type: 'minecraft:simple_state_provider'
-        state:
-          Name: 'smprpg:aether_dirt'
-      below_trunk_provider:
-        type: 'minecraft:simple_state_provider'
-        state:
-          Name: 'smprpg:aether_dirt'
-      trunk_provider:
-        type: 'minecraft:simple_state_provider'
-        state:
-          Name: 'smprpg:golden_oak_log'
-          Properties:
-            axis: 'y'
-      foliage_provider:
-        type: 'minecraft:simple_state_provider'
-        state:
-          Name: 'smprpg:golden_oak_leaves'
-          Properties:
-            distance: '7'
-            persistent: 'false'
-            waterlogged: 'false'
-      root_placer:
-        type: 'minecraft:mangrove_root_placer'
-        root_provider:
-          type: 'minecraft:simple_state_provider'
-          state:
-            Name: 'smprpg:golden_oak_wood'
-          above_root_placement:
-            above_root_provider:
-              type: 'minecraft:simple_state_provider'
-              state:
-                Name: "smprpg:golden_oak_wood"
-            above_root_placement_chance: 0.5
-        trunk_offset_y: 0
-        mangrove_root_placement:
-          max_root_width: 3
-          max_root_length: 20
-          random_skew_chance: 1
-          can_grow_through: '#minecraft:replaceable'
-          muddy_roots_in: minecraft:mud
-          muddy_roots_provider:
-            type: 'minecraft:simple_state_provider'
-            state:
-              Name: 'smprpg:golden_oak_wood'
-      trunk_placer:
-        type: 'minecraft:dark_oak_trunk_placer'
-        base_height: 5
-        height_rand_a: 2
-        height_rand_b: 6
-      foliage_placer:
-        type: 'minecraft:fancy_foliage_placer'
-        radius: 3
-        offset: 3
-        height: 4
-      decorators:
-        - type: attached_to_leaves
-          probability: 0.1
-          exclusion_radius_xz: 0
-          exclusion_radius_y: 0
-          required_empty_blocks: 2
-          block_provider:
-            type: minecraft:simple_state_provider
-            state:
-              Name: smprpg:golden_apple_crop
-          directions:
-            - down
+    type: minecraft:tree
+    ignore_vines: true
+    minimum_size:
+      type: minecraft:two_layers_feature_size
+      min_clipped_height: 10
+      limit: 1
+      lower_size: 4
+      upper_size: 2
+    below_trunk_provider:
+      id: smprpg:aether_dirt
+    trunk_provider:
+      id: smprpg:golden_oak_log
+      properties:
+        axis: y
+    foliage_provider:
+      id: smprpg:golden_oak_leaves
+      properties:
+        distance: '7'
+        persistent: 'false'
+        waterlogged: 'false'
+    root_placer:
+      type: minecraft:mangrove_root_placer
+      root_provider:
+        id: smprpg:golden_oak_wood
+      trunk_offset_y: 0
+      mangrove_root_placement:
+        max_root_width: 3
+        max_root_length: 20
+        random_skew_chance: 1
+        can_grow_through: '#minecraft:replaceable'
+        muddy_roots_in: minecraft:mud
+        muddy_roots_provider:
+          id: smprpg:golden_oak_wood
+    trunk_placer:
+      type: minecraft:dark_oak_trunk_placer
+      base_height: 5
+      height_rand_a: 2
+      height_rand_b: 6
+    foliage_placer:
+      type: minecraft:fancy_foliage_placer
+      radius: 3
+      offset: 3
+      height: 4
+    decorators:
+      - type: attached_to_leaves
+        probability: 0.1
+        exclusion_radius_xz: 0
+        exclusion_radius_y: 0
+        required_empty_blocks: 2
+        block_provider:
+          id: smprpg:golden_apple_crop
+        directions:
+          - down
 placed-features:
   smprpg:golden_oak_tree:
     biome:
