@@ -8,6 +8,7 @@ import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.base.CustomItemBlueprint
 import xyz.devvydont.smprpg.items.base.VanillaItemBlueprint
+import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
 import xyz.devvydont.smprpg.items.blueprints.resources.VanillaResource
 import xyz.devvydont.smprpg.items.interfaces.ISellable
 import xyz.devvydont.smprpg.market.MarketConstants
@@ -153,7 +154,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
         for (type in CustomItemType.entries) {
             val blueprint = itemService.getBlueprint(type)
             if (blueprint.itemClassification !in COMMODITY_CLASSIFICATIONS) continue
-            if (blueprint !is ISellable) continue
+            if (blueprint !is ISellable || blueprint is CustomItemCoin) continue
             val worth = sampleWorth(type, blueprint).toLong()
             if (worth <= 0) continue
             val key = type.getKey()
@@ -225,7 +226,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
     fun reloadStructure(): Int {
         persistStock()
         dataStore.saveBazaarData()
-        dataStore.load()
+        dataStore.loadBazaar()
         buildRuntimeItems()
         invalidateCategoryTree()
         compressionFlowCache = null

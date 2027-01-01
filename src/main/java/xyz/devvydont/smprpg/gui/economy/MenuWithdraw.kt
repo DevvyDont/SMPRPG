@@ -20,7 +20,7 @@ import xyz.devvydont.smprpg.util.formatting.Symbols
 import kotlin.math.min
 
 class MenuWithdraw(owner: Player) : MenuBase(owner, 3) {
-    private var totalWithdrawn = 0
+    private var totalWithdrawn = 0L
     private val coins: Array<CustomItemCoin> = arrayOf(
         SMPRPG.getService(ItemService::class.java).getBlueprint(CustomItemType.COPPER_COIN) as CustomItemCoin,
         SMPRPG.getService(ItemService::class.java).getBlueprint(CustomItemType.SILVER_COIN) as CustomItemCoin,
@@ -46,7 +46,7 @@ class MenuWithdraw(owner: Player) : MenuBase(owner, 3) {
     }
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        if (this.totalWithdrawn == 0) return
+        if (this.totalWithdrawn == 0L) return
 
         this.player.sendMessage(
             ComponentUtils.success(
@@ -157,7 +157,7 @@ class MenuWithdraw(owner: Player) : MenuBase(owner, 3) {
         )
 
         // Add to the running total
-        this.totalWithdrawn += totalCost.toInt()
+        this.totalWithdrawn += totalCost
         this.renderMenu()
         this.playSuccessAnimation()
     }

@@ -44,11 +44,16 @@ class MarketDataStore(dataFolder: File) {
         marketDir.mkdirs()
 
         auctionData = loadFile(auctionFile, AuctionDataFile::class.java) ?: AuctionDataFile()
+        loadBazaar()
+
+        SMPRPG.plugin.logger.info("Market data loaded (${auctionData.auctions.size} auctions, ${bazaarStructure.items.size} bazaar items)")
+    }
+
+    /** Reads only the bazaar and settings again. Open menus hold on to auctions, so those must not be replaced. */
+    fun loadBazaar() {
         bazaarStructure = loadFile(bazaarStructureFile, BazaarStructureFile::class.java) ?: BazaarStructureFile()
         bazaarData = loadFile(bazaarDataFile, BazaarDataFile::class.java) ?: BazaarDataFile()
         marketSettings = loadFile(settingsFile, MarketSettings::class.java) ?: MarketSettings()
-
-        SMPRPG.plugin.logger.info("Market data loaded (${auctionData.auctions.size} auctions, ${bazaarStructure.items.size} bazaar items)")
     }
 
     /**
