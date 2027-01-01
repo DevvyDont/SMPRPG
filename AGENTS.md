@@ -69,6 +69,10 @@ Data & assets:
   compiler will not catch breakage — re-validate them on every MC upgrade.
 - **`src/main/resources/recipes/`** — custom recipe JSON (compression, cooking_pot, furnace,
   cutting_board, enchanting, freezer, …).
+- **`run/plugins/CraftEngine/cache/custom_block_states.json`** — tracked on purpose. Structure `.nbt` files store custom
+  blocks as `craftengine:custom_<number>`, and CraftEngine assigns those numbers from this file. Never delete or regenerate
+  it: every structure would silently generate with the wrong blocks. Save new structures on a server that uses this file.
+- **`docs/playtest-checklist.md`** — what still needs checking by a real player.
 - **`resourcepack/`** — the shipped resource pack; zipped into the jar at build time and
   merged at runtime via CraftEngine.
 
@@ -152,9 +156,11 @@ These values are **not yet centralized** — update them together:
 6. Migrate the worldgen features in `run/plugins/CraftEngine/resources/smprpg/configuration/blocks/`.
    They use Minecraft's feature format but live outside the jar; CraftEngine logs
    `Invalid configured feature` / `Invalid placement modifier` at boot for broken ones.
-7. Check the boot log for ProtocolLib's `tried to register listener for unknown packet`. The listener is silently dead
+7. Join with a real client once. Outdated ProtocolLib and LuckPerms builds start cleanly, then kick players or break the
+   command list.
+8. Check the boot log for ProtocolLib's `tried to register listener for unknown packet`. The listener is silently dead
    when this appears; prefer a Paper event over a packet listener where one exists.
-8. Join with a player (or simulate one) and watch the log: Paper keeps adding main-thread checks, and code that runs per
+9. Join with a player (or simulate one) and watch the log: Paper keeps adding main-thread checks, and code that runs per
    player, such as the action bar, only fails once someone is online.
 
 Then `./gradlew build` and a `runServer` smoke test.
