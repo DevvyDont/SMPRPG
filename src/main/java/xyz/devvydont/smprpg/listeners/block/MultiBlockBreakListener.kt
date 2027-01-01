@@ -15,6 +15,7 @@ import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
+import xyz.devvydont.smprpg.hooks.WorldGuardHook
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.skills.listeners.ForagingExperienceListener.Companion.getBaseExperienceForBlock
@@ -23,108 +24,71 @@ import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 
 class MultiBlockBreakListener : ToggleableListener() {
-    private fun stepAdjacentBlocks(
-        startBlock: Block,
-        blocksLeft: Int,
-        checkedBlocks: MutableSet<Block?>,
-        player: Player,
-        blocksToBreak: MutableSet<Block>
-    ) {
-        var blocksLeft = blocksLeft
-        if (blocksLeft <= 0) {
-            return
-        }
+    /** Finds up to [limit] logs of the same tree, closest to [origin] first. */
+    private fun findConnectedLogs(origin: Block, limit: Int, player: Player): Set<Block> {
+        val found = LinkedHashSet<Block>()
+        val checked = hashSetOf(origin)
+        val toVisit = ArrayDeque(listOf(origin))
+        while (toVisit.isNotEmpty()) {
+            val current = toVisit.removeFirst()
+            for (neighbor in getNeighbors(current)) {
+                if (found.size >= limit)
+                    return found
 
-        for (y in -1..1) {
-            for (x in -1..1) {
-                for (z in -1..1) {
-                    // Don't need to execute on center
-                    if (x == 0 && y == 0 && z == 0) continue
+                if (!checked.add(neighbor) || !isSameWood(current, neighbor))
+                    continue
 
-                    val adjBlock = startBlock.getRelative(x, y, z)
+                if (ChunkUtil.isBlockSkillInvalid(neighbor) || !WorldGuardHook.canBreak(neighbor, player))
+                    continue
 
-                    // Exit out if our block was already checked.
-                    if (checkedBlocks.contains(adjBlock)) continue
-                    checkedBlocks.add(adjBlock)
-
-                    // Exit out if this block is invalid for skill xp.
-                    if (ChunkUtil.isBlockSkillInvalid(adjBlock)) continue
-
-                    // Check for material validity
-                    // Check for equality first, then go through fuzzy blocks to improve performance.
-
-                    // TODO: Rewrite this, this will only work in custom->custom and vanilla->vanilla contexts.
-                    if (CraftEngineBlocks.isCustomBlock(startBlock)) {
-                        val startKey = CraftEngineHelpers.getBlockKey(startBlock)
-                        if (CraftEngineBlocks.isCustomBlock(adjBlock)) {
-                            val adjKey = CraftEngineHelpers.getBlockKey(adjBlock)
-                            val fuzzies: MutableSet<*> = FUZZY_BLOCKS.getOrDefault<Any?, MutableSet<out Any>>(startKey, DEFAULT_FUZZY_BLOCK_SET)
-                            if (adjKey == startKey || fuzzies.contains(adjKey)) {
-                                blocksLeft--
-                                blocksToBreak.add(adjBlock)
-                                stepAdjacentBlocks(adjBlock, blocksLeft, checkedBlocks, player, blocksToBreak)
-                            }
-                        }
-                    }
-                    else {
-                        val startType = startBlock.type
-                        val fuzzies: MutableSet<*> = FUZZY_BLOCKS.getOrDefault(startType, DEFAULT_FUZZY_BLOCK_SET)
-                        if (adjBlock.type == startBlock.type || fuzzies.contains(adjBlock.type)) {
-                            // Success! Reduce our blocks left to chop and delay our chop for a few ticks.
-                            blocksLeft--
-                            blocksToBreak.add(adjBlock)
-                            stepAdjacentBlocks(adjBlock, blocksLeft, checkedBlocks, player, blocksToBreak)
-                        }
-                    }
-                }
+                found.add(neighbor)
+                toVisit.add(neighbor)
             }
+        }
+        return found
+    }
+
+    /** The 26 blocks that touch a block, including diagonally. */
+    private fun getNeighbors(block: Block): List<Block> {
+        val offsets = -1..1
+        return offsets.flatMap { y -> offsets.flatMap { x -> offsets.map { z -> block.getRelative(x, y, z) } } }
+            .filter { it != block }
+    }
+
+    private fun isSameWood(block: Block, other: Block): Boolean {
+        val type = getWoodType(block)
+        val otherType = getWoodType(other)
+        return type == otherType || FUZZY_BLOCKS[type]?.contains(otherType) == true
+    }
+
+    /** The key of a custom block, or the material of a vanilla one. */
+    private fun getWoodType(block: Block): Any? =
+        if (CraftEngineBlocks.isCustomBlock(block)) CraftEngineHelpers.getBlockKey(block) else block.type
+
+    // Runs last, so nothing is chopped when another plugin protects the first log.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @Suppress("unused")
+    private fun onLogBreak(event: BlockBreakEvent) {
+        val woodType = getWoodType(event.block)
+        if (woodType !in MULTI_BREAK_LOGS && woodType !in CUSTOM_MULTI_BREAK_LOGS)
+            return
+
+        val player = event.player
+        val extraLogs = instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING).getValue().toInt()
+        for ((index, block) in findConnectedLogs(event.block, extraLogs, player).withIndex()) {
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable { chop(block, player) }, FIRST_CHOP_DELAY_TICKS + index)
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    @Suppress("unused")
-    private fun onLogBreak(event: BlockBreakEvent) {
-        val attrInst = instance.getOrCreateAttribute(event.player, AttributeWrapper.LUMBERING)
-        val player = event.player
-        val checkedBlocks: MutableSet<Block?> = HashSet<Block?>()
-        val blocksToBreak: MutableSet<Block> = HashSet<Block>()
-        blocksToBreak.add(event.getBlock())
+    private fun chop(block: Block, player: Player) {
+        val experience = getBaseExperienceForBlock(block)
+        if (experience <= 0)
+            return
 
-        val numBlocksToBreak = attrInst.getValue().toInt()
-        if (CraftEngineBlocks.isCustomBlock(event.block)) {
-            val blockKey = CraftEngineHelpers.getBlockKey(event.block)
-            if (CUSTOM_MULTI_BREAK_LOGS.contains(blockKey)) stepAdjacentBlocks(
-                event.block,
-                numBlocksToBreak,
-                checkedBlocks,
-                player,
-                blocksToBreak
-            )
-        }
-        else if (MULTI_BREAK_LOGS.contains(event.block.type)) stepAdjacentBlocks(
-            event.block,
-            numBlocksToBreak,
-            checkedBlocks,
-            player,
-            blocksToBreak
-        )
-
-        // Finished! Go through and schedule our breaks.
-        var delay = 2
-
-        for (block in blocksToBreak) {
-            Bukkit.getScheduler().runTaskLater(plugin, Runnable runTaskLater@{
-                val exp = getBaseExperienceForBlock(block)
-                if (exp <= 0) return@runTaskLater
-                //if (CraftEngineBlocks.isCustomBlock(block)) CraftEngineBlocks.remove(block, player, false, true, true)
-                block.breakNaturally(player.equipment.itemInMainHand, true, true)
-
-                val skill = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player)
-                    .woodcuttingSkill
-                skill.addExperience(exp, SkillExperienceGainEvent.ExperienceSource.WOODCUTTING)
-            }, delay.toLong())
-            delay += 1
-        }
+        block.breakNaturally(player.equipment.itemInMainHand, true, true)
+        SMPRPG.getService(EntityService::class.java).getPlayerInstance(player)
+            .woodcuttingSkill
+            .addExperience(experience, SkillExperienceGainEvent.ExperienceSource.WOODCUTTING)
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -134,6 +98,8 @@ class MultiBlockBreakListener : ToggleableListener() {
     }
 
     companion object {
+        private const val FIRST_CHOP_DELAY_TICKS = 2L
+
         val MULTI_BREAK_LOGS: MutableSet<Material> = mutableSetOf<Material>(
             Material.OAK_LOG,
             Material.OAK_WOOD,
@@ -169,7 +135,6 @@ class MultiBlockBreakListener : ToggleableListener() {
         )
 
         val FUZZY_BLOCKS: HashMap<Any, MutableSet<Any>> = HashMap<Any, MutableSet<Any>>()
-        val DEFAULT_FUZZY_BLOCK_SET: MutableSet<Material> = mutableSetOf<Material>()
 
         fun initFuzzyBlocks() {
             FUZZY_BLOCKS.put(Material.OAK_LOG, mutableSetOf(Material.OAK_LOG, Material.OAK_WOOD))

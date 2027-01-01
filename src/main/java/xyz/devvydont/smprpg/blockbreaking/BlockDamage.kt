@@ -75,6 +75,7 @@ class BlockDamage {
     ) {
         val taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, object : Runnable {
             var currentTicks: Double = 0.0
+            var shownStage = NO_STAGE
 
             override fun run() {
                 // stops breaking if player isn't actively breaking the block
@@ -129,8 +130,12 @@ class BlockDamage {
                     var multiplier = 0.1
                     for (x in 0..9) {
                         if (currentTicks <= (breakingTimeTicks * multiplier)) {
+                            // Clients keep showing the last stage they received, so only changes need to be sent.
+                            if (x == shownStage)
+                                break
+
+                            shownStage = x
                             breakingAnimation.integers.write(1, x - 1)
-                            // For active animations, we want to only update nearby players, since this packet will be sent rapidly.
                             for (nearbyPlayer in getPlayersInRange(originalBlock)) {
                                 manager.sendServerPacket(nearbyPlayer, breakingAnimation)
                             }
@@ -287,15 +292,8 @@ class BlockDamage {
             }
         }
 
-        // Haste gives +100 mining speed per level, Mining Fatigue gives -100 mining speed per level.
-        if (player.hasPotionEffect(PotionEffectType.HASTE)) speedMultiplier += (400 * player.getPotionEffect(
-            PotionEffectType.HASTE
-        )!!
-            .amplifier).toDouble()
-        if (player.hasPotionEffect(PotionEffectType.MINING_FATIGUE)) speedMultiplier -= (400 * player.getPotionEffect(
-            PotionEffectType.MINING_FATIGUE
-        )!!
-            .amplifier).toDouble()
+        speedMultiplier += MINING_SPEED_PER_POTION_LEVEL * getPotionLevel(player, PotionEffectType.HASTE)
+        speedMultiplier -= MINING_SPEED_PER_POTION_LEVEL * getPotionLevel(player, PotionEffectType.MINING_FATIGUE)
 
         var damage: Double
 
@@ -308,8 +306,7 @@ class BlockDamage {
         if (playerBp >= entry.breakingPower && (correctTool || entry.softRequirement)) {
             hardness = entry.hardness
             if (hardness <= -1) return -1.0
-            if (Bukkit.getServer().pluginManager.getPlugin("WorldGuard") != null)
-                if (!WorldGuardHook.isLocationBreakable(block.location, player)) return -1.0
+            if (!WorldGuardHook.canBreak(block, player)) return -1.0
         } else {
             val popupLoc = player.eyeLocation.toVector()
             popupLoc.midpoint(block.location.add(Vector(0.5, 0.0, 0.5)).toVector())
@@ -387,7 +384,15 @@ class BlockDamage {
         return retSet
     }
 
+    private fun getPotionLevel(player: Player, type: PotionEffectType): Int {
+        val effect = player.getPotionEffect(type) ?: return 0
+        return effect.amplifier + 1 // The first level has an amplifier of 0.
+    }
+
     companion object {
+        private const val MINING_SPEED_PER_POTION_LEVEL = 400.0
+        private const val NO_STAGE = -1
+
         private val scheduleId = HashMap<UUID, ScheduleTask>()
 
         private val manager: ProtocolManager = ProtocolLibrary.getProtocolManager()
