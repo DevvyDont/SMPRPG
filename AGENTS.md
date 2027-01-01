@@ -146,5 +146,10 @@ These values are **not yet centralized** — update them together:
    (check their Modrinth / Hangar / GitHub pages — their version numbers are independent of the
    Minecraft version).
 5. Re-validate the `data/minecraft/` vanilla overrides and recompile the NMS files.
+   Loot tables silently ignore renamed keys: a clean log does not prove they work, so roll one in-game
+   (`/minecraft:loot insert ...`) and check that the items carry `smprpg:item-type`.
+6. Migrate the worldgen features in `run/plugins/CraftEngine/resources/smprpg/configuration/blocks/`.
+   They use Minecraft's feature format but live outside the jar; CraftEngine logs
+   `Invalid configured feature` / `Invalid placement modifier` at boot for broken ones.
 
 Then `./gradlew build` and a `runServer` smoke test.
