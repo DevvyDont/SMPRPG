@@ -23,6 +23,7 @@ import xyz.devvydont.smprpg.entity.spawning.EntitySpawnCondition;
 import xyz.devvydont.smprpg.entity.spawning.EntitySpawner;
 import xyz.devvydont.smprpg.gui.base.IMenuDisplayable;
 import xyz.devvydont.smprpg.services.EntityService;
+import xyz.devvydont.smprpg.util.persistence.CustomStructures;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 
 import java.lang.reflect.InvocationTargetException;
@@ -38,7 +39,7 @@ public enum CustomEntityType implements IMenuDisplayable {
             EntitySpawnCondition.ComplexSpawnCondition
                     .withConditions(
                             EntitySpawnCondition.StructureSpawnCondition
-                                    .structure(KeyStore.CASTLE_DWELLING)
+                                    .structure(CustomStructures.CASTLE_DWELLING)
                                     .withChance(1f)  // All zombie villagers spawn as dwellers in the structure
                     )
             ),
@@ -49,7 +50,7 @@ public enum CustomEntityType implements IMenuDisplayable {
             EntitySpawnCondition.ComplexSpawnCondition
                     .withConditions(
                             EntitySpawnCondition.StructureSpawnCondition
-                                    .structure(KeyStore.CASTLE_DWELLING)
+                                    .structure(CustomStructures.CASTLE_DWELLING)
                                     .withChance(1f)  // All skeletons spawn as undead archers in the structure
                     )
             ),

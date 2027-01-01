@@ -20,7 +20,7 @@ import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
-import xyz.devvydont.smprpg.util.persistence.KeyStore
+import xyz.devvydont.smprpg.util.persistence.CustomStructures
 import kotlin.math.max
 
 /**
@@ -37,7 +37,7 @@ class StructureEntitySpawnListener : ToggleableListener() {
                 for (player in plugin.server.onlinePlayers)
                     doPlayerLocationCheck(player)
             }
-        }.runTaskTimerAsynchronously(plugin, 1, (2 * 50).toLong())
+        }.runTaskTimer(plugin, 1, (2 * 50).toLong())
     }
 
     private fun getStructureComponent(structure: GeneratedStructure, power: Int, underleveled: Boolean): Component {
@@ -150,7 +150,7 @@ class StructureEntitySpawnListener : ToggleableListener() {
             minimumStructureLevels.put(Structure.MANSION, 25) // Pillagers are 15-25
             minimumStructureLevels.put(Structure.PILLAGER_OUTPOST, 20) // Pillagers are 15-25
             minimumStructureLevels.put(Structure.MONUMENT, 18) // Midgame boss
-            minimumStructureLevels.put(KeyStore.CASTLE_DWELLING, 15) // Early game slayer structure
+            minimumStructureLevels.put(CustomStructures.CASTLE_DWELLING, 15) // Early game slayer structure
             minimumStructureLevels.put(Structure.MINESHAFT, 10) // Early game structure
             minimumStructureLevels.put(Structure.MINESHAFT_MESA, 10) // Early game structure
             minimumStructureLevels.put(Structure.VILLAGE_DESERT, 15) // Early game structure
