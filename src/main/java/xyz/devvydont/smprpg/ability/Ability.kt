@@ -368,7 +368,10 @@ enum class Ability(val friendlyName: String, val description: List<Component>,
         Supplier { ItemSweepAbilityHandler() }),
     ;
 
+    /** Shared by every cast, since some handlers run a repeating task for as long as they exist. */
+    private val sharedHandler: AbilityHandler by lazy { handler.get()!! }
+
     fun getHandler(): AbilityHandler {
-        return handler.get()
+        return sharedHandler
     }
 }

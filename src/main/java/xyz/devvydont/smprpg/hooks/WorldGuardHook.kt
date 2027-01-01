@@ -4,12 +4,21 @@ import com.sk89q.worldedit.bukkit.BukkitAdapter
 import com.sk89q.worldguard.WorldGuard
 import com.sk89q.worldguard.protection.flags.Flags
 import com.sk89q.worldguard.protection.flags.StateFlag
+import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.block.Block
 import org.bukkit.entity.Player
 
 class WorldGuardHook {
 
     companion object {
+
+        private const val PLUGIN_NAME = "WorldGuard"
+
+        /** Whether [player] may break [block]. Always true when WorldGuard isn't installed. */
+        fun canBreak(block: Block, player: Player): Boolean {
+            return !Bukkit.getPluginManager().isPluginEnabled(PLUGIN_NAME) || isLocationBreakable(block.location, player)
+        }
 
         /**
          * Whether [player] is allowed to break the block at [loc] according to WorldGuard's region protection.
