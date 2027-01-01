@@ -52,6 +52,12 @@ class SMPRPG : JavaPlugin() {
      */
     var services: MutableList<IService> = ArrayList()
 
+    /**
+     * The services whose setup completed. Startup aborts when a service fails, and the server still disables the plugin
+     * afterwards, so only these are safe to clean up.
+     */
+    private val startedServices: MutableList<IService> = ArrayList()
+
     fun getServices(): MutableCollection<IService> {
         return services
     }
@@ -96,6 +102,7 @@ class SMPRPG : JavaPlugin() {
         // Start all the services. Make sure nothing goes wrong.
         for (service in services) {
             service.setup()
+            startedServices.add(service)
             logger.info(service.javaClass.getSimpleName() + " service successfully enabled!")
 
             // If this service wants to listen to events, register it.
@@ -175,7 +182,7 @@ class SMPRPG : JavaPlugin() {
 
     override fun onDisable() {
         ItemBrowserCache.shutdown()
-        for (service in services) service.cleanup()
+        for (service in startedServices) service.cleanup()
         for (listener in generalListeners) listener.stop()
     }
 
