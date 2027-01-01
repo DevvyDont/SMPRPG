@@ -44,7 +44,7 @@ There are no unit tests, only the [smoke test](testing.md), and about 155 compil
 | Buying from a well-stocked bazaar and using `/sell` makes a profit | `market/bazaar` | Traced | M5 |
 | Market trades ignore failed payments, and can half-complete in a crash | `market/auction/AuctionManager.kt:107` and others | Traced | M5 |
 | Old auctions are never removed, and the whole file is rewritten every minute | `market` | Traced | M5 |
-| Removing a drill part throws an error and may duplicate it | `gui/items/MenuModularToolModify.java:57` | Suspected | Decide |
+| Removing a drill part throws an error and may duplicate it | `gui/items/MenuModularToolModify.java:57` | Suspected | M4 |
 
 ## Gameplay bugs
 
@@ -57,7 +57,7 @@ There are no unit tests, only the [smoke test](testing.md), and about 155 compil
 | Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
 | The cutting board ignores a recipe's required tool | `block/entity` | Traced | M3 |
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
-| 17 enchantments have no recipe | `recipes/enchanting` | Traced | Decide |
+| 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
 | Warlock spells aim using map position, and mix up degrees and radians | `IllagerWarlockSpellGoal.kt:306` | Traced | M6 |
 | Mana may reset when changing dimension | `LeveledPlayer.java` | Suspected | M2 |
@@ -86,9 +86,10 @@ The cost of the slow paths hasn't been measured. Profile with spark before optim
 
 - `pom.xml`, `gui/sample`, `functions/SMPRPGFunctions.kt`, `SMPRPGBlockEntityTypes.kt`, `ShamblingNMSEntity`, `SlayerCreature`,
   `LeveledWaterAnimal`, `BlockSpawnCondition`, several `util` helpers and a handful of items.
-- The drill system: 25 part and fuel classes with no drill registered.
 - About 70 resource pack entries that point to missing models, and up to 231 textures that look unused.
 - 23 CraftEngine files in git that are unmodified copies from its jar.
+
+Not unused: the drill system (25 part and fuel classes, no drill yet) is unfinished content that we plan to complete.
 
 Scripts can't see ids built at runtime, so check each one before deleting.
 

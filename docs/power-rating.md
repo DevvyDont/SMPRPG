@@ -1,6 +1,27 @@
 # Power Rating Rebalance
 
-Status: **Design, not scheduled.** Supersedes the stat model recorded in `tools/statcalculator/REBALANCE_TARGETS.md` once implemented.
+Status: **Accepted in principle (January 2027), pending the two problems below.** Phase 0 comes with roadmap M2, and the
+rebalance after items become data in M4, so gear isn't rebalanced twice. Supersedes the stat model recorded in `tools/statcalculator/REBALANCE_TARGETS.md` once implemented.
+
+## 0. Problems to settle first
+
+Both follow from the formulas below. The calculator (phase 0) has to confirm the fixes.
+
+**Non-combat skills become mandatory.** Someone with level 100 gear and combat, but no other skills, has a rating of 1400 instead
+of 2000. That is a gap of 30 levels, so they deal 16% damage to a level 100 mob. This contradicts goal 2. Proposed fix: measure the
+gap (4.5) from gear and combat level only, and let the other skills add a small damage bonus through the rating multiplier (4.4).
+
+**Neither curve works at every level.** The table shows how much harder a mob is than an on-level one: the increase in its health
+times the increase in its damage, with the gap penalty included.
+
+| Player vs mob | Today | Quadratic | Fallback (1.0715) |
+|---|---|---|---|
+| 10 vs 20 | 6.3x | 22.7x | 6.5x |
+| 50 vs 60 | 6.3x | 3.4x | 6.5x |
+| 100 vs 110 | 6.3x | 2.4x | 6.5x |
+
+The quadratic delivers the goal at high levels, but makes the early game far steeper. The fallback changes nothing. Proposed fix: the
+quadratic with a gentler start, meaning a higher base and a lower growth factor, or a linear part added.
 
 ## 1. Summary
 
