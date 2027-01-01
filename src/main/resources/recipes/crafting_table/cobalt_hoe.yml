@@ -5,7 +5,7 @@ pattern:
 - ' H '
 ingredients:
   H: smprpg:sulfur_treated_tool_shaft
-  M: smprpg:tungsten_ingot
+  M: smprpg:cobalt_ingot
 result:
   item: smprpg:cobalt_hoe
   amount: 1
