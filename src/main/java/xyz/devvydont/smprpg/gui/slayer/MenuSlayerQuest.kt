@@ -222,9 +222,7 @@ class MenuSlayerQuest : MenuBase {
                         )
                     ), { e: InventoryClickEvent? -> startQuest(SlayerClassification.SHAMBLING_HORROR_5)})
             }
-            SlayerType.PIGLIN_WARLORD -> {
-                TODO()
-            }
+            SlayerType.PIGLIN_WARLORD -> {} // This slayer has no bosses yet, so there is nothing to choose from.
             SlayerType.ILLAGER_WARLOCK -> {
                 this.setButton(
                     SLAYERS_START, getSlayerInfoButton(
