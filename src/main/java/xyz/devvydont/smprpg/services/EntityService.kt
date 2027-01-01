@@ -11,6 +11,7 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.*
+import org.bukkit.entity.Mannequin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
@@ -425,7 +426,6 @@ class EntityService : IService, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private fun onEntitySpawnForTheFirstTime(event: CreatureSpawnEvent) {
         val entity = getEntityInstance(event.getEntity())
-        entity.resetLevel()
 
         val leveledSpawnEvent = LeveledEntitySpawnEvent(entity)
         leveledSpawnEvent.callEvent()
@@ -456,9 +456,11 @@ class EntityService : IService, Listener {
     private fun onEntitySpawn(event: EntityAddToWorldEvent) {
 
         // Ensures that this entity does not display any sort of information under their name unless
-        // we explicitly say so in our class.
-        val obj = Bukkit.getScoreboardManager().mainScoreboard.getObjective(BELOW_NAME_HEALTH_OBJECTIVE)
-        obj?.getScoreFor(event.entity)?.numberFormat(NumberFormat.blank())
+        // we explicitly say so in our class. Only player-like entities can show it, and the server saves every score forever.
+        if (event.entity is Player || event.entity is Mannequin) {
+            val obj = Bukkit.getScoreboardManager().mainScoreboard.getObjective(BELOW_NAME_HEALTH_OBJECTIVE)
+            obj?.getScoreFor(event.entity)?.numberFormat(NumberFormat.blank())
+        }
 
         if (event.getEntity() !is LivingEntity && event.getEntity() !is Display)
             return
