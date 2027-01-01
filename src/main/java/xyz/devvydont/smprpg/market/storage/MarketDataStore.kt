@@ -2,9 +2,14 @@ package xyz.devvydont.smprpg.market.storage
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonParseException
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.logging.Level
 
 /**
  * Handles JSON file load/save for all market data (auctions + bazaar).
@@ -79,22 +84,40 @@ class MarketDataStore(dataFolder: File) {
         saveFile(settingsFile, marketSettings)
     }
 
+    /**
+     * An unreadable file is set aside instead of being treated as empty, since the next save would overwrite it.
+     */
     private fun <T> loadFile(file: File, clazz: Class<T>): T? {
-        if (!file.exists()) return null
+        if (!file.exists())
+            return null
+
         return try {
-            val json = file.readText()
-            gson.fromJson(json, clazz)
-        } catch (e: Exception) {
-            SMPRPG.plugin.logger.severe("Failed to load market data from ${file.name}: ${e.message}")
+            gson.fromJson(file.readText(), clazz)
+        } catch (exception: JsonParseException) {
+            setAside(file, exception)
+            null
+        } catch (exception: IllegalArgumentException) {
+            setAside(file, exception)
             null
         }
     }
 
+    private fun setAside(file: File, cause: Exception) {
+        val backup = File(marketDir, "${file.name}.$CORRUPT_SUFFIX-${System.currentTimeMillis()}")
+        Files.move(file.toPath(), backup.toPath())
+        SMPRPG.plugin.logger.log(Level.SEVERE, "Could not read ${file.name}, it was kept as ${backup.name}", cause)
+    }
+
+    /**
+     * Replaces the file in one step, so a crash while saving can't leave a half written file behind.
+     */
     private fun saveFile(file: File, data: Any) {
+        val temporary = File(marketDir, "${file.name}.$TEMPORARY_SUFFIX")
         try {
-            file.writeText(gson.toJson(data))
-        } catch (e: Exception) {
-            SMPRPG.plugin.logger.severe("Failed to save market data to ${file.name}: ${e.message}")
+            temporary.writeText(gson.toJson(data))
+            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } catch (exception: IOException) {
+            SMPRPG.plugin.logger.log(Level.SEVERE, "Failed to save market data to ${file.name}", exception)
         }
     }
 
@@ -104,5 +127,7 @@ class MarketDataStore(dataFolder: File) {
         private const val BAZAAR_STRUCTURE_FILE_NAME = "bazaar_structure.json"
         private const val BAZAAR_DATA_FILE_NAME = "bazaar_data.json"
         private const val SETTINGS_FILE_NAME = "settings.json"
+        private const val CORRUPT_SUFFIX = "corrupt"
+        private const val TEMPORARY_SUFFIX = "tmp"
     }
 }
