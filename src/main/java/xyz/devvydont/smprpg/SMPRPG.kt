@@ -33,6 +33,7 @@ import xyz.devvydont.smprpg.listeners.nametag.NameTagListener
 import xyz.devvydont.smprpg.loot.LootListener
 import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.services.*
+import xyz.devvydont.smprpg.trading.VillagerTradeListener
 import xyz.devvydont.smprpg.skills.CraftEngineLevelerProvider
 import xyz.devvydont.smprpg.util.animations.AnimationService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -51,6 +52,12 @@ class SMPRPG : JavaPlugin() {
      * A list of services that are meant to provide core plugin functionality between other services.
      */
     var services: MutableList<IService> = ArrayList()
+
+    /**
+     * The services whose setup completed. Startup aborts when a service fails, and the server still disables the plugin
+     * afterwards, so only these are safe to clean up.
+     */
+    private val startedServices: MutableList<IService> = ArrayList()
 
     fun getServices(): MutableCollection<IService> {
         return services
@@ -96,6 +103,7 @@ class SMPRPG : JavaPlugin() {
         // Start all the services. Make sure nothing goes wrong.
         for (service in services) {
             service.setup()
+            startedServices.add(service)
             logger.info(service.javaClass.getSimpleName() + " service successfully enabled!")
 
             // If this service wants to listen to events, register it.
@@ -138,6 +146,7 @@ class SMPRPG : JavaPlugin() {
         generalListeners.add(CatPufferfishPoisonListener())  // Feeding our pufferfish to a cat poisons it.
         generalListeners.add(NameTagListener())  // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
         generalListeners.add(ToolListeners())  // Listens for events related to tool progression/management
+        generalListeners.add(VillagerTradeListener())  // Replaces vanilla villager trades with our own.
 
         // Uncomment this if you want some debugging events.
 //        generalListeners.add(new DebuggingListeners());  // Enables some debugging functionality.
@@ -175,7 +184,7 @@ class SMPRPG : JavaPlugin() {
 
     override fun onDisable() {
         ItemBrowserCache.shutdown()
-        for (service in services) service.cleanup()
+        for (service in startedServices) service.cleanup()
         for (listener in generalListeners) listener.stop()
     }
 

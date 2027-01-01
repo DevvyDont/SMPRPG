@@ -1,6 +1,8 @@
-{ 
+{
     "pack": {
-        "pack_format": 55,
-        "description": "Resource pack to be used for devvydont's SMP"
+        "description": "Resource pack to be used for devvydont's SMP",
+        "pack_format": 104,
+        "min_format": 104,
+        "max_format": 104
     }
 }

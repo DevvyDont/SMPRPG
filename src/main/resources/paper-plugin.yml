@@ -2,7 +2,7 @@ name: SMPRPG
 version: '${version}'
 main: xyz.devvydont.smprpg.SMPRPG
 bootstrapper: xyz.devvydont.smprpg.SMPRPGBootstrapper
-api-version: '26.1.2'
+api-version: '26.4.1'
 
 dependencies:
   server:

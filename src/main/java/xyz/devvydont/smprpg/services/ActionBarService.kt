@@ -342,7 +342,8 @@ class ActionBarService : IService, Listener {
                 }
             }
         }
-        sendAllActionBarTask!!.runTaskTimerAsynchronously(plugin, TickTime.INSTANTANEOUSLY, UPDATE_FREQUENCY)
+        // Paper doesn't allow entity attributes, such as max health, to be read from another thread.
+        sendAllActionBarTask!!.runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, UPDATE_FREQUENCY)
     }
 
     override fun cleanup() {

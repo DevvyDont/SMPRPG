@@ -3,17 +3,15 @@
   "criteria": {
     "fountain": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "smprpg:small_aether_fountain"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "smprpg:small_aether_fountain"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

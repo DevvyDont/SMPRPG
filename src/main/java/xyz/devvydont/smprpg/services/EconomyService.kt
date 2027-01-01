@@ -4,40 +4,36 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.milkbowl.vault.economy.Economy
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
+import org.bukkit.plugin.ServicePriority
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.economy.BalanceStore
+import xyz.devvydont.smprpg.economy.VaultEconomyProvider
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
+import java.io.File
+import java.sql.SQLException
 import java.text.DecimalFormat
+import java.util.UUID
+import java.util.logging.Level
 import kotlin.math.roundToLong
 
 /**
- * Acts as a middleman between performing transactions for player currency
+ * Owns every player's coins. Balances are whole numbers, never negative, and saved as soon as they change.
+ * Other plugins reach the same balances through Vault, see [VaultEconomyProvider].
  */
 class EconomyService : IService {
-    private var economy: Economy? = null
+    private lateinit var balances: BalanceStore
 
-    @Throws(RuntimeException::class)
+    @Throws(SQLException::class)
     override fun setup() {
-        // If vault isn't installed, we cannot function correctly.
-        val plugin = plugin
-        if (plugin.server.pluginManager.getPlugin("Vault") == null) {
-            plugin.logger.severe("Vault is not installed. Please install Vault")
-            throw RuntimeException("Vault is not installed. Please install Vault")
-        }
-
-        // We need to make sure the economy class is valid
-        val provider = plugin.server.servicesManager.getRegistration(Economy::class.java)
-        if (provider == null) {
-            plugin.logger.severe("Failed to detect Economy service, is Vault installed correctly?")
-            throw RuntimeException("Failed to detect Economy service. Vault is not installed correctly.")
-        }
-
-        this.economy = provider.getProvider()
-        plugin.logger.info("Successfully hooked into Vault Economy service")
+        plugin.dataFolder.mkdirs()
+        balances = BalanceStore(File(plugin.dataFolder, DATABASE_FILE_NAME))
+        plugin.server.servicesManager.register(Economy::class.java, VaultEconomyProvider(this), plugin, ServicePriority.Normal)
     }
 
     override fun cleanup() {
-        plugin.logger.info("Cleaning up EconomyService")
+        plugin.server.servicesManager.unregister(Economy::class.java)
+        balances.close()
     }
 
     /**
@@ -45,19 +41,14 @@ class EconomyService : IService {
      * Will always round to the nearest whole number
      * @param player The player to give money to, doesn't need to be online at the moment
      * @param amount The amount of coins to give a player
-     * @return boolean, true if successful
+     * @return true if successful, false if the amount is invalid or would exceed the balance limit
      */
+    @Synchronized
     fun addMoney(player: OfflinePlayer, amount: Double): Boolean {
-        val response = economy!!.depositPlayer(player, amount.roundToLong().toDouble())
-        plugin.logger.finest(
-            String.format(
-                "Server has paid %s %.0f coins, balance is now %.0f",
-                player.name,
-                response.amount,
-                response.balance
-            )
-        )
-        return response.transactionSuccess()
+        if (!isValidAmount(amount))
+            return false
+
+        return updateBalances(mapOf(player.uniqueId to getMoney(player) + toCoins(amount)))
     }
 
     /**
@@ -65,21 +56,29 @@ class EconomyService : IService {
      * transfer across the server. Will always round to the nearest whole number
      * @param player The player to take money from, doesn't need to be online at the moment
      * @param amount The amount of coins to take from a player
-     * @return boolean, true if successful
+     * @return true if successful, false if the amount is invalid or more than the player has
      */
+    @Synchronized
     fun takeMoney(player: OfflinePlayer, amount: Double): Boolean {
-        val response = economy!!.withdrawPlayer(player, amount.roundToLong().toDouble())
-        plugin.logger.info(
-            String.format(
-                "Server has attempted to take %s's %.0f coins, balance is now %.0f (%s-%s)",
-                player.name,
-                response.amount,
-                response.balance,
-                response.type,
-                response.errorMessage
-            )
-        )
-        return response.transactionSuccess()
+        if (!isValidAmount(amount))
+            return false
+
+        return updateBalances(mapOf(player.uniqueId to getMoney(player) - toCoins(amount)))
+    }
+
+    /**
+     * Move money between two players. Either both balances change, or neither does.
+     * @return true if successful, false if the amount is invalid, unaffordable, or the recipient can't hold it
+     */
+    @Synchronized
+    fun transferMoney(from: OfflinePlayer, to: OfflinePlayer, coins: Long): Boolean {
+        if (from.uniqueId == to.uniqueId || coins !in 1..MAXIMUM_BALANCE)
+            return false
+
+        return updateBalances(mapOf(
+            from.uniqueId to getMoney(from) - coins,
+            to.uniqueId to getMoney(to) + coins
+        ))
     }
 
     /**
@@ -108,31 +107,21 @@ class EconomyService : IService {
      * Sets the player's balance.
      * Returns true if the operation was successful, false otherwise.
      */
-    fun setMoney(player: Player, amount: Double): Boolean {
-        val balance = getMoney(player)
-        val success: Boolean = if (balance < amount)
-            addMoney(player, amount-balance);
-        else
-            takeMoney(player, balance-amount);
-        return success
+    @Synchronized
+    fun setMoney(player: OfflinePlayer, amount: Double): Boolean {
+        if (!isValidAmount(amount))
+            return false
+
+        return updateBalances(mapOf(player.uniqueId to toCoins(amount)))
     }
 
     /**
-     * See a player's balance, this is represented in "coins" and is always an integer.
+     * See a player's balance, this is represented in "coins" and is always an integer. Safe to call from any thread.
      * @param player Player to query balance of
-     * @return an int represented rounded balance of a player
+     * @return The player's balance, or the starting balance if they never earned or spent anything
      */
-    fun getMoney(player: Player?): Long {
-        return economy!!.getBalance(player).roundToLong()
-    }
-
-    /**
-     * See a player's balance, this is represented in "coins" and is always an integer.
-     * @param player Player to query balance of
-     * @return an int represented rounded balance of a player
-     */
-    fun getMoney(player: OfflinePlayer?): Long {
-        return economy!!.getBalance(player).roundToLong()
+    fun getMoney(player: OfflinePlayer): Long {
+        return balances[player.uniqueId] ?: STARTING_BALANCE
     }
 
     /**
@@ -140,12 +129,41 @@ class EconomyService : IService {
      * @param player The player you want to format money for.
      * @return A clean user readable formatted representation of the money amount.
      */
-    fun formatMoney(player: OfflinePlayer?): String {
+    fun formatMoney(player: OfflinePlayer): String {
         return formatMoney(getMoney(player))
     }
 
+    private fun updateBalances(changes: Map<UUID, Long>): Boolean {
+        if (changes.values.any { it !in 0..MAXIMUM_BALANCE })
+            return false
+
+        return try {
+            balances.save(changes)
+            true
+        } catch (exception: SQLException) {
+            plugin.logger.log(Level.SEVERE, "Failed to save balances, the transaction was cancelled", exception)
+            false
+        }
+    }
 
     companion object {
+        private const val DATABASE_FILE_NAME = "economy.db"
+
+        /** What a player has before they earn or spend anything. */
+        private const val STARTING_BALANCE = 1_000L
+        private const val MAXIMUM_BALANCE = 999_999_999_999L
+
+        /**
+         * Rounds an amount to the whole coins that would actually change hands.
+         */
+        fun toCoins(amount: Double): Long {
+            return amount.roundToLong()
+        }
+
+        private fun isValidAmount(amount: Double): Boolean {
+            return amount in 0.0..MAXIMUM_BALANCE.toDouble()
+        }
+
         /**
          * Formats a string for display across the plugin, this method specifically some number
          * @param amount The amount you want to format.

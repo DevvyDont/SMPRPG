@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.22"
     id("xyz.jpenilla.run-paper") version "3.0.0"
     id 'org.jetbrains.kotlin.jvm'
     id 'com.gradleup.shadow' version '9.0.0-rc3'
@@ -34,21 +34,30 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.1.2.build.+")
-    //compileOnly("io.papermc.paper:paper-api:26.1.2.build.+")
+    paperweight.paperDevBundle("26.4.1.build.94-beta")
+    //compileOnly("io.papermc.paper:paper-api:26.4.1.build.+")
 
     compileOnly "com.github.MilkBowl:VaultAPI:1.7.1"
     compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
     implementation 'com.google.code.gson:gson:2.13.0'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
 
-    compileOnly("net.momirealms:craft-engine-core:26.7")
-    compileOnly("net.momirealms:craft-engine-bukkit:26.7")
-    compileOnly("net.momirealms:craft-engine-adventure:26.7")
+    compileOnly("net.momirealms:craft-engine-core:26.12.2")
+    compileOnly("net.momirealms:craft-engine-bukkit:26.12.2")
+    compileOnly("net.momirealms:craft-engine-adventure:26.7.4")
 
-    compileOnly("io.github.toxicity188:bettermodel-bukkit-api:3.0.2") // bukkit(spigot, paper, etc) api
+    // BetterModel pulls in a newer Kotlin standard library than our compiler can read.
+    compileOnly("io.github.toxicity188:bettermodel-bukkit-api:3.9.0") { // bukkit(spigot, paper, etc) api
+        exclude group: 'org.jetbrains.kotlin'
+    }
 
-    compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.17'
+    // WorldGuard 7.0.17 strictly pins server-provided libraries (gson, guava, fastutil, ...) to
+    // versions that conflict with Paper 26.4.1. WorldGuard is an optional, compile-only dependency
+    // and those libraries are supplied by the server at runtime, so we pull in only the API jars
+    // (transitive = false) that WorldGuardHook actually references.
+    compileOnly('com.sk89q.worldguard:worldguard-core:7.0.17') { transitive = false }
+    compileOnly('com.sk89q.worldedit:worldedit-core:7.3.18') { transitive = false }
+    compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.3.18') { transitive = false }
 
 }
 
@@ -87,7 +96,7 @@ tasks {
         dependsOn(shadowJar)
     }
     runServer {
-        minecraftVersion("26.1.2")
+        minecraftVersion("26.4.1")
         jvmArgs("-XX:+UseParallelGC")
     }
 }

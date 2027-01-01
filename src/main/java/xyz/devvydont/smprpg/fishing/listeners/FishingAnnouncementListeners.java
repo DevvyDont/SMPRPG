@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.fishing.listeners;
 
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -139,7 +138,7 @@ public class FishingAnnouncementListeners extends ToggleableListener {
         // Send component if one existed.
         if (component != null) {
             audience.sendMessage(component);
-            audience.playSound(Sound.sound().type(SoundEventKeys.ENTITY_CHICKEN_EGG).build());
+            audience.playSound(Sound.sound().type(org.bukkit.Sound.ENTITY_CHICKEN_EGG).build());
         }
     }
 

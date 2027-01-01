@@ -1,12 +1,10 @@
 package xyz.devvydont.smprpg.blockbreaking
 
-import com.comphenix.protocol.PacketType
 import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.ProtocolManager
-import com.comphenix.protocol.events.ListenerPriority
-import com.comphenix.protocol.events.PacketAdapter
-import com.comphenix.protocol.events.PacketEvent
+import io.papermc.paper.event.player.PlayerArmSwingEvent
 import org.bukkit.Bukkit
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -25,22 +23,27 @@ class PacketManager : Listener {
     init {
         Bukkit.getPluginManager().registerEvents(this, plugin)
         damage = BlockDamage()
-        receivedArmAnimation()
         checkArmAnimation()
     }
 
-    private fun receivedArmAnimation() {
-        manager.addPacketListener(object :
-            PacketAdapter(plugin, ListenerPriority.NORMAL, PacketType.Play.Client.ARM_ANIMATION) {
-            override fun onPacketReceiving(event: PacketEvent) {
-                armSwinging.put(event.player.uniqueId, System.currentTimeMillis())
-            }
-        })
+    /**
+     * Clients swing on every tick that they mine. This uses Paper's event instead of a ProtocolLib listener, because the
+     * packet behind it was renamed in Minecraft 26.4 and ProtocolLib silently stopped delivering it.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    @Suppress("unused")
+    private fun onArmSwing(event: PlayerArmSwingEvent) {
+        markSwinging(event.player)
+    }
+
+    private fun markSwinging(player: Player) {
+        armSwinging[player.uniqueId] = System.currentTimeMillis()
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     private fun blockStartBreaking(event: BlockDamageEvent) {
         event.isCancelled = true // Cancel any vanilla behavior
+        markSwinging(event.player) // The first swing can arrive a tick after mining starts
         BlockDamage.cancelTaskWithBlockReset(event.player)
         damage.configureBreakingPacket(event.player, event.block)
     }

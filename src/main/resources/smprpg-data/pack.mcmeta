@@ -1,6 +1,8 @@
 {
     "pack": {
         "description": "Companion datapack for SMPRPG plugin",
-        "pack_format": 81
+        "pack_format": 129,
+        "min_format": 129,
+        "max_format": 129
     }
 }

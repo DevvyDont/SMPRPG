@@ -363,12 +363,10 @@ class BlockDamage {
         val blockSound = BlockPropertiesRegistry.get(block)!!.blockSound
         if (blockSound != null) block.world
             .playSound(block.location, blockSound.BreakSound, blockSound.BreakVolume, blockSound.BreakPitch)
-        else block.world.playSound(
-            block.location,
-            block.blockSoundGroup.breakSound,
-            1.0f,
-            0.8f
-        ) // This is making a WILD assumption that all block breaks use this pitch. We will need to do data entry at some point.
+        else block.blockSoundGroup.breakSound?.let { vanillaBreakSound ->
+            // WILD assumption that all block breaks use this pitch. We will need to do data entry at some point.
+            block.world.playSound(block.location, vanillaBreakSound, 1.0f, 0.8f)
+        }
 
         ParticleBuilder(Particle.BLOCK)
             .location(block.location.toCenterLocation())

@@ -20,12 +20,11 @@ The following plugins are required to run SMPRPG (failure to have any of these p
 
 - CraftEngine: This plugin is for many of the plugin's custom mechanics, such as custom blocks and block behaviors.
 - BetterModel: This plugin is used for custom entity models and animations.
-- ProtocolLib: This plugin is used for various packet manipulations, such as preventing particle spam when attacking with high attack damage.
-- VaultUnlocked: This plugin is the middleman for economy, permission, and chat related operations.
-- Any economy plugin (LiteEco recommended): This plugin is used to manage the in-game economy, which is used for things such as buying and selling items. Any economy plugin that is compatible with Vault should work, but I have only tested with LiteEco.
+- ProtocolLib: This plugin is used for various packet manipulations, such as preventing particle spam when attacking with high attack damage. On Minecraft 26.4.1, use the [dev build](https://github.com/dmulloy2/ProtocolLib/releases/tag/dev-build) (5.5.0-SNAPSHOT). Version 5.4.0 kicks every player who joins.
+- VaultUnlocked: This plugin is the middleman for economy, permission, and chat related operations. SMPRPG provides the economy itself, so no separate economy plugin is needed.
 
 Recommended plugins (not required, but highly recommended for a better experience):
-- LuckPerms: This plugin is used to manage permissions, which is used for things such as giving players access to certain commands and features. Any permissions plugin that is compatible with Vault should work, but I have only tested with LuckPerms.
+- LuckPerms: This plugin is used to manage permissions, which is used for things such as giving players access to certain commands and features. Any permissions plugin that is compatible with Vault should work, but I have only tested with LuckPerms. On Minecraft 26.4.1, use 5.5.106 or newer. Version 5.4.150 stops the server from sending players their command list.
 - WorldEdit/WorldGuard: WorldGuard is directly supported by the plugin for things like block breaking prevention in protected regions.
 
 ### plugins/CraftEngine/config.yml
@@ -48,6 +47,10 @@ free built in anti-cheat with paper for this comes in handy.
 Once the world has generated and you have logged in to the server, it is recommended to delete the world and regenerate it. 
 This is so that the server properly starts up with all properly configured settings and desired configs.
 Once you have done that, you should join the server and run `/ce reload pack` to regenerate the resource pack.
+Leave `resource-pack` empty in `server.properties`, since CraftEngine sends the pack itself.
+
+### plugins/CraftEngine/cache/custom_block_states.json
+Copy this file from this repository's `run` folder before the first start. CraftEngine numbers custom blocks when it first sees them, and our structures refer to blocks by those numbers. Without this file, structures such as the Aether islands generate with the wrong blocks.
 
 ### Misc notes
 It is also important to note that any player data is stored using persistent data containers. This means that

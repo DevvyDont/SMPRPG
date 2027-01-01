@@ -44,7 +44,7 @@ class MarketService : IService, Listener {
                 dataStore.save()
             }
         }
-        autoSaveTask!!.runTaskTimerAsynchronously(
+        autoSaveTask!!.runTaskTimer(
             plugin,
             TickTime.minutes(MarketConstants.AUTO_SAVE_INTERVAL_MINUTES),
             TickTime.minutes(MarketConstants.AUTO_SAVE_INTERVAL_MINUTES)

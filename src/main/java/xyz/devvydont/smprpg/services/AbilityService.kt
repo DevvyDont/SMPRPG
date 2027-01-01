@@ -43,6 +43,6 @@ class AbilityService : IService {
      * Clean up the service. Run any code that this required for graceful cleanup of this service.
      */
     override fun cleanup() {
-        for (listener in listeners) listener.start()
+        for (listener in listeners) listener.stop()
     }
 }

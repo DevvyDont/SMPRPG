@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.entity.base.listeners;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -232,7 +231,7 @@ public class EnderDragonSpawnContributionListener extends ToggleableListener {
                 ComponentUtils.SPACE,
                 ComponentUtils.create("destroyed the crystals!", NamedTextColor.RED)
         ), NamedTextColor.DARK_RED));
-        nearbyPlayers.playSound(Sound.sound().type(SoundEventKeys.BLOCK_BEACON_DEACTIVATE).volume(.5f).pitch(.5f).build());
+        nearbyPlayers.playSound(Sound.sound().type(org.bukkit.Sound.BLOCK_BEACON_DEACTIVATE).volume(.5f).pitch(.5f).build());
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -323,7 +322,7 @@ public class EnderDragonSpawnContributionListener extends ToggleableListener {
                     ComponentUtils.create("[" + total + "/8]", NamedTextColor.GOLD)
             ), NamedTextColor.LIGHT_PURPLE));
             nearbyPlayers.playSound(Sound.sound()
-                    .type(SoundEventKeys.BLOCK_TRIAL_SPAWNER_OMINOUS_ACTIVATE)
+                    .type(org.bukkit.Sound.BLOCK_TRIAL_SPAWNER_OMINOUS_ACTIVATE)
                     .pitch(.5f)
                     .build());
 
@@ -332,7 +331,7 @@ public class EnderDragonSpawnContributionListener extends ToggleableListener {
 
             // If this was the 8th crystal, the dragon is probably going to spawn...
             Bukkit.getScheduler().runTaskLater(SMPRPG.getPlugin(), () -> {
-                nearbyPlayers.playSound(Sound.sound().type(SoundEventKeys.BLOCK_TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM).pitch(.5f).build());
+                nearbyPlayers.playSound(Sound.sound().type(org.bukkit.Sound.BLOCK_TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM).pitch(.5f).build());
                 nearbyPlayers.sendMessage(ComponentUtils.alert(ComponentUtils.merge(
                         ComponentUtils.create("ALL CRYSTALS PLACED!!!").color(NamedTextColor.LIGHT_PURPLE).decorate(TextDecoration.BOLD),
                         ComponentUtils.SPACE,

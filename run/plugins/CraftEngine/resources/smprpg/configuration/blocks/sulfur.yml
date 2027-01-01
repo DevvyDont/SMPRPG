@@ -102,15 +102,14 @@ placed-features:
       - minecraft:the_nether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 16
-        targets:
-          - state:
-              Name: smprpg:sulfur_ore
-            target:
-              predicate_type: minecraft:block_match
-              block: minecraft:netherrack
+      discard_chance_on_air_exposure: 0.0
+      size: 16
+      targets:
+        - state:
+            id: smprpg:sulfur_ore
+          target:
+            predicate_type: minecraft:block_match
+            block: minecraft:netherrack
     placement:
       - type: minecraft:count
         count: 12

@@ -217,7 +217,7 @@ class FarmingExperienceListener : Listener {
                 )
 
                 block.setType(Material.AIR, false)
-                block.world.playSound(block.location, block.blockSoundGroup.breakSound, 1f, 1f)
+                block.blockSoundGroup.breakSound?.let { block.world.playSound(block.location, it, 1f, 1f) }
                 ChunkUtil.markBlockSkillValid(block)
             }, yOffset.toLong())
         }

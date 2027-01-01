@@ -8,14 +8,20 @@
       "spawns": [
         {
           "type": "minecraft:zombie_villager",
-          "maxCount": 12,
-          "minCount": 6,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 6,
+            "max_inclusive": 12
+          },
           "weight": 1
         },
         {
           "type": "minecraft:skeleton",
-          "maxCount": 6,
-          "minCount": 2,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 2,
+            "max_inclusive": 6
+          },
           "weight": 1
         }
       ]

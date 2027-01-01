@@ -3,17 +3,15 @@
   "criteria": {
     "golden_oak": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "smprpg:golden_oak_island"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "smprpg:golden_oak_island"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

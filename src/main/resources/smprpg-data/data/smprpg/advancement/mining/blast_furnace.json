@@ -3,7 +3,9 @@
   "criteria": {
     "blast_furnace": {
       "conditions": {
-        "recipe_id": "minecraft:blast_furnace"
+        "recipes": [
+          "minecraft:blast_furnace"
+        ]
       },
       "trigger": "minecraft:recipe_crafted"
     }

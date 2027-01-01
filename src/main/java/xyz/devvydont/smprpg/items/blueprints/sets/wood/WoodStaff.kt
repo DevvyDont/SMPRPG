@@ -1,6 +1,6 @@
 package xyz.devvydont.smprpg.items.blueprints.sets.wood
 
-import io.papermc.paper.registry.keys.SoundEventKeys
+import org.bukkit.Sound
 import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.inventory.EquipmentSlotGroup
@@ -51,7 +51,7 @@ class WoodStaff(itemService: ItemService, type: CustomItemType) : CustomAttribut
 
     override fun updateItemData(itemStack: ItemStack) {
         super.updateItemData(itemStack)
-        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.1f, SoundEventKeys.ENTITY_PLAYER_ATTACK_SWEEP, SoundEventKeys.BLOCK_TRIAL_SPAWNER_EJECT_ITEM)
+        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.1f, Sound.ENTITY_PLAYER_ATTACK_SWEEP, Sound.BLOCK_TRIAL_SPAWNER_EJECT_ITEM)
     }
 
 }

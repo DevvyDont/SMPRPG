@@ -74,6 +74,7 @@ class SMPRPGBootstrapper : PluginBootstrap {
             CommandWardrobe("wd"),
             CommandWhatAmIHolding("whatamiholding"),
             CommandWhatAmIHolding("waih"),
+            CommandPay(),
             CommandBalanceTop("balancetop"),
             CommandBalanceTop("topbalance"),
             CommandBalanceTop("baltop"),

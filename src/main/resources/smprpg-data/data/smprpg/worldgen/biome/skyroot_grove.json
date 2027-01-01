@@ -1,17 +1,82 @@
 {
-  "downfall": 0.0,
   "attributes": {
-	  "minecraft:visual/sky_color": "#c0c0ff",
-	  "minecraft:visual/water_fog_color": "#050533",
-	  "minecraft:visual/fog_color": "#9393bc"
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "minecraft:cow",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 7
+              },
+              "weight": 1
+            },
+            {
+              "type": "minecraft:pig",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 7
+              },
+              "weight": 1
+            },
+            {
+              "type": "minecraft:sheep",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 7
+              },
+              "weight": 1
+            }
+          ],
+          "misc": [],
+          "monster": [
+            {
+              "type": "minecraft:breeze",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 7
+              },
+              "weight": 20
+            },
+            {
+              "type": "minecraft:enderman",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 1
+            },
+            {
+              "type": "minecraft:ghast",
+              "count": 1,
+              "weight": 1
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#9393bc",
+    "minecraft:visual/sky_color": "#c0c0ff",
+    "minecraft:visual/water_fog_color": "#050533"
   },
   "carvers": [
     "smprpg:aether_cave"
   ],
+  "downfall": 0.0,
   "effects": {
-    "foliage_color": 11665355,
-    "grass_color": 11665355,
-    "water_color": 4159204
+    "foliage_color": "#b1ffcb",
+    "grass_color": "#b1ffcb",
+    "water_color": "#3f76e4"
   },
   "features": [
     [],
@@ -20,58 +85,12 @@
     [],
     [],
     [],
-    ["smprpg:aerclouds_bottom"],
+    [],
     [],
     [],
     [],
     []
   ],
   "has_precipitation": false,
-  "spawn_costs": {},
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [
-      {
-        "type": "minecraft:cow",
-        "weight": 1,
-        "minCount": 3,
-        "maxCount": 7
-      },
-      {
-        "type": "minecraft:pig",
-        "weight": 1,
-        "minCount": 3,
-        "maxCount": 7
-      },
-      {
-        "type": "minecraft:sheep",
-        "weight": 1,
-        "minCount": 3,
-        "maxCount": 7
-      }
-    ],
-    "misc": [],
-    "monster": [
-      {
-        "type": "minecraft:breeze",
-        "weight": 20,
-        "minCount": 3,
-        "maxCount": 7
-      },
-      {
-        "type": "minecraft:enderman",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "minecraft:ghast",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 1
-      }
-    ]
-  },
   "temperature": 0.7
 }

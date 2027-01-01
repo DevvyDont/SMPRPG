@@ -1,7 +1,7 @@
 package xyz.devvydont.smprpg.listeners.damage
 
+import org.bukkit.entity.AbstractCubeMob
 import org.bukkit.entity.Entity
-import org.bukkit.entity.Slime
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.entity.EntityDamageByEntityEvent
@@ -23,18 +23,18 @@ class SlimeRapidAttackFixListener : ToggleableListener() {
     @EventHandler(priority = EventPriority.LOWEST)
     @Suppress("unused")
     fun onSlimeDealtDamage(event: EntityDamageByEntityEvent) {
-        if (event.damager !is Slime)
+        if (event.damager !is AbstractCubeMob)
             return
-        val slime = event.damager as Slime
-        // Check if the slime is on cooldown. If not, set one and allow the event to occur.
+        val cube = event.damager as AbstractCubeMob
+        // Check if the cube is on cooldown. If not, set one and allow the event to occur.
         // If they are on cooldown, cancel the event.
-        val cooldown = getCooldown(slime)
+        val cooldown = getCooldown(cube)
         if (cooldown > System.currentTimeMillis()) {
             event.isCancelled = true
             return
         }
 
-        slime.setMetadata(
+        cube.setMetadata(
             COOLDOWN_KEY,
             FixedMetadataValue(plugin, System.currentTimeMillis() + SLIME_ATTACK_COOLDOWN_MS)
         )

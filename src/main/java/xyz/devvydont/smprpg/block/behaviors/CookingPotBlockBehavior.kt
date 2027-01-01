@@ -69,7 +69,7 @@ class CookingPotBlockBehavior(
                 c.onPlayerOpen(player)
                 BukkitInventory(c.inventory()).open(
                     player,
-                    AdventureHelper.miniMessage().deserialize(this.containerTitle, *PlayerOptionalContext.of(player).tagResolvers())
+                    AdventureHelper.deserialize(this.containerTitle, PlayerOptionalContext.of(player))
                 )
             })
         player.swingHand(InteractionHand.MAIN_HAND)
@@ -81,7 +81,7 @@ class CookingPotBlockBehavior(
         val blockPos = args[2]
         val pos = LocationUtils.fromBlockPos(blockPos)
         val bukkitWorld: World = world.world
-        val ceWorld = BukkitWorldManager.instance().getWorld(bukkitWorld.uid)
+        val ceWorld = BukkitWorldManager.instance().getStorageWorld(bukkitWorld) ?: return
         val blockEntity = ceWorld.getBlockEntityAtIfLoaded(pos)
         if (blockEntity == null) return
         blockEntity.controller.let<CookingPotBlockEntityController>(
@@ -94,7 +94,7 @@ class CookingPotBlockBehavior(
 
     override fun getContainer(thisBlock: Any, args: Array<Any?>): Any? {
         val levelAccessor = args[1] as ServerLevelAccessor
-        val ceWorld: CEWorld = BukkitWorldManager.instance().getWorld(levelAccessor.level.world)
+        val ceWorld: CEWorld = BukkitWorldManager.instance().getStorageWorld(levelAccessor.level.world) ?: return null
         val blockPos = LocationUtils.fromBlockPos(args[2])
         val blockEntity = ceWorld.getBlockEntityAtIfLoaded(blockPos)
         if (blockEntity == null) return null

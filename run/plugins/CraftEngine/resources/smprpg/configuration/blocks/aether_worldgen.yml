@@ -864,15 +864,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 32
-        targets:
-          - state:
-              Name: smprpg:blue_aercloud
-            target:
-              predicate_type: minecraft:block_match
-              block: minecraft:air
+      discard_chance_on_air_exposure: 0.0
+      size: 32
+      targets:
+        - state:
+            id: smprpg:blue_aercloud
+          target:
+            predicate_type: minecraft:block_match
+            block: minecraft:air
     placement:
       - type: minecraft:count
         count: 1
@@ -889,15 +888,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 48
-        targets:
-          - state:
-              Name: smprpg:cold_aercloud
-            target:
-              predicate_type: minecraft:block_match
-              block: minecraft:air
+      discard_chance_on_air_exposure: 0.0
+      size: 48
+      targets:
+        - state:
+            id: smprpg:cold_aercloud
+          target:
+            predicate_type: minecraft:block_match
+            block: minecraft:air
     placement:
       - type: minecraft:count
         count: 1
@@ -914,15 +912,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 24
-        targets:
-          - state:
-              Name: smprpg:wispy_aercloud
-            target:
-              predicate_type: minecraft:block_match
-              block: minecraft:air
+      discard_chance_on_air_exposure: 0.0
+      size: 24
+      targets:
+        - state:
+            id: smprpg:wispy_aercloud
+          target:
+            predicate_type: minecraft:block_match
+            block: minecraft:air
     placement:
       - type: minecraft:count
         count: 1
@@ -939,55 +936,63 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:disk
-      config:
-        half_height: 1
-        radius:
-          type: uniform
-          max_inclusive: 5
-          min_inclusive: 3
-        state_provider:
-          type: minecraft:rule_based_state_provider
-          rules:
-            - if_true:
-                type: minecraft:matching_block_tag
+      half_height: 1
+      radius:
+        type: uniform
+        max_inclusive: 5
+        min_inclusive: 3
+      state_provider:
+        type: minecraft:rule_based
+        rules:
+          - if_true:
+              type: minecraft:matching_block_tag
+              tag: smprpg:quicksoil_shelf_replaceables
+            then:
+              id: smprpg:quicksoil
+      target:
+        type: minecraft:any_of
+        predicates:
+          - type: all_of
+            predicates:
+              - type: any_of
+                predicates:
+                  - type: matching_blocks
+                    blocks: smprpg:quicksoil
+                    offset:
+                      - -1
+                      - 0
+                      - 0
+                  - type: matching_blocks
+                    blocks: smprpg:quicksoil
+                    offset:
+                      - 1
+                      - 0
+                      - 0
+                  - type: matching_blocks
+                    blocks: smprpg:quicksoil
+                    offset:
+                      - 0
+                      - 0
+                      - -1
+                  - type: matching_blocks
+                    blocks: smprpg:quicksoil
+                    offset:
+                      - 0
+                      - 0
+                      - 1
+              - type: matching_block_tag
                 tag: smprpg:quicksoil_shelf_replaceables
-              then:
-                type: minecraft:simple_state_provider
-                state:
-                  Name: smprpg:quicksoil
-        target:
-          type: minecraft:any_of
-          predicates:
-            - type: all_of
-              predicates:
-                - type: any_of
-                  predicates:
-                    - type: matching_blocks
-                      blocks:
-                        smprpg:quicksoil
-                      offset: [-1, 0, 0]
-                    - type: matching_blocks
-                      blocks:
-                        smprpg:quicksoil
-                      offset: [1, 0, 0]
-                    - type: matching_blocks
-                      blocks:
-                        smprpg:quicksoil
-                      offset: [0, 0, -1]
-                    - type: matching_blocks
-                      blocks:
-                        smprpg:quicksoil
-                      offset: [0, 0, 1]
-                - type: matching_block_tag
-                  tag: smprpg:quicksoil_shelf_replaceables
-            - type: all_of
-              predicates:
-                - type: matching_blocks
-                  blocks:
-                    - smprpg:aether_grass_block
-                - type: matching_block_tag
-                  tag: smprpg:quicksoil_shelf_valid
-                  offset: [0, -1, 0]
+          - type: all_of
+            predicates:
+              - type: matching_blocks
+                blocks:
+                  - smprpg:aether_grass_block
+              - type: matching_block_tag
+                tag: smprpg:quicksoil_shelf_valid
+                offset:
+                  - 0
+                  - -1
+                  - 0
     placement:
       - type: minecraft:count
         count: 12
@@ -999,15 +1004,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 10
-        targets:
-          - state:
-              Name: smprpg:aether_silver_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 10
+      targets:
+        - state:
+            id: smprpg:aether_silver_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 10
@@ -1024,15 +1028,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 8
-        targets:
-          - state:
-              Name: smprpg:gravitite_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 8
+      targets:
+        - state:
+            id: smprpg:gravitite_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 1
@@ -1049,15 +1052,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 12
-        targets:
-          - state:
-              Name: smprpg:zanite_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 12
+      targets:
+        - state:
+            id: smprpg:zanite_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 8
@@ -1074,15 +1076,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 20
-        targets:
-          - state:
-              Name: smprpg:ambrosium_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 20
+      targets:
+        - state:
+            id: smprpg:ambrosium_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 12
@@ -1099,15 +1100,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 8
-        targets:
-          - state:
-              Name: smprpg:platinum_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 8
+      targets:
+        - state:
+            id: smprpg:platinum_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 6
@@ -1124,15 +1124,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 8
-        targets:
-          - state:
-              Name: smprpg:palladium_ore
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 8
+      targets:
+        - state:
+            id: smprpg:palladium_ore
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 6
@@ -1149,15 +1148,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 33
-        targets:
-          - state:
-              Name: smprpg:aether_dirt
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 33
+      targets:
+        - state:
+            id: smprpg:aether_dirt
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 20
@@ -1174,15 +1172,14 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:ore
-      config:
-        discard_chance_on_air_exposure: 0.0
-        size: 32
-        targets:
-          - state:
-              Name: smprpg:icestone
-            target:
-              predicate_type: minecraft:tag_match
-              tag: smprpg:holystone_ore_replaceables
+      discard_chance_on_air_exposure: 0.0
+      size: 32
+      targets:
+        - state:
+            id: smprpg:icestone
+          target:
+            predicate_type: minecraft:tag_match
+            tag: smprpg:holystone_ore_replaceables
     placement:
       - type: minecraft:count
         count: 20
@@ -1199,13 +1196,13 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:spring_feature
-      config:
-        requires_block_below: true
-        state:
-          Name: minecraft:water
-          Properties:
-            falling: true
-        valid_blocks: "#smprpg:holystone_ore_replaceables"
+      requires_block_below: true
+      state:
+        id: minecraft:water
+        properties:
+          level: '8'
+          source: 'true'
+      valid_blocks: '#smprpg:holystone_ore_replaceables'
     placement:
       - type: minecraft:count
         count: 20
@@ -1222,15 +1219,22 @@ placed-features:
       - smprpg:the_aether
     feature:
       type: minecraft:lake
-      config:
-        fluid:
-          type: minecraft:simple_state_provider
-          state:
-            Name: minecraft:water
-        barrier:
-          type: minecraft:simple_state_provider
-          state:
-            Name: smprpg:holystone
+      fluid:
+        id: minecraft:water
+      barrier:
+        id: smprpg:holystone
+      can_place_feature:
+        type: minecraft:true
+      can_replace_with_air_or_fluid:
+        type: minecraft:not
+        predicate:
+          type: minecraft:matching_block_tag
+          tag: minecraft:features_cannot_replace
+      can_replace_with_barrier:
+        type: minecraft:not
+        predicate:
+          type: minecraft:matching_block_tag
+          tag: minecraft:lava_pool_stone_cannot_replace
     placement:
       - type: minecraft:rarity_filter
         chance: 15
@@ -1243,24 +1247,23 @@ placed-features:
     biome:
       - smprpg:skyroot_meadow
     feature:
-      type: 'minecraft:simple_block'
-      config:
-        to_place:
-          type: 'minecraft:noise_threshold_provider'
-          default_state:
-            Name: 'smprpg:puffbloom'
-          high_chance: 0.95
-          high_states:
-          - "Name": 'smprpg:puffbloom'
-          - "Name": 'smprpg:violet'
-          low_states:
-          - "Name": 'smprpg:rainbow_lily'
-          noise:
-            amplitudes: [1.0]
-            firstOctave: 0
-          scale: 0.005
-          seed: 2345
-          threshold: -0.8
+      type: minecraft:simple_block
+      to_place:
+        type: minecraft:noise_threshold
+        default_state:
+          id: smprpg:puffbloom
+        high_chance: 0.95
+        high_states:
+          - id: smprpg:puffbloom
+          - id: smprpg:violet
+        low_states:
+          - id: smprpg:rainbow_lily
+        noise:
+          base_amplitude: 0.955388882960065
+          base_octave: 0
+        scale: 0.005
+        seed: 2345
+        threshold: -0.8
     placement:
       - type: 'minecraft:rarity_filter'
         chance: 10
@@ -1269,16 +1272,21 @@ placed-features:
         heightmap: MOTION_BLOCKING
       - type: 'minecraft:count'
         count: 192
-      - type: 'minecraft:random_offset'
-        xz_spread:
-          type: 'minecraft:trapezoid'
+      - type: minecraft:offset
+        x:
+          type: minecraft:trapezoid
           max: 7
           min: -7
           plateau: 0
-        y_spread:
-          type: 'minecraft:trapezoid'
+        y:
+          type: minecraft:trapezoid
           max: 3
           min: -3
+          plateau: 0
+        z:
+          type: minecraft:trapezoid
+          max: 7
+          min: -7
           plateau: 0
       - type: 'minecraft:block_predicate_filter'
         predicate:
@@ -1293,24 +1301,23 @@ placed-features:
     dimension:
       - smprpg:the_aether
     feature:
-      type: 'minecraft:simple_block'
-      config:
-        to_place:
-          type: 'minecraft:noise_threshold_provider'
-          default_state:
-            Name: 'smprpg:puffbloom'
-          high_chance: 0.99
-          high_states:
-            - "Name": 'smprpg:puffbloom'
-            - "Name": 'smprpg:violet'
-          low_states:
-            - "Name": 'smprpg:rainbow_lily'
-          noise:
-            amplitudes: [1.0]
-            firstOctave: 0
-          scale: 0.005
-          seed: 2345
-          threshold: -0.8
+      type: minecraft:simple_block
+      to_place:
+        type: minecraft:noise_threshold
+        default_state:
+          id: smprpg:puffbloom
+        high_chance: 0.99
+        high_states:
+          - id: smprpg:puffbloom
+          - id: smprpg:violet
+        low_states:
+          - id: smprpg:rainbow_lily
+        noise:
+          base_amplitude: 0.955388882960065
+          base_octave: 0
+        scale: 0.005
+        seed: 2345
+        threshold: -0.8
     placement:
       - type: 'minecraft:rarity_filter'
         chance: 30
@@ -1319,16 +1326,21 @@ placed-features:
         heightmap: MOTION_BLOCKING
       - type: 'minecraft:count'
         count: 96
-      - type: 'minecraft:random_offset'
-        xz_spread:
-          type: 'minecraft:trapezoid'
+      - type: minecraft:offset
+        x:
+          type: minecraft:trapezoid
           max: 7
           min: -7
           plateau: 0
-        y_spread:
-          type: 'minecraft:trapezoid'
+        y:
+          type: minecraft:trapezoid
           max: 3
           min: -3
+          plateau: 0
+        z:
+          type: minecraft:trapezoid
+          max: 7
+          min: -7
           plateau: 0
       - type: 'minecraft:block_predicate_filter'
         predicate:
@@ -1343,29 +1355,26 @@ placed-features:
     dimension:
       - smprpg:the_aether
     feature:
-      type: 'minecraft:simple_block'
-      config:
-        to_place:
-          type: 'minecraft:rule_based_state_provider'
-          rules:
-            - if_true:
-                type: 'minecraft:all_of'
-                predicates:
-                  - type: 'minecraft:replaceable'
-                  - type: 'minecraft:matching_fluids'
-                    fluids: 'minecraft:empty'
-                  - type: 'minecraft:matching_blocks'
-                    offset:
-                      - 0
-                      - -1
-                      - 0
-                    blocks: 'smprpg:aether_grass_block'
-              then:
-                type: 'minecraft:simple_state_provider'
-                state:
-                  Name: 'smprpg:sky_berry_bush'
-                  Properties:
-                    age: 3
+      type: minecraft:simple_block
+      to_place:
+        type: minecraft:rule_based
+        rules:
+          - if_true:
+              type: minecraft:all_of
+              predicates:
+                - type: minecraft:replaceable
+                - type: minecraft:matching_fluids
+                  fluids: minecraft:empty
+                - type: minecraft:matching_blocks
+                  offset:
+                    - 0
+                    - -1
+                    - 0
+                  blocks: smprpg:aether_grass_block
+            then:
+              id: smprpg:sky_berry_bush
+              properties:
+                age: '3'
     placement:
       - type: 'minecraft:rarity_filter'
         chance: 100
@@ -1374,55 +1383,64 @@ placed-features:
         heightmap: MOTION_BLOCKING
       - type: 'minecraft:count'
         count: 64
-      - type: 'minecraft:random_offset'
-        xz_spread:
-          type: 'minecraft:trapezoid'
+      - type: minecraft:offset
+        x:
+          type: minecraft:trapezoid
           max: 7
           min: -7
           plateau: 0
-        y_spread:
-          type: 'minecraft:trapezoid'
+        y:
+          type: minecraft:trapezoid
           max: 3
           min: -3
+          plateau: 0
+        z:
+          type: minecraft:trapezoid
+          max: 7
+          min: -7
           plateau: 0
   smprpg:tall_grass_aether:
     dimension:
       - smprpg:the_aether
     feature:
-      type: 'minecraft:simple_block'
-      config:
-        to_place:
-          type: 'minecraft:noise_threshold_provider'
-          default_state:
-            Name: 'smprpg:puffbloom'
-          high_chance: 0.5
-          high_states:
-            - "Name": 'minecraft:bush'
-            - "Name": 'minecraft:short_grass'
-          low_states:
-            - "Name": 'minecraft:tall_grass'
-          noise:
-            amplitudes: [1.0]
-            firstOctave: 0
-          scale: 0.005
-          seed: 2345
-          threshold: -0.4
+      type: minecraft:simple_block
+      to_place:
+        type: minecraft:noise_threshold
+        default_state:
+          id: smprpg:puffbloom
+        high_chance: 0.5
+        high_states:
+          - minecraft:bush
+          - minecraft:short_grass
+        low_states:
+          - minecraft:tall_grass
+        noise:
+          base_amplitude: 0.955388882960065
+          base_octave: 0
+        scale: 0.005
+        seed: 2345
+        threshold: -0.4
     placement:
       - type: 'minecraft:in_square'
       - type: 'minecraft:heightmap'
         heightmap: MOTION_BLOCKING
       - type: 'minecraft:count'
         count: 132
-      - type: 'minecraft:random_offset'
-        xz_spread:
-          type: 'minecraft:trapezoid'
+      - type: minecraft:offset
+        x:
+          type: minecraft:trapezoid
           max: 12
           min: -12
           plateau: 0
-        y_spread:
-          type: 'minecraft:trapezoid'
+        y:
+          type: minecraft:trapezoid
           max: 3
           min: -3
+          plateau: 0
+        z:
+          type: minecraft:trapezoid
+          max: 12
+          min: -12
           plateau: 0
       - type: 'minecraft:block_predicate_filter'
         predicate:

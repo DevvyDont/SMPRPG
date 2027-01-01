@@ -5,8 +5,8 @@ import io.papermc.paper.datacomponent.item.AttackRange
 import io.papermc.paper.datacomponent.item.PiercingWeapon
 import io.papermc.paper.datacomponent.item.SwingAnimation
 import io.papermc.paper.datacomponent.item.Weapon
-import net.kyori.adventure.key.Key
 import org.bukkit.Particle
+import org.bukkit.Sound
 import org.bukkit.inventory.ItemStack
 
 interface IMageBeam: IMagicWeapon {
@@ -18,7 +18,7 @@ interface IMageBeam: IMagicWeapon {
 
 
     companion object {
-        fun updateStaffComponents(itemStack: ItemStack, range: Int, hitboxMargin: Float, swingSound: Key, hitSound: Key) {
+        fun updateStaffComponents(itemStack: ItemStack, range: Int, hitboxMargin: Float, swingSound: Sound, hitSound: Sound) {
             itemStack.setData(DataComponentTypes.WEAPON, Weapon.weapon().build())  // Flag the item as a weapon.
             itemStack.setData(                                                     // Give the item our actual beam effects by increasing the attack range
                 DataComponentTypes.ATTACK_RANGE, AttackRange.attackRange()
@@ -28,7 +28,7 @@ interface IMageBeam: IMagicWeapon {
                     .build()
             )
             itemStack.setData(                                                     // Change our swing animation to spear stab, looks more like casting as opposed to whacking
-                DataComponentTypes.SWING_ANIMATION, SwingAnimation.swingAnimation()
+                DataComponentTypes.ATTACK_ANIMATION, SwingAnimation.swingAnimation()
                     .type(SwingAnimation.Animation.STAB)
                     .duration(10)
                     .build()

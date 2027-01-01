@@ -3,7 +3,9 @@
   "criteria": {
     "loot_crystal_island": {
       "conditions": {
-        "loot_table": "smprpg:chests/aether/crystal_tree"
+        "loot_tables": [
+          "smprpg:chests/aether/crystal_tree"
+        ]
       },
       "trigger": "minecraft:player_generates_container_loot"
     }
