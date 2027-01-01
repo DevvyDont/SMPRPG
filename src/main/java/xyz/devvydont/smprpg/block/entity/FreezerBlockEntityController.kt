@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.ServerLevelAccessor
 import net.minecraft.world.level.block.Block
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor
+import net.momirealms.craftengine.bukkit.item.BukkitItemManager
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils
 import net.momirealms.craftengine.bukkit.util.LocationUtils
@@ -23,14 +24,17 @@ import net.momirealms.craftengine.core.plugin.config.Config
 import net.momirealms.craftengine.core.util.VersionHelper
 import net.momirealms.craftengine.core.world.BlockPos
 import net.momirealms.craftengine.core.world.CEWorld
+import net.momirealms.craftengine.core.world.Vec3d
 import net.momirealms.craftengine.core.world.WorldPosition
 import net.momirealms.craftengine.libraries.nbt.CompoundTag
 import net.momirealms.craftengine.libraries.nbt.ListTag
 import org.bukkit.*
 import org.bukkit.entity.HumanEntity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryMoveItemEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
@@ -81,8 +85,6 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
             27,
             MiniMessage.miniMessage().deserialize(behavior.containerTitle))
 
-        plugin.server.pluginManager.registerEvents(this, plugin)
-
         val border = ItemStack(Material.BLACK_STAINED_GLASS_PANE)
         val meta = border.itemMeta
         meta.displayName(ComponentUtils.EMPTY.decoration(TextDecoration.ITALIC, false))
@@ -94,7 +96,31 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
         BORDER = border
     }
 
-    override fun <C : BlockEntityController?> createAsyncBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
+    override fun onLoad() {
+        plugin.server.pluginManager.registerEvents(this, plugin)
+    }
+
+    override fun onUnload() {
+        this.inventory.close()
+        HandlerList.unregisterAll(this)
+    }
+
+    /** CraftEngine only writes chunks that it knows have changed, and it can't see changes to this inventory. */
+    private fun markChanged() {
+        blockEntity.world.blockEntityChanged(blockEntity.pos)
+    }
+
+    override fun onRemove() {
+        this.inventory.close()
+        val pos = Vec3d.atCenterOf(blockEntity.pos)
+        for (slot in ALLOWED_SLOTS) {
+            val stack = this.inventory.getItem(slot) ?: continue
+            blockEntity.world.world.dropItemNaturally(pos, BukkitItemManager.instance().wrap(stack))
+        }
+        this.inventory.clear()
+    }
+
+    override fun <C : BlockEntityController?> createBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
         return createTickerHelper<C, FreezerBlockEntityController>(BlockEntityTicker { ceWorld: CEWorld, blockPos: BlockPos, state: ImmutableBlockState, freezer: FreezerBlockEntityController ->
             tick(
                 ceWorld,
@@ -111,12 +137,10 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
     }
 
     override fun saveCustomData(tag: CompoundTag) {
-        // Before saving, close all player interfaces currently accessing this container.
-        this.inventory.close()
-        if (!Bukkit.getPluginManager().isPluginEnabled("CraftEngine")) return
         val data = CompoundTag()
         data.putInt("data_version", VersionHelper.WORLD_VERSION)
         data.put("items", ItemStackUtils.saveBukkitItemsAsListTag(this.inventory.storageContents))
+        tag.put(behavior.customDataKey, data)
     }
 
     override fun loadCustomData(tag: CompoundTag) {
@@ -263,6 +287,10 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
         const val ARROW_SLOT = 13
         val ALLOWED_SLOTS = listOf(INGREDIENT_SLOT, FUEL_SLOT, OUTPUT_SLOT)
 
+        /** Whether an item can be added to the output slot. */
+        private fun outputAccepts(output: ItemStack?, product: ItemStack): Boolean =
+            output == null || (output.isSimilar(product) && output.amount + product.amount <= output.maxStackSize)
+
         /** All freezer recipes currently in the data-driven registry. */
         private fun freezerRecipes(): List<FreezerRecipe> =
             SMPRPG.getService(RecipeService::class.java).getRegistry()
@@ -312,7 +340,8 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
             if (hasFuel)
                 fuelTime = fuel.persistentDataContainer.getOrDefault(ItemService.FREEZER_FUEL_KEY, PersistentDataType.INTEGER, 0)
 
-            if (!hasIngredient) {
+            val isRecipeOutdated = inv.getItem(INGREDIENT_SLOT)?.let { freezer.recipe?.input?.matchesType(it) } == false
+            if (!hasIngredient || isRecipeOutdated) {
                 freezer.recipeTime = 0
                 freezer.recipe = null
             }
@@ -323,9 +352,8 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
                     for (entry in freezerRecipes()) {
                         if (entry.input.matchesType(ingredient)) {
                             freezer.recipe = entry
-                            val result = inv.getItem(OUTPUT_SLOT)
-                            val resultPreview = entry.result.generate()
-                            if (result == null || (resultPreview != null && result.isSimilar(resultPreview)))
+                            val product = entry.result.generate()
+                            if (product != null && outputAccepts(inv.getItem(OUTPUT_SLOT), product))
                                 freezer.recipeTime = entry.time
                             break
                         }
@@ -338,31 +366,20 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
                         freezer.fuelTime += fuelTime
                         freezer.fuelSupply = fuelTime
                         fuel!!.amount--
+                        freezer.markChanged()
                     }
                     freezer.freezeTime++
                 }
                 else {
-                    freezer.freezeTime = max(freezer.freezeTime--, 0)
+                    freezer.freezeTime = max(freezer.freezeTime - 1, 0)
                 }
 
                 if ((freezer.freezeTime > freezer.recipeTime) && (freezer.recipe != null)) {
-                    ingredient?.amount--  // Remove from our input
-                    freezer.freezeTime = 0
-                    val result = inv.getItem(OUTPUT_SLOT)
-                    // Add to our output
-                    if (result != null)
-                        result.add()
-                    else
-                        freezer.recipe!!.result.generate()?.let { inv.setItem(OUTPUT_SLOT, it) }
-                    val newOutput = inv.getItem(OUTPUT_SLOT)!!
-                    if (newOutput.amount >= newOutput.maxStackSize) {
-                        freezer.recipeTime = 0
-                        freezer.recipe = null
-                    }
+                    freezer.finishRecipe(freezer.recipe!!)
                 }
             }
             else {
-                freezer.freezeTime = max(freezer.freezeTime--, 0)
+                freezer.freezeTime = max(freezer.freezeTime - 1, 0)
             }
             var fuelRatio = 0.0f
             if (freezer.fuelSupply != 0)
@@ -375,8 +392,40 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
         }
     }
 
+    /**
+     * Turns one ingredient into the recipe's result. Does nothing if the output slot was changed in the meantime and no
+     * longer has room for it. The recipe is then looked up again for the next item.
+     */
+    private fun finishRecipe(finished: FreezerRecipe) {
+        freezeTime = 0
+        recipeTime = 0
+        recipe = null
+
+        val output = this.inventory.getItem(OUTPUT_SLOT)
+        val product = finished.result.generate() ?: return
+        if (!outputAccepts(output, product))
+            return
+
+        this.inventory.getItem(INGREDIENT_SLOT)?.subtract()
+        if (output == null)
+            this.inventory.setItem(OUTPUT_SLOT, product)
+        else
+            output.add(product.amount)
+        markChanged()
+    }
+
+    @EventHandler
+    @Suppress("unused")
+    private fun onInventoryDrag(event: InventoryDragEvent) {
+        if (event.inventory == inventory())
+            markChanged()
+    }
+
     @EventHandler
     fun onInventoryClick(event: InventoryClickEvent) {
+        if (event.inventory == inventory())
+            markChanged()
+
         if (event.isShiftClick) {
             val inv = event.inventory
             // We only care about custom filtering for shift clicking INTO the freezer
@@ -464,6 +513,7 @@ class FreezerBlockEntityController(val entity: BlockEntity, val behavior: Freeze
     fun onHopperTransfer(event: InventoryMoveItemEvent) {
         val inv = inventory()
         if (event.source == inv || event.destination == inv) {
+            markChanged()
             event.isCancelled = true  // We are just gonna do our own hopper logic so that this won't be absolute hell.
             val hopperPos = LocationUtils.toBlockPos(event.initiator.location)
 

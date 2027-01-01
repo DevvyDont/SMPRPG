@@ -12,8 +12,6 @@ import net.momirealms.craftengine.core.util.Direction
 import net.momirealms.craftengine.core.util.VersionHelper
 import net.momirealms.craftengine.core.world.Vec3d
 import net.momirealms.craftengine.libraries.nbt.CompoundTag
-import org.bukkit.event.HandlerList
-import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemStack
 import org.joml.Quaternionf
 import org.joml.Vector3f
@@ -25,7 +23,7 @@ import xyz.devvydont.smprpg.services.ItemService
 import java.util.function.Consumer
 
 
-class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavior: CuttingBoardBehavior) : BlockEntityController(blockEntity), Listener {
+class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavior: CuttingBoardBehavior) : BlockEntityController(blockEntity) {
 
     var item: ItemStack
     var cacheMetadata: List<Object> = listOf()
@@ -33,8 +31,6 @@ class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavi
     var element: CuttingBoardDisplayElement
 
     init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-
         item = ItemStack.empty()
         element = CuttingBoardDisplayElement(this, blockEntity.pos)
 
@@ -50,7 +46,8 @@ class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavi
             tag.put("item", itemTag)
         }
         catch (e: IllegalStateException) {
-            plugin.logger.warning("Cutting Board item failed to save: ${e.message}")}  // TODO: On shutdown, we don't have access to saveItemStackAsTag (reason: reflection) so we have a wipe potential here.
+            plugin.logger.warning("Cutting Board item failed to save: ${e.message}")
+        }
     }
 
     override fun loadCustomData(tag: CompoundTag) {
@@ -113,8 +110,6 @@ class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavi
         blockEntity.world.world.dropItemNaturally(pos, BukkitItemManager.instance().wrap(item))
         blockEntity.world.world.dropItemNaturally(pos, BukkitItemManager.instance().wrap(ItemService.generate(CustomItemType.CUTTING_BOARD)))
         item = ItemStack.empty()
-
-        HandlerList.unregisterAll(this)
     }
 
     override fun hasElement(): Boolean {
