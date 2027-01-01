@@ -18,8 +18,6 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 /**
  * Admin command to interact with the economy of the server.
- * In most cases, the economy plugin will provide this for you, but this command can
- * be used as a fallback just in case.
  */
 class CommandEcoAdmin : ICommand {
 

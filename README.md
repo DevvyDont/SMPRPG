@@ -21,8 +21,7 @@ The following plugins are required to run SMPRPG (failure to have any of these p
 - CraftEngine: This plugin is for many of the plugin's custom mechanics, such as custom blocks and block behaviors.
 - BetterModel: This plugin is used for custom entity models and animations.
 - ProtocolLib: This plugin is used for various packet manipulations, such as preventing particle spam when attacking with high attack damage.
-- VaultUnlocked: This plugin is the middleman for economy, permission, and chat related operations.
-- Any economy plugin (LiteEco recommended): This plugin is used to manage the in-game economy, which is used for things such as buying and selling items. Any economy plugin that is compatible with Vault should work, but I have only tested with LiteEco.
+- VaultUnlocked: This plugin is the middleman for economy, permission, and chat related operations. SMPRPG provides the economy itself, so no separate economy plugin is needed.
 
 Recommended plugins (not required, but highly recommended for a better experience):
 - LuckPerms: This plugin is used to manage permissions, which is used for things such as giving players access to certain commands and features. Any permissions plugin that is compatible with Vault should work, but I have only tested with LuckPerms.
