@@ -544,6 +544,11 @@
           },
           "name": "minecraft:coal",
           "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:chiseled_soulshale",
+          "weight": 3
         }
       ],
       "rolls": {

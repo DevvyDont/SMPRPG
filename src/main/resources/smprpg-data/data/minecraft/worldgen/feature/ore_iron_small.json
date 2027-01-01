@@ -42,7 +42,7 @@
       }
     },
     {
-      "state": "craftengine:custom_8",
+      "state": "craftengine:custom_6",
       "target": {
         "predicate_type": "minecraft:tag_match",
         "tag": "smprpg:grimstone_ore_replaceables"
