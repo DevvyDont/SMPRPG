@@ -2,29 +2,27 @@ package xyz.devvydont.smprpg.hooks
 
 import com.sk89q.worldedit.bukkit.BukkitAdapter
 import com.sk89q.worldguard.WorldGuard
+import com.sk89q.worldguard.bukkit.WorldGuardPlugin
 import com.sk89q.worldguard.protection.flags.Flags
 import com.sk89q.worldguard.protection.flags.StateFlag
-import org.bukkit.Bukkit
 import org.bukkit.Location
-import org.bukkit.block.Block
 import org.bukkit.entity.Player
 
 class WorldGuardHook {
 
     companion object {
 
-        private const val PLUGIN_NAME = "WorldGuard"
-
-        /** Whether [player] may break [block]. Always true when WorldGuard isn't installed. */
-        fun canBreak(block: Block, player: Player): Boolean {
-            return !Bukkit.getPluginManager().isPluginEnabled(PLUGIN_NAME) || isLocationBreakable(block.location, player)
-        }
-
         /**
-         * Whether [player] is allowed to break the block at [loc] according to WorldGuard's region protection.
+         * Whether [player] may break the block at [loc]. Regions protect their blocks from everyone but members even
+         * without any flags, so this asks WorldGuard for its own verdict instead of reading a flag.
          */
-        fun isLocationBreakable(loc: Location, player: Player? = null): Boolean {
-            return isFlagAllowed(loc, player, Flags.BLOCK_BREAK)
+        fun isLocationBreakable(loc: Location, player: Player): Boolean {
+            val platform = WorldGuard.getInstance().platform
+            val localPlayer = WorldGuardPlugin.inst().wrapPlayer(player)
+            if (platform.sessionManager.hasBypass(localPlayer, BukkitAdapter.adapt(loc.world)))
+                return true
+
+            return platform.regionContainer.createQuery().testBuild(BukkitAdapter.adapt(loc), localPlayer, Flags.BLOCK_BREAK)
         }
 
         /**

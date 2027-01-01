@@ -21,7 +21,7 @@ import org.bukkit.util.Vector
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.enchantments.definitions.MinersFervorArtificeEnchantment
-import xyz.devvydont.smprpg.hooks.WorldGuardHook
+import xyz.devvydont.smprpg.hooks.RegionProtection
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.interfaces.IFueledEquipment
 import xyz.devvydont.smprpg.listeners.damage.popup.DamagePopup
@@ -306,7 +306,7 @@ class BlockDamage {
         if (playerBp >= entry.breakingPower && (correctTool || entry.softRequirement)) {
             hardness = entry.hardness
             if (hardness <= -1) return -1.0
-            if (!WorldGuardHook.canBreak(block, player)) return -1.0
+            if (!RegionProtection.canBreak(block, player)) return -1.0
         } else {
             val popupLoc = player.eyeLocation.toVector()
             popupLoc.midpoint(block.location.add(Vector(0.5, 0.0, 0.5)).toVector())

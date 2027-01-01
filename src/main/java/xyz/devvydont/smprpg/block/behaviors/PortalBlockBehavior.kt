@@ -91,7 +91,7 @@ class PortalBlockBehavior(blockDefinition: BlockDefinition,
             val overworld = Bukkit.getWorld(NamespacedKey("minecraft", "overworld"))
             val loc = craftEntity.location.clone()
             if (loc.world != overworld) {
-                val respawnLocation = (craftEntity as? CraftPlayer)?.respawnLocation
+                val respawnLocation = (craftEntity as? CraftPlayer)?.respawnLocation?.takeIf { it.world == overworld }
                 craftEntity.teleport(respawnLocation ?: overworld!!.spawnLocation)
             }
             else {

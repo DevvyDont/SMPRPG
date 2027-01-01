@@ -15,7 +15,7 @@ import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
-import xyz.devvydont.smprpg.hooks.WorldGuardHook
+import xyz.devvydont.smprpg.hooks.RegionProtection
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.skills.listeners.ForagingExperienceListener.Companion.getBaseExperienceForBlock
@@ -38,7 +38,7 @@ class MultiBlockBreakListener : ToggleableListener() {
                 if (!checked.add(neighbor) || !isSameWood(current, neighbor))
                     continue
 
-                if (ChunkUtil.isBlockSkillInvalid(neighbor) || !WorldGuardHook.canBreak(neighbor, player))
+                if (ChunkUtil.isBlockSkillInvalid(neighbor) || !RegionProtection.canBreak(neighbor, player))
                     continue
 
                 found.add(neighbor)

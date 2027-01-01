@@ -59,6 +59,7 @@ dependencies {
     // and those libraries are supplied by the server at runtime, so we pull in only the API jars
     // (transitive = false) that WorldGuardHook actually references.
     compileOnly('com.sk89q.worldguard:worldguard-core:7.0.17') { transitive = false }
+    compileOnly('com.sk89q.worldguard:worldguard-bukkit:7.0.17') { transitive = false }
     compileOnly('com.sk89q.worldedit:worldedit-core:7.3.18') { transitive = false }
     compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.3.18') { transitive = false }
 
