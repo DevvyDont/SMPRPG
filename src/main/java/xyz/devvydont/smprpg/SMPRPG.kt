@@ -16,6 +16,7 @@ import xyz.devvydont.smprpg.block.behaviors.SMPRPGItemBehaviors
 import xyz.devvydont.smprpg.gui.items.search.ItemBrowserCache
 import xyz.devvydont.smprpg.items.CraftEngineItemSource
 import xyz.devvydont.smprpg.items.listeners.ToolListeners
+import xyz.devvydont.smprpg.listeners.ShutdownListener
 import xyz.devvydont.smprpg.listeners.advancement.AdvancementTriggerListener
 import xyz.devvydont.smprpg.listeners.block.*
 import xyz.devvydont.smprpg.listeners.crafting.AnvilMenuListener
@@ -147,6 +148,8 @@ class SMPRPG : JavaPlugin() {
         generalListeners.add(NameTagListener())  // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
         generalListeners.add(ToolListeners())  // Listens for events related to tool progression/management
         generalListeners.add(VillagerTradeListener())  // Replaces vanilla villager trades with our own.
+
+        generalListeners.add(ShutdownListener())  // Returns items in open menus and saves stations when the server stops.
 
         // Uncomment this if you want some debugging events.
 //        generalListeners.add(new DebuggingListeners());  // Enables some debugging functionality.
