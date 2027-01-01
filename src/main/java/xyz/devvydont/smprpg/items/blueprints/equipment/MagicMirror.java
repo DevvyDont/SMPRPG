@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.items.blueprints.equipment;
 import com.destroystokyo.paper.ParticleBuilder;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
@@ -102,7 +101,7 @@ public class MagicMirror extends CustomItemBlueprint implements IConsumable, Lis
                 .consumeSeconds(7)
                 .animation(ItemUseAnimation.BLOCK)
                 .hasConsumeParticles(false)
-                .sound(SoundEventKeys.BLOCK_AMETHYST_BLOCK_CHIME)
+                .sound(org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME)
                 .build();
     }
 

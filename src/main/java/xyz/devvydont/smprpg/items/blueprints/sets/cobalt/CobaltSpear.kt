@@ -2,7 +2,7 @@ package xyz.devvydont.smprpg.items.blueprints.sets.cobalt
 
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.KineticWeapon
-import io.papermc.paper.registry.keys.SoundEventKeys
+import org.bukkit.Sound
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.items.CustomItemType
@@ -38,8 +38,8 @@ class CobaltSpear(itemService: ItemService, type: CustomItemType) : CobaltAttrib
         val KINETIC_COMP : KineticWeapon = KineticWeapon.kineticWeapon()
             .dismountConditions(KineticWeapon.condition(50, 8.0f, 0.0f))
             .forwardMovement(0.38f)
-            .hitSound(SoundEventKeys.ITEM_SPEAR_HIT)
-            .sound(SoundEventKeys.ITEM_SPEAR_USE)
+            .hitSound(Sound.ITEM_SPEAR_HIT)
+            .sound(Sound.ITEM_SPEAR_USE)
             .knockbackConditions(KineticWeapon.condition(135, 5.1f, 0.0f))
             .delayTicks(12)
             .damageMultiplier(0.95f)

@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.entity.base;
 
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -173,7 +172,7 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
         ), NamedTextColor.DARK_PURPLE));
 
         if (!this._entity.getType().equals(EntityType.WITHER))
-            Audience.audience(Bukkit.getOnlinePlayers()).playSound(net.kyori.adventure.sound.Sound.sound().type(SoundEventKeys.ENTITY_WITHER_SPAWN).volume(.2f).build());
+            Audience.audience(Bukkit.getOnlinePlayers()).playSound(net.kyori.adventure.sound.Sound.sound().type(org.bukkit.Sound.ENTITY_WITHER_SPAWN).volume(.2f).build());
     }
 
     /**

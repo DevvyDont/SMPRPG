@@ -1,5 +1,6 @@
 package xyz.devvydont.smprpg.entity.vanilla;
 
+import org.bukkit.entity.AbstractCubeMob;
 import org.bukkit.entity.MagmaCube;
 import org.bukkit.entity.Slime;
 import xyz.devvydont.smprpg.entity.EntityGlobals;
@@ -9,9 +10,11 @@ import xyz.devvydont.smprpg.entity.components.EntityConfiguration;
 
 /**
  * Wrapper for slimes and magma cubes. Scale their stats according to how large they are.
- * We can allow magma cubes to use this handler as well, since {@link MagmaCube} is a child of {@link Slime} :p
+ * As of MC 26, {@link Slime} and {@link MagmaCube} are siblings that both extend
+ * {@link AbstractCubeMob} (rather than magma cube being a child of slime), so this handler
+ * types against that shared parent to cover both.
  */
-public class LeveledSizedCube extends VanillaEntity<Slime> {
+public class LeveledSizedCube extends VanillaEntity<AbstractCubeMob> {
 
     /**
      * The rate at which the size of the cube affects its attributes.

@@ -2,7 +2,6 @@ package xyz.devvydont.smprpg.items.blueprints.sets.breeze
 
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.UseCooldown
-import io.papermc.paper.registry.keys.SoundEventKeys
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -83,7 +82,7 @@ class BreezeborneStaff(itemService: ItemService, type: CustomItemType) : CustomA
 
     override fun updateItemData(itemStack: ItemStack) {
         super.updateItemData(itemStack)
-        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.2f, SoundEventKeys.ENTITY_BLAZE_SHOOT, SoundEventKeys.ENTITY_EXPERIENCE_ORB_PICKUP)
+        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.2f, Sound.ENTITY_BLAZE_SHOOT, Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
         itemStack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(0.0001f).cooldownGroup(COOLDOWN_GROUP))
     }
 

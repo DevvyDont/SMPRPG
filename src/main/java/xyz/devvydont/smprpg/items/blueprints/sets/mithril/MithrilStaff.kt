@@ -1,6 +1,6 @@
 package xyz.devvydont.smprpg.items.blueprints.sets.mithril
 
-import io.papermc.paper.registry.keys.SoundEventKeys
+import org.bukkit.Sound
 import org.bukkit.Particle
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
@@ -55,7 +55,7 @@ class MithrilStaff(itemService: ItemService, type: CustomItemType) : CustomAttri
 
     override fun updateItemData(itemStack: ItemStack) {
         super.updateItemData(itemStack)
-        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.2f, SoundEventKeys.ENTITY_BLAZE_SHOOT, SoundEventKeys.ENTITY_EXPERIENCE_ORB_PICKUP)
+        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.2f, Sound.ENTITY_BLAZE_SHOOT, Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
     }
 
     override fun getAbilities(item: ItemStack): Collection<AbilityEntry> {

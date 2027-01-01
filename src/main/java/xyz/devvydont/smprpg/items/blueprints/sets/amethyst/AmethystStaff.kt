@@ -1,6 +1,6 @@
 package xyz.devvydont.smprpg.items.blueprints.sets.amethyst
 
-import io.papermc.paper.registry.keys.SoundEventKeys
+import org.bukkit.Sound
 import org.bukkit.Particle
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
@@ -62,6 +62,6 @@ class AmethystStaff(itemService: ItemService, type: CustomItemType) : CustomAttr
 
     override fun updateItemData(itemStack: ItemStack) {
         super.updateItemData(itemStack)
-        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.15f, SoundEventKeys.BLOCK_AMETHYST_BLOCK_RESONATE, SoundEventKeys.BLOCK_TRIAL_SPAWNER_EJECT_ITEM)
+        IMageBeam.updateStaffComponents(itemStack, particleRange, 0.15f, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, Sound.BLOCK_TRIAL_SPAWNER_EJECT_ITEM)
     }
 }

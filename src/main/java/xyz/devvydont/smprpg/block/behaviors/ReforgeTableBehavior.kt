@@ -43,7 +43,7 @@ class ReforgeTableBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
         val blockPos = args[2]
         val pos = LocationUtils.fromBlockPos(blockPos)
         val bukkitWorld: World = world.world
-        val ceWorld = BukkitWorldManager.instance().getWorld(bukkitWorld.uid)
+        val ceWorld = BukkitWorldManager.instance().getStorageWorld(bukkitWorld) ?: return
         val blockEntity = ceWorld.getBlockEntityAtIfLoaded(pos)
         if (blockEntity == null) return
         blockEntity.controller.let<ReforgeTableBlockEntityController>(

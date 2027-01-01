@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.AttackRange
 import io.papermc.paper.datacomponent.item.PiercingWeapon
 import io.papermc.paper.datacomponent.item.SwingAnimation
-import io.papermc.paper.registry.keys.SoundEventKeys
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
@@ -123,20 +122,20 @@ class AbominableHalberd(itemService: ItemService, type: CustomItemType) : Custom
         if (itemStack.persistentDataContainer.getOrDefault(MODE_KEY, PersistentDataType.BOOLEAN!!, false)
         ) {
             itemStack.setData<SwingAnimation?>(
-                DataComponentTypes.SWING_ANIMATION, SwingAnimation.swingAnimation()
+                DataComponentTypes.ATTACK_ANIMATION, SwingAnimation.swingAnimation()
                     .type(SwingAnimation.Animation.STAB)
                     .duration(12)
                     .build()
             )
             itemStack.setData<PiercingWeapon?>(
                 DataComponentTypes.PIERCING_WEAPON, PiercingWeapon.piercingWeapon()
-                    .sound(SoundEventKeys.ITEM_SPEAR_ATTACK)
-                    .hitSound(SoundEventKeys.ITEM_SPEAR_HIT)
+                    .sound(Sound.ITEM_SPEAR_ATTACK)
+                    .hitSound(Sound.ITEM_SPEAR_HIT)
                     .build()
             )
             range = 6.0f
         } else {
-            itemStack.unsetData(DataComponentTypes.SWING_ANIMATION)
+            itemStack.unsetData(DataComponentTypes.ATTACK_ANIMATION)
             itemStack.unsetData(DataComponentTypes.PIERCING_WEAPON)
         }
 

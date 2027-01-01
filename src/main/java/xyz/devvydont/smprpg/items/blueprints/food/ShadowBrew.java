@@ -2,7 +2,6 @@ package xyz.devvydont.smprpg.items.blueprints.food;
 
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ConsumeEffect;
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -56,7 +55,7 @@ public class ShadowBrew extends CustomItemBlueprint implements ISellable, IEdibl
                         new PotionEffect(PotionEffectType.SPEED, (int) TickTime.seconds(30), 2, false, false),
                         new PotionEffect(PotionEffectType.INVISIBILITY, (int) TickTime.seconds(30), 0, false, false)
                 ), 1f))
-                .sound(SoundEventKeys.ENTITY_GENERIC_DRINK)
+                .sound(org.bukkit.Sound.ENTITY_GENERIC_DRINK)
                 .consumeSeconds(1.5f)
                 .build();
     }

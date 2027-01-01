@@ -51,7 +51,7 @@ public class BreadboardBlueprint extends CustomItemBlueprint implements IEdible,
         return Consumable.consumable()
                 .consumeSeconds(1.5f)
                 .addEffect(ConsumeEffect.applyStatusEffects(List.of(new PotionEffect(PotionEffectType.GLOWING, (int) TickTime.seconds(30), 0, true, true)), .5f))
-                .sound(KeyStore.AUDIO_BREADBOARD_EAT)
+                .sound(org.bukkit.Sound.create(KeyStore.AUDIO_BREADBOARD_EAT, null))
                 .build();
     }
 
