@@ -341,6 +341,7 @@ class RecipeService : IService, Listener {
     /**
      * Copies new and changed recipe files from the jar into the data folder. Files that an admin has edited or deleted
      * are left alone. To recognise those, [BUNDLED_RECIPE_VERSIONS_FILE] remembers the contents of each file as last copied.
+     * Without that file, edits can't be told apart from old versions, so everything is copied once.
      */
     private fun saveDefaultRecipes() {
         copyBundledRecipes(overwrite = false)
@@ -356,6 +357,7 @@ class RecipeService : IService, Listener {
     private fun copyBundledRecipes(overwrite: Boolean): Int {
         val versionsFile = File(SMPRPG.plugin.dataFolder, BUNDLED_RECIPE_VERSIONS_FILE)
         val copiedVersions = Properties()
+        val copyAll = overwrite || !versionsFile.exists()
         var count = 0
         try {
             if (versionsFile.exists())
@@ -366,7 +368,7 @@ class RecipeService : IService, Listener {
                 for (entry in jarFile.entries().asSequence().filter { isRecipeFile(it) }) {
                     val version = hash(jarFile.getInputStream(entry).use { it.readBytes() })
                     val file = File(SMPRPG.plugin.dataFolder, entry.name)
-                    if (overwrite || shouldCopy(file, copiedVersions.getProperty(entry.name), version)) {
+                    if (copyAll || shouldCopy(file, copiedVersions.getProperty(entry.name), version)) {
                         SMPRPG.plugin.saveResource(entry.name, true)
                         count++
                     }
