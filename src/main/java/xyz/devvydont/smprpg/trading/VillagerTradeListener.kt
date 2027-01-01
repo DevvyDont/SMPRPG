@@ -65,18 +65,25 @@ class VillagerTradeListener : ToggleableListener() {
 
         // Reading the trades makes vanilla generate them if it hasn't yet, which normally triggers our roll.
         val trades = villager.recipes
-        if (hasRolled(villager))
+        val rolledLevel = villager.persistentDataContainer.get(rolledLevelKey, PersistentDataType.STRING)
+        if (rolledLevel == describeLevel(villager))
             return
+
+        // Villagers that got their trades before we tracked levels keep them, rather than being given a second batch.
+        if (rolledLevel == null && trades.isNotEmpty()) {
+            markRolled(villager)
+            return
+        }
 
         roll(villager, trades, pool)
     }
 
-    private fun hasRolled(villager: Villager): Boolean {
-        return villager.persistentDataContainer.get(rolledLevelKey, PersistentDataType.STRING) == describeLevel(villager)
+    private fun markRolled(villager: Villager) {
+        villager.persistentDataContainer.set(rolledLevelKey, PersistentDataType.STRING, describeLevel(villager))
     }
 
     private fun roll(villager: Villager, trades: List<MerchantRecipe>, pool: VillagerTradePool) {
-        villager.persistentDataContainer.set(rolledLevelKey, PersistentDataType.STRING, describeLevel(villager))
+        markRolled(villager)
         villager.recipes = trades + pool.roll()
     }
 
