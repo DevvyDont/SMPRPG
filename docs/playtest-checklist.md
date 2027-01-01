@@ -17,6 +17,25 @@ trades. With simulated players: mining, `/pay`, opening villager trades, chat fo
 - [ ] **Economy with two players:** `/pay` and player trades, then restart and check both balances.
 - [ ] **Stations:** cook, freeze, cut and reforge something, including taking the result out of the menu.
 
+## Changed by the January 2027 bug fixes
+
+Fixing these changed how strong things are, or couldn't be checked by the smoke test.
+
+- [ ] **Difficulty:** mobs in the Nether, Aether and End, deep underground and far from spawn are now as strong as intended.
+      They used to spawn at their lowest level.
+- [ ] **Damage:** every critical hit now deals critical damage, and several enchantments for the same stat add up. One For All
+      gives 10x strength instead of 11x.
+- [ ] **Lumbering** now chops exactly as many extra logs as the stat says. It used to chop several times more.
+- [ ] **Haste and Mining Fatigue** are one level stronger: 400 mining speed per level, starting at level I.
+- [ ] **Voidstriding boots:** fall into the void and check that you glide and can move sideways.
+- [ ] **Portals:** leave the Aether as a player with and without a bed, and push a mob through.
+- [ ] **Group kills:** two players kill one mob. Both get combat XP and drops.
+- [ ] **Protocol armour** takes less damage in the End, per piece.
+- [ ] **Magic XP** from enchanting is higher for high levels and rare enchantments.
+- [ ] **Sounds** of custom wood and rune blocks can be heard.
+- [ ] **Enchanting table:** sneak and right-click with empty hands. Our menu should open.
+- [ ] **Explosions** in a WorldGuard region drop nothing. Lumbering doesn't chop logs inside one.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.

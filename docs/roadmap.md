@@ -30,8 +30,9 @@ Large refactors without tests would be guesswork.
 
 - [ ] Unit tests for logic that needs no server: balances, skill curve, stat curve, search.
 - [ ] Data checks as tests: every id resolves, no two recipes share a pattern, every model exists.
-- [ ] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
-      [`tools/prototypes`](../tools/prototypes/README.md) covers mining, `/pay`, trades, world generation and menu clicks.
+- [x] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
+      See [`testing.md`](testing.md).
+- [ ] Move the remaining [`tools/prototypes`](../tools/prototypes/README.md) into it: mining, `/pay`, trades and world generation.
 - [ ] Run the smoke test in CI. ProtocolLib's dev build can't be pinned to a version, so verify its checksum.
 - [ ] Move our server files out of the ignored `run/` folder into a tracked `server/` folder that is copied in.
 - [ ] Ship only the `-all` jar in releases.
@@ -40,8 +41,8 @@ Large refactors without tests would be guesswork.
 
 ## M1. Bug fixes and cleanup
 
-- [ ] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. Each fix gets a test
-      where M0 makes that possible.
+- [x] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. What the smoke test can't
+      check is in the [playtest checklist](playtest-checklist.md).
 - [ ] Delete unused code and files, `pom.xml`, and unmodified CraftEngine files.
 - [ ] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
 - [ ] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe".
@@ -65,7 +66,7 @@ Large refactors without tests would be guesswork.
 ## M3. Menus and stations
 
 - [ ] New menu base that denies every click by default, with declared input slots, automatic item return, and built-in paging.
-- [ ] Close menus safely on server stop, death and disconnect.
+- [x] Close menus safely on server stop, death and disconnect.
 - [ ] Move game logic out of the reforge, enchanting, slayer and stats menus.
 - [ ] One shared base for the cooking pot, freezer, cutting board and reforge table, running on the main thread.
 
