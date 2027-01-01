@@ -1,5 +1,11 @@
 package xyz.devvydont.smprpg.smoketest
 
+import com.sk89q.worldedit.bukkit.BukkitAdapter
+import com.sk89q.worldedit.math.BlockVector3
+import com.sk89q.worldguard.WorldGuard
+import com.sk89q.worldguard.protection.regions.ProtectedCuboidRegion
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
+import net.momirealms.craftengine.core.util.Key
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.World
@@ -8,13 +14,14 @@ import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
-import org.bukkit.event.block.BlockBreakEvent
+import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.hooks.RegionProtection
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
 import xyz.devvydont.smprpg.market.MarketService
@@ -28,6 +35,7 @@ import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.attributes.AttributeUtil
+import java.io.File
 
 /** Combat, progression and trading follow their own rules. */
 class GameplayTests {
@@ -40,6 +48,8 @@ class GameplayTests {
         customIngredientsCanBeCrafted(),
         pluginItemsDoNotCountAsTheirVanillaMaterial(),
         choppingTreesRespectsTheLimit(),
+        choppingTreesRespectsRegions(),
+        oldRecipeFilesAreReplaced(),
         slayerBossesWithoutAQuestGiveNoExperience(),
         expiredAuctionsCannotBeBought(),
         reloadingTheBazaarKeepsAuctions(),
@@ -102,21 +112,54 @@ class GameplayTests {
     }
 
     private fun choppingTreesRespectsTheLimit() = SmokeTest("chopping a tree stops at the limit") {
-        val player = TestPlayer.fresh().bukkit
-        val trunk = logPile()
-        val attribute = AttributeService.instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING)
-        attribute.baseValue = EXTRA_LOGS.toDouble()
-        attribute.save(player, AttributeWrapper.LUMBERING)
-        BlockBreakEvent(trunk.first(), player).callEvent()
-        yield(CHOPPING_TICKS)
-        val chopped = trunk.count { it.type != Material.OAK_LOG }
-        trunk.forEach { it.type = Material.AIR }
-        attribute.baseValue = 0.0
-        attribute.save(player, AttributeWrapper.LUMBERING)
-        expectEquals(EXTRA_LOGS, chopped, "extra logs chopped")
+        for (log in listOf(OAK_LOG, SKYROOT_LOG)) {
+            val logs = placeLogs(log)
+            val chopped = chopFirst(logs)
+            expectEquals(EXTRA_LOGS, chopped, "extra logs of $log chopped")
+        }
     }
 
-    private fun slayerBossesWithoutAQuestGiveNoExperience() = SmokeTest("slayer bosses without a quest can die") {
+    private fun choppingTreesRespectsRegions() = SmokeTest("chopping a tree leaves protected regions alone") {
+        val logs = placeLogs(OAK_LOG)
+        val regions = WorldGuard.getInstance().platform.regionContainer.get(BukkitAdapter.adapt(logs.first().world))!!
+        val neighbor = logs[1]
+        val corner = BlockVector3.at(neighbor.x, neighbor.y, neighbor.z)
+        regions.addRegion(ProtectedCuboidRegion(REGION, corner, corner.add(LOG_PILE_SIDE, 0, LOG_PILE_SIDE)))
+        val isProtected = !RegionProtection.canBreak(neighbor, TestPlayer.fresh().bukkit)
+        chopFirst(logs, EXTRA_LOGS * LOG_PILE_SIDE) { expect(neighbor.type == Material.OAK_LOG) { "a protected log was chopped" } }
+        regions.removeRegion(REGION)
+        expect(isProtected) { "the region doesn't protect its blocks" }
+    }
+
+    /** Breaks the first log like a player would, then counts how many of the others were chopped too. */
+    private suspend fun SequenceScope<Long>.chopFirst(logs: List<Block>, limit: Int = EXTRA_LOGS, check: () -> Unit = {}): Int {
+        val player = TestPlayer.fresh().bukkit
+        setLumbering(player, limit)
+        player.breakBlock(logs.first())
+        yield(CHOPPING_TICKS)
+        setLumbering(player, 0)
+        val chopped = logs.drop(1).count { it.isEmpty }
+        try {
+            check()
+        } finally {
+            logs.forEach { it.type = Material.AIR }
+        }
+        return chopped
+    }
+
+    private fun setLumbering(player: Player, extraLogs: Int) {
+        val attribute = AttributeService.instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING)
+        attribute.baseValue = extraLogs.toDouble()
+        attribute.save(player, AttributeWrapper.LUMBERING)
+    }
+
+    /** The test server starts with the recipe file of an older version, like a server that was updated. */
+    private fun oldRecipeFilesAreReplaced() = SmokeTest("recipe files from older versions are replaced") {
+        val recipe = File(SMPRPG.plugin.dataFolder, "recipes/crafting_table/cobalt_hoe.yml").readText()
+        expect("smprpg:cobalt_ingot" in recipe.substringBefore("result:")) { "the cobalt hoe still uses its old recipe" }
+    }
+
+    private fun slayerBossesWithoutAQuestGiveNoExperience() = SmokeTest("slayer bosses without a quest give no experience") {
         val boss = SMPRPG.getService(EntityService::class.java)
             .spawnCustomEntity(CustomEntityType.SHAMBLING_ABOMINATION_1, Bukkit.getWorlds().first().spawnLocation)
         val reward = boss.generateSkillExperienceReward()
@@ -162,13 +205,18 @@ class GameplayTests {
         SMPRPG.getService(EntityService::class.java).getEntityInstance(entity).level
 
     /** A solid block of logs, so a limit per branch would chop far more than a limit for the whole tree. */
-    private fun logPile(): List<Block> {
+    private fun placeLogs(log: Key): List<Block> {
         val corner = Stations.at(LOG_POSITION).block
         corner.chunk.load()
         val side = 0 until LOG_PILE_SIDE
-        val logs = side.flatMap { x -> side.flatMap { y -> side.map { z -> corner.getRelative(x, y, z) } } }
-        logs.forEach { it.type = Material.OAK_LOG }
-        return logs
+        val blocks = side.flatMap { x -> side.flatMap { y -> side.map { z -> corner.getRelative(x, y, z) } } }
+        for (block in blocks) {
+            if (log == OAK_LOG)
+                block.type = Material.OAK_LOG
+            else
+                expect(CraftEngineBlocks.place(block.location, log, false)) { "could not place $log" }
+        }
+        return blocks
     }
 
     private fun auction(price: Long, expiresAt: Long): Auction {
@@ -188,6 +236,9 @@ class GameplayTests {
     }
 
     private companion object {
+        val OAK_LOG: Key = Key.of("minecraft:oak_log")
+        val SKYROOT_LOG: Key = Key.of("smprpg:skyroot_log")
+        const val REGION = "smoke-test"
         const val CRITICAL_HITS = 50
         const val LOWEST_NETHER_LEVEL = 17
         const val UNUSUAL_LEVEL = 73

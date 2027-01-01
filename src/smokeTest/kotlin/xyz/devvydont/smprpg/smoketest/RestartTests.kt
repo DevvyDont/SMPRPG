@@ -1,5 +1,6 @@
 package xyz.devvydont.smprpg.smoketest
 
+import com.google.gson.JsonParser
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.block.BlockFace
@@ -12,6 +13,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.block.entity.CookingPotBlockEntityController
 import xyz.devvydont.smprpg.block.entity.FreezerBlockEntityController
 import xyz.devvydont.smprpg.gui.crafting.MenuCraftingTable
+import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 import java.io.File
 import java.security.MessageDigest
@@ -31,6 +33,14 @@ class RestartTests {
 
             EDITED_RECIPE.appendText(ADMIN_EDIT)
             expect(DELETED_RECIPE.delete()) { "${DELETED_RECIPE.name} could not be deleted" }
+        },
+        SmokeTest("prepare a bazaar file that still sells coins for the restart") {
+            val structure = JsonParser.parseString(BAZAAR_STRUCTURE.readText()).asJsonObject
+            val items = structure.getAsJsonObject("items")
+            val coin = items.entrySet().first().value.deepCopy().asJsonObject
+            coin.addProperty("key", COIN)
+            items.add(COIN, coin)
+            BAZAAR_STRUCTURE.writeText(structure.toString())
         },
         SmokeTest("prepare stations and an open menu for the restart") {
             Stations.place(Stations.FREEZER, FREEZER_POSITION)
@@ -69,6 +79,11 @@ class RestartTests {
             expect(EDITED_RECIPE.readText().endsWith(ADMIN_EDIT)) { "the edited recipe was overwritten" }
             expect(!DELETED_RECIPE.exists()) { "the deleted recipe came back" }
         },
+        SmokeTest("coins from an old bazaar file aren't sold") {
+            expect(COIN in BAZAAR_STRUCTURE.readText()) { "the bazaar file was replaced, so this checks nothing" }
+            val sold = SMPRPG.getService(MarketService::class.java).bazaarManager.getAllItems().map { it.key }
+            expect(sold.isNotEmpty() && COIN !in sold) { "the bazaar sells $COIN, or nothing at all" }
+        },
         SmokeTest("stopping the server returns items from open menus") {
             expectEquals("5", File(HANDOVER_FILE).readText(), "gold ingots in the inventory when the server stopped")
         },
@@ -96,6 +111,9 @@ class RestartTests {
         const val COOKING_POT_POSITION = 2
         const val PLACED_BLOCK_POSITION = 3
         const val CRAFTING_GRID_SLOT = 10
+
+        const val COIN = "gold_coin"
+        val BAZAAR_STRUCTURE = File(SMPRPG.plugin.dataFolder, "market/bazaar_structure.json")
 
         const val OLD_CONTENTS = "# An older version of this recipe"
         const val ADMIN_EDIT = "# Edited by an admin"
