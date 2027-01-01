@@ -31,7 +31,7 @@ Large refactors without tests would be guesswork.
 - [ ] Unit tests for logic that needs no server: balances, skill curve, stat curve, search.
 - [ ] Data checks as tests: every id resolves, no two recipes share a pattern, every model exists.
 - [ ] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
-      Prototypes exist from the 26.4.1 upgrade and cover mining, `/pay`, trades, world generation and menu clicks.
+      [`tools/prototypes`](../tools/prototypes/README.md) covers mining, `/pay`, trades, world generation and menu clicks.
 - [ ] Run the smoke test in CI. ProtocolLib's dev build can't be pinned to a version, so verify its checksum.
 - [ ] Move our server files out of the ignored `run/` folder into a tracked `server/` folder that is copied in.
 - [ ] Ship only the `-all` jar in releases.
@@ -43,10 +43,10 @@ Large refactors without tests would be guesswork.
 - [ ] Fix everything marked M1 in the audit, starting with the duplication, item loss and `/peek` problems. Each fix gets a test
       where M0 makes that possible.
 - [ ] Delete unused code and files, `pom.xml`, and unmodified CraftEngine files.
-- [ ] Get compiler warnings to zero and make new ones fail the build. Leave the 21 `DamageModifier` warnings for M2.
+- [ ] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
 - [ ] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe".
 
-**Done when:** no M1 rows remain in the audit and the build has no other warnings.
+**Done when:** no M1 rows remain in the audit and only the `DamageModifier` warnings are left.
 
 ## M2. Core foundations
 
@@ -54,6 +54,7 @@ Large refactors without tests would be guesswork.
       `ToggleableListener`, self-registering listeners and most static `getService` calls.
 - [ ] **Damage pipeline.** One pure calculation with named stages (base, strength, enchantments, crit, defense, difficulty, cap),
       connected to Bukkit in one place and fully unit tested.
+- [ ] **Warnings.** Once the last ones are gone, make new warnings fail the build.
 - [ ] **Attributes.** Keep live values in memory on the entity, and save only what must persist.
 - [ ] **Entities.** Separate "spawned" from "loaded", and use one event dispatcher instead of a listener per mob.
 - [ ] **Player snapshot.** A read-only copy of stats, skills, gear, inventory and balance, built on the main thread. The stats
@@ -138,6 +139,6 @@ The website is the one stretch goal that can start early: it needs only the play
 
 1. **Drills:** finish them or delete them? Nothing registers a drill today.
 2. **17 enchantments without recipes:** unfinished, or should they be hidden?
-3. **Power rating:** still the plan? If so, item files should include it from the start.
+3. **Power rating:** still the plan? Needed before M2, because it changes the damage formula, and before item files are designed in M4.
 4. **`push-resources.yml`:** still needed, now that CraftEngine sends the pack?
 5. **Website hosting:** on the same machine as the server, or separate? This decides how data is shared.

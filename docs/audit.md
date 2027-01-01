@@ -55,13 +55,20 @@ There are no tests, and 155 compiler warnings against a stated goal of zero.
 | Depositing 22 or more Enchanted Coins overflows and destroys them | `MenuDeposit:82`, `CustomItemCoin.java:50` | Checked | M1 |
 | `/bz reload` also reloads auctions, so an open listing can be bought twice | `BazaarManager.kt:225` | Checked | M1 |
 | Market trades ignore failed payments, and can half-complete in a crash | `market/auction/AuctionManager.kt:107` and others | Traced | M5 |
+| Canceled explosions still drop loot, leaving both the block and its drops | `BlockLootOverrideListener.kt:49` | Traced | M1 |
+| Shift-clicking a second item into a full enchanting table can wipe it | `MenuEnchantingTable.kt:395` | Traced | M3 |
+| Reforging and slayer quests throw an error above about 2.1 billion coins | `MenuReforge:50`, `services/SlayerService.kt:107` | Checked | M1 |
+| Auctions: buying skips the expiry check, and bidding skips the auction type check | `AuctionManager.kt` | Traced | M1 |
+| Old auctions are never removed, and the whole file is rewritten every minute | `market` | Traced | M5 |
+| Removing a drill part throws an error and may duplicate it | `gui/items/MenuModularToolModify.java:57` | Suspected | Decide |
+| The cooking pot may not save its contents | `CookingPotBlockEntityController.kt:173` | Suspected | M3 |
 | Cooking pot, freezer and reforge table change inventories off the main thread | `block/entity` | Traced | M3 |
 
 ## Gameplay bugs
 
 | Problem | Where | Confidence | Fix |
 |---|---|---|---|
-| 55 CraftEngine recipes can't be crafted: planks, doors, slabs, rope, torches | `recipe/CraftingRecipeMatcher.kt:168` | Checked | M1 |
+| 53 of 57 CraftEngine crafting recipes can't be crafted, because they use custom ingredients: planks, doors, slabs, rope, torches | `recipe/CraftingRecipeMatcher.kt:168` | Checked | M1 |
 | Crit chance is rolled twice. At 20%, 80% of crits do no extra damage | `listeners/damage/CriticalDamageListener.kt:203` | Checked | M1 |
 | Custom mob goals run at half speed | Paper's goal wrapper updates every second tick | Checked | M6 |
 | Location-based mob levels are wiped as the mob spawns | `services/EntityService.kt:428` | Checked | M1 |
@@ -77,6 +84,18 @@ There are no tests, and 155 compiler warnings against a stated goal of zero.
 | Cobalt and orichalcum hoes both use the tungsten recipe | `recipes/**/cobalt_hoe.yml` | Checked | M1 |
 | Voidstriding does nothing for players | `VoidstridingBlessing.kt:78` | Traced | M1 |
 | The Protocol set's End damage reduction never runs | `ProtocolArmorSet.java:29` | Checked | M1 |
+| One For All multiplies strength by 11 instead of 10 | `OneForAllArtificeEnchantment.kt:54` | Checked | M1 |
+| Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
+| Magic XP ignores the level it is given, and one listener changes a shared enchantment | `CustomEnchantment.kt:217`, `MagicExperienceListener.kt:129` | Checked, Traced | M1 |
+| Fully charged bow shots aren't marked critical, because the check looks at the shooter | `CriticalDamageListener.kt:49` | Checked | M1 |
+| Some block sounds are silent, because they use the removed `audio:` namespace | `block/BlockSound.java:63` | Checked | M1 |
+| Mobs without item drops give coins to only one player | `services/DropsService.kt:619` | Checked | M1 |
+| Cooking pots can only be plated with shift-click | `CookingPotBlockEntityController.kt:576` | Traced | M3 |
+| Freezer progress never goes down when it runs out of fuel | `FreezerBlockEntityController.kt:345` | Checked | M3 |
+| The cutting board ignores a recipe's required tool | `block/entity` | Traced | M3 |
+| Slayer bosses from `/summon` or a spawner throw an error when they die | `SlayerBossInstance.kt:36` | Traced | M1 |
+| One slayer type throws an error in the quest menu | `MenuSlayerQuest.kt:225` | Traced | M1 |
+| Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
 | 17 enchantments have no recipe | `recipes/enchanting` | Traced | Decide |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
 | An error during the slayer explosion can delete the boss | `ImplodeGoal:103` | Traced | M1 |
@@ -93,6 +112,16 @@ There are no tests, and 155 compiler warnings against a stated goal of zero.
 | Lumbering breaks logs inside protected regions | `listeners/block/MultiBlockBreakListener.kt:116` | Traced | M1 |
 | Every fireball cast leaves a timer running forever | `items/listeners/AbilityCastingListener.kt:77` | Checked | M1 |
 | Crop critter and loot services are registered twice | `services/CropCritterService.kt:40`, `LootService.kt:64` | Checked | M1 |
+| Any player can use `/wardrobe <player>` on someone else | `commands` | Traced | M1 |
+| Distance checks across worlds throw errors | `CropCritterService.kt:55`, `SeaCreature.java:120` | Checked, Traced | M1 |
+| Item drop tasks read items and share queues off the main thread | `services/DropsService.kt:310` | Checked | M1 |
+| Mob setup runs twice for some spawns | `services/EntityService.kt:654` | Checked | M2 |
+| Vanilla spawns are canceled even when the custom mob limit is reached | `services/EntityService.kt:645` | Checked | M6 |
+| A blank health score is written for every entity, including items and arrows | `services/EntityService.kt:460` | Traced | M1 |
+| Warlock shields are left behind when the server stops | `IllagerWarlockParent.kt:119` | Traced | M1 |
+| Renaming a mob breaks saved spawners that use it | `SpawnableEntity:77` | Traced | M6 |
+| Furnaces and campfires search every recipe each tick | `listeners/crafting/CustomFurnaceController.kt` | Traced | M5 |
+| Startup errors can be hidden, because the logger isn't ready yet | `SMPRPGBootstrapper.kt:137` | Checked | M1 |
 | Station listeners leak on every chunk load | `block/entity` | Traced | M3 |
 | Item data is fully rebuilt on every click, block break and hit | `services/ItemService.kt:1366` | Checked | M4 |
 | Every custom attribute read decodes the entity's whole attribute store | `services/AttributeService.kt:122` | Checked | M2 |
