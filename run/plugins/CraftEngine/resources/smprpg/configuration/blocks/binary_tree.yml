@@ -848,6 +848,10 @@ configured-feature:
       type: minecraft:mangrove_root_placer
       root_provider:
         id: smprpg:binary_wood
+      above_root_placement:
+        above_root_placement_chance: 0.5
+        above_root_provider:
+          id: smprpg:binary_wood
       trunk_offset_y: 0
       mangrove_root_placement:
         max_root_width: 3

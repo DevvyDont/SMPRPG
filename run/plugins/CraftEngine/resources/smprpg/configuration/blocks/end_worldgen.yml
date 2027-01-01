@@ -143,6 +143,16 @@ configured-feature:
           - weight: 1
             data:
               id: smprpg:pointer_prism_block
+      above_root_placement:
+        above_root_placement_chance: 0.5
+        above_root_provider:
+          type: minecraft:weighted
+          entries:
+            - weight: 1
+              data: minecraft:end_stone
+            - weight: 1
+              data:
+                id: smprpg:pointer_prism_block
       trunk_offset_y: 4
       mangrove_root_placement:
         max_root_width: 3
