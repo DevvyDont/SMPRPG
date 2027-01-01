@@ -66,7 +66,6 @@ There are no unit tests, only the [smoke test](testing.md), and about 155 compil
 
 | Problem | Where | Confidence | Fix |
 |---|---|---|---|
-| Any player can use `/wardrobe <player>` on someone else | `commands` | Traced | Decide |
 | Mob setup runs twice for some spawns | `services/EntityService.kt:654` | Checked | M2 |
 | Vanilla spawns are canceled even when the custom mob limit is reached | `services/EntityService.kt:645` | Checked | M6 |
 | Renaming a mob breaks saved spawners that use it | `SpawnableEntity:77` | Traced | M6 |

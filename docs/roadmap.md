@@ -55,7 +55,7 @@ Large refactors without tests would be guesswork.
       `ToggleableListener`, self-registering listeners and most static `getService` calls.
 - [ ] **Damage pipeline.** One pure calculation with named stages (base, strength, enchantments, crit, power rating, defense, difficulty, cap),
       connected to Bukkit in one place and fully unit tested.
-- [ ] **Power rating numbers.** Settle the two open problems in [`power-rating.md`](power-rating.md) with the calculator. The
+- [ ] **Power rating numbers.** Confirm the numbers in [`power-rating.md`](power-rating.md) with the calculator. The
       rating stage has no effect until the rebalance after M4.
 - [ ] **Warnings.** Once the last ones are gone, make new warnings fail the build.
 - [ ] **Attributes.** Keep live values in memory on the entity, and save only what must persist.
@@ -143,6 +143,5 @@ The website is the one stretch goal that can start early: it needs only the play
 
 ## Open decisions
 
-1. **`/wardrobe <player>`:** should every player be able to use it on others, like `/peek`?
-2. **`push-resources.yml`:** still needed, now that CraftEngine sends the pack?
-3. **Website hosting:** on the same machine as the server, or separate? This decides how data is shared.
+1. **`push-resources.yml`:** still needed, now that CraftEngine sends the pack?
+2. **Website hosting:** on the same machine as the server, or separate? This decides how data is shared.

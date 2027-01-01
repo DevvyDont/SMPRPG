@@ -1,27 +1,29 @@
 # Power Rating Rebalance
 
-Status: **Accepted in principle (January 2027), pending the two problems below.** Phase 0 comes with roadmap M2, and the
+Status: **Accepted in principle (January 2027), with the changes in section 0. Numbers not confirmed yet.** Phase 0 comes with roadmap M2, and the
 rebalance after items become data in M4, so gear isn't rebalanced twice. Supersedes the stat model recorded in `tools/statcalculator/REBALANCE_TARGETS.md` once implemented.
 
-## 0. Problems to settle first
+## 0. Changes to the original design
 
-Both follow from the formulas below. The calculator (phase 0) has to confirm the fixes.
+Both were approved in January 2027. The calculator (phase 0) still has to confirm the numbers.
 
-**Non-combat skills become mandatory.** Someone with level 100 gear and combat, but no other skills, has a rating of 1400 instead
-of 2000. That is a gap of 30 levels, so they deal 16% damage to a level 100 mob. This contradicts goal 2. Proposed fix: measure the
-gap (4.5) from gear and combat level only, and let the other skills add a small damage bonus through the rating multiplier (4.4).
+**The gap uses gear and combat level only (4.5).** With the full rating, someone with level 100 gear and combat but no other skills
+would be 30 levels short and deal 16% damage to a level 100 mob. That would make the other skills mandatory, against goal 2. They
+still add damage through the rating multiplier (4.4).
 
-**Neither curve works at every level.** The table shows how much harder a mob is than an on-level one: the increase in its health
-times the increase in its damage, with the gap penalty included.
+**The curve starts higher (4.1).** The table shows how much harder a mob is than an on-level one: the increase in its health times the
+increase in its damage, with the gap penalty included.
 
-| Player vs mob | Today | Quadratic | Fallback (1.0715) |
-|---|---|---|---|
-| 10 vs 20 | 6.3x | 22.7x | 6.5x |
-| 50 vs 60 | 6.3x | 3.4x | 6.5x |
-| 100 vs 110 | 6.3x | 2.4x | 6.5x |
+| Player vs mob | Today | Original (base 100) | Base 1,000 | Base 2,000 |
+|---|---|---|---|---|
+| 1 vs 11 | 6.3x | 231x | 7.7x | 4.1x |
+| 10 vs 20 | 6.3x | 22.7x | 10.1x | 6.4x |
+| 50 vs 60 | 6.3x | 3.4x | 3.3x | 3.2x |
+| 100 vs 110 | 6.3x | 2.4x | 2.4x | 2.4x |
 
-The quadratic delivers the goal at high levels, but makes the early game far steeper. The fallback changes nothing. Proposed fix: the
-quadratic with a gentler start, meaning a higher base and a lower growth factor, or a linear part added.
+Adding a linear part instead doesn't help: 1 vs 11 stays above 170x. The fallback exponential in 4.1 stays at about 6.5x everywhere,
+so it changes nothing. The catch with a higher base is that new players and level 1 mobs start with thousands of health instead of
+about 100, and starter weapons have to match.
 
 ## 1. Summary
 
@@ -130,6 +132,9 @@ Admin and gimmick items (Infinity, Hearty, etc., currently power 1000) declare e
 
 ### 4.1 Expected EHP curve
 
+> The base changes to between 1,000 and 2,000, with the growth factor lowered to keep about 100k at level 100 (section 0). The values
+> below and in 4.2 are from the original design until the calculator regenerates them.
+
 Replace the exponential with a quadratic so each level step near the top is a small, predictable increase:
 
 ```
@@ -173,7 +178,7 @@ Lower mob DPS is paid for by per-attacker invulnerability (4.6): one mob is forg
 dealt = weaponBase
       * (1 + strength / 100)
       * ratingMultiplier(attackerRating)
-      * gapModifier(attackerRating, targetRating)
+      * gapModifier(playerGapRating, mobRating)
       * crit * enchantments * reforges * abilities
       * defenseMultiplier(targetDefense)
       * difficultyMultiplier
@@ -185,7 +190,15 @@ dealt = weaponBase
 
 ### 4.5 Gap modifier
 
-Gap is measured in levels: `gap = (targetRating - attackerRating) / RATING_PER_LEVEL`, positive when the attacker is under-rated.
+Gap is measured in levels, and is positive when the player is under-rated:
+
+```
+gapRating = gear rating + augments + 7 * combat level
+gap       = (mobRating - gapRating) / RATING_PER_LEVEL
+```
+
+Combat level carries the weight of all seven skills here, so level 100 gear and combat give exactly 2000. The displayed rating (3.2)
+still counts every skill.
 
 | Constant | Value |
 |---|---|
