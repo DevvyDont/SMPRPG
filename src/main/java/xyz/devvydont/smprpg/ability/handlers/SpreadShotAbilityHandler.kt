@@ -1,26 +1,17 @@
 package xyz.devvydont.smprpg.ability.handlers
 
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
-import net.momirealms.craftengine.bukkit.world.BukkitExistingBlock
-import net.momirealms.craftengine.core.util.Key
-import org.bukkit.Location
 import org.bukkit.Particle
 import org.bukkit.Sound
-import org.bukkit.block.BlockFace
 import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.Entity
-import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
-import org.bukkit.util.Vector
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
-import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.particles.ParticleUtil
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.function.Predicate
@@ -63,13 +54,13 @@ class SpreadShotAbilityHandler : AbilityHandler {
             if (result != null) {
                 val entity = result.hitEntity
                 if (entity is LivingEntity) {
-                    val dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(
+                    val dmg = DamageFormulas.getIntelligenceScaledDamage(
                         DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
                             AttributeWrapper.STRENGTH).value,
                         instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.INTELLIGENCE).value,
                         ABILITY_SCALING + instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.ARCANE_RATING).value)
                     // All beams fire in the same tick, so clear i-frames before each hit. Otherwise the first beam's
-                    // invulnerability window causes EntityDamageCalculatorService to cancel every subsequent beam,
+                    // invulnerability window causes the damage system to cancel every subsequent beam,
                     // collapsing the spread into a single registered hit.
                     entity.noDamageTicks = 0
                     entity.damage(dmg, DamageSource.builder(DamageType.MAGIC).withDirectEntity(player).withCausingEntity(player).build())

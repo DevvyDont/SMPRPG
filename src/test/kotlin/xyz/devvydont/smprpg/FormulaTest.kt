@@ -2,7 +2,6 @@ package xyz.devvydont.smprpg
 
 import xyz.devvydont.smprpg.entity.EntityGlobals
 import xyz.devvydont.smprpg.entity.components.EntityConfiguration
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.skills.SkillGlobals
 import xyz.devvydont.smprpg.util.rng.WeightedSelector
 import java.util.Random
@@ -52,13 +51,6 @@ class FormulaTest {
 
         assertEquals(50, scaled.baseLevel)
         assertEquals(relativeHealth(base), relativeHealth(scaled), relativeHealth(base) * ROUNDING_TOLERANCE)
-    }
-
-    @Test
-    fun `defense reduces damage and never increases it`() {
-        assertEquals(1.0, EntityDamageCalculatorService.calculateDefenseDamageMultiplier(0.0))
-        assertEquals(0.5, EntityDamageCalculatorService.calculateDefenseDamageMultiplier(100.0))
-        assertEquals(1.0, EntityDamageCalculatorService.calculateDefenseDamageMultiplier(-500.0))
     }
 
     @Test

@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.items.CustomItemType;
 import xyz.devvydont.smprpg.items.ItemClassification;
 import xyz.devvydont.smprpg.items.base.CustomItemBlueprint;
@@ -46,7 +46,7 @@ public class EntityDeleter extends CustomItemBlueprint implements Listener {
     }
 
     @EventHandler
-    public void onInteract(CustomEntityDamageByEntityEvent event) {
+    public void onInteract(DamageCalculationEvent event) {
 
         if (!(event.dealer instanceof Player player))
             return;

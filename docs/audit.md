@@ -22,7 +22,8 @@ Paths are relative to `src/main/java/xyz/devvydont/smprpg/`. The fix column refe
 | Java | 565 | 46,134 |
 | Kotlin | 1,038 | 83,324 |
 
-There are no unit tests, only the [smoke test](testing.md), and about 155 compiler warnings against a stated goal of zero.
+At the time there were no unit tests and about 155 compiler warnings. Now there are both unit tests and a
+[smoke test](testing.md), and warnings fail the build.
 
 ## The main structural problems
 
@@ -31,8 +32,7 @@ There are no unit tests, only the [smoke test](testing.md), and about 155 compil
    content, blocks balance tools and blocks the wiki. It is also why there is so much Java.
 2. **Menus allow normal clicks unless told otherwise.** Double-clicks, drags and offhand swaps are now blocked for every menu,
    but each one must still remember to block clicks on its own buttons and to return items.
-3. **Damage has no single path.** About a dozen listeners change it at different priorities, some after the damage popup has been
-   shown. The boss damage cap runs before crits and enchantments, so they bypass it.
+3. **Damage had no single path.** Fixed in M2: see [`adding-content.md`](adding-content.md#damage).
 4. **Nothing owns startup and cleanup.** There are at least five ways to register a listener. Some listeners are never
    removed.
 5. **Loading a mob is treated like spawning it.** Every chunk load heals it, and resets custom mobs to their default level.

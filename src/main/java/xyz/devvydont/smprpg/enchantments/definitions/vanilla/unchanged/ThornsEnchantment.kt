@@ -12,13 +12,13 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageByEntityEvent
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.UnchangedEnchantment
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 
 class ThornsEnchantment(key: TypedKey<Enchantment>) : UnchangedEnchantment(key), Listener {
     override val displayName: Component get() = ComponentUtils.create("Thorns")
@@ -38,30 +38,23 @@ class ThornsEnchantment(key: TypedKey<Enchantment>) : UnchangedEnchantment(key),
     override val weight: Int get() = EnchantmentRarity.COMMON.weight
     override val skillRequirement: Int get() = 26
 
+    /** The dealer is whoever wears the thorns. Guardians have thorns without the enchantment. */
     @EventHandler(priority = EventPriority.LOW)
-    fun onThornsDamage(event: EntityDamageByEntityEvent) {
-        if (event.cause != EntityDamageEvent.DamageCause.THORNS) return
-
-        if (event.damager !is LivingEntity) return
-
-        // If this is player on player, cancel it for the sake of PVE annoyance
-        if (event.getEntity() is Player && event.damageSource.causingEntity is Player) {
+    @Suppress("unused")
+    private fun onThornsDamage(event: DamageCalculationEvent) {
+        if (event.cause != DamageCause.THORNS || event.dealer !is LivingEntity)
+            return
+        if (event.damaged is Player && event.dealer is Player) {
             event.isCancelled = true
             return
         }
-        val living = event.damager as LivingEntity
-
-        val thornsLevel = EnchantmentUtil.getWornEnchantLevel(enchantment, living.equipment)
-
-        // This probably means it was a mob like the guardian
-        if (thornsLevel <= 0) {
-            event.setDamage(EntityDamageEvent.DamageModifier.BASE, 20.0)
-        } else {
-            event.setDamage(EntityDamageEvent.DamageModifier.BASE, getReflectDamage(thornsLevel).toDouble())
-        }
+        val level = EnchantmentUtil.getWornEnchantLevel(enchantment, event.dealer.equipment)
+        event.base = if (level > 0) getReflectDamage(level).toDouble() else DAMAGE_WITHOUT_ENCHANTMENT
     }
 
     companion object {
+        private const val DAMAGE_WITHOUT_ENCHANTMENT = 20.0
+
         fun getReflectChance(level: Int): Int {
             return level * 15
         }

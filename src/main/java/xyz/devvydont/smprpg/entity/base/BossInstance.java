@@ -17,7 +17,6 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -28,10 +27,10 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
+import xyz.devvydont.smprpg.damage.DamageFormulas;
 import xyz.devvydont.smprpg.entity.components.DamageTracker;
 import xyz.devvydont.smprpg.entity.interfaces.IDamageTrackable;
-import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.events.CustomItemDropRollEvent;
 import xyz.devvydont.smprpg.services.AttributeService;
 import xyz.devvydont.smprpg.services.ChatService;
@@ -233,7 +232,8 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
             return;
 
         // We do have a time limit, set the timestamp
-        _entity.setRemoveWhenFarAway(false);
+        if (_entity instanceof Mob mob)
+            mob.setPersistenceRequired(true);
         _entity.setPersistent(false);
         wipeTimestamp = System.currentTimeMillis() + (getTimeLimit() * 1000L);
     }
@@ -1002,7 +1002,7 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
      * Never let a player take PVP damage or deal PVP damage if they are in the fight.
      */
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onPVPDuringBoss(CustomEntityDamageByEntityEvent event) {
+    public void onPVPDuringBoss(DamageCalculationEvent event) {
 
         // Only listen to PVP.
         if (!(event.dealer instanceof Player dealer))
@@ -1019,41 +1019,28 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
     /**
      * When we take damage, limit the max damage we can take so high level players can't obliterate us.
      */
-    @EventHandler(priority = EventPriority.LOW)
-    public void __onReceiveDamage(EntityDamageByEntityEvent event) {
+    @EventHandler
+    public void __onReceiveDamage(DamageCalculationEvent event) {
 
-        if (!event.getEntity().equals(_entity))
+        if (!event.damaged.equals(_entity) || !hasDamageCap())
             return;
 
-        // Slayer bosses don't have damage caps.
-        if (this instanceof SlayerBossInstance<?>)
+        // Arrows and other projectiles have no cap.
+        if (event.projectile != null || !(event.dealer instanceof LivingEntity dealer))
             return;
 
-        // Only living entities have damage caps.
-        if (!(event.getDamager() instanceof LivingEntity damager))
-            return;
+        var attackSpeed = AttributeService.getInstance().getAttribute(dealer, AttributeWrapper.ATTACK_SPEED);
+        event.capDamageSoftly(DamageFormulas.bossDamageCap(
+                getHalfHeartValue(),
+                attackSpeed == null ? DamageFormulas.CAPPED_ATTACK_SPEED : attackSpeed.getValue()
+        ));
+    }
 
-        // We want a DPS cap, not just a raw damage cap. Use default attack speed of 4.
-        var attackSpeed = 4.0;
-        var attackSpeedAttribute = AttributeService.getInstance().getAttribute(damager, AttributeWrapper.ATTACK_SPEED);
-        if (attackSpeedAttribute != null)
-            attackSpeed = attackSpeedAttribute.getValue();
-
-        // Clamp attack speed so nothing crazy happens...
-        attackSpeed = Math.max(.5, Math.min(16, attackSpeed));
-
-        var capMultiplier = 4.0 / attackSpeed;
-
-        var cap = this.getHalfHeartValue() * capMultiplier;
-        var dmg = event.getFinalDamage();
-        if (dmg <= cap)
-            return;
-
-        // We need to tone it back...
-        var curve = 0.5;
-        var reduced = cap + Math.pow(dmg-cap, curve);
-        double scale = reduced / dmg;
-        event.setDamage(dmg * scale);
+    /**
+     * @return Whether strong hits on this boss are reduced, so that high level players can't kill it in seconds.
+     */
+    protected boolean hasDamageCap() {
+        return true;
     }
 
     /**

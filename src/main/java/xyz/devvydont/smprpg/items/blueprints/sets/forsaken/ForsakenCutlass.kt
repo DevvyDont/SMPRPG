@@ -7,14 +7,13 @@ import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
@@ -76,35 +75,21 @@ class ForsakenCutlass(itemService: ItemService, type: CustomItemType) : CustomAt
         return ForsakenArmorSet.DURABILITY
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun __onAttackWithCutlass(event: CustomEntityDamageByEntityEvent) {
-        // Can the attacked entity have potion effects?
+    @EventHandler
+    @Suppress("unused")
+    private fun onAttackWithCutlass(event: DamageDealtEvent) {
+        if (event.damaged !is LivingEntity || event.dealer !is LivingEntity || event.isIndirect)
+            return
+        val weapon = event.dealer.equipment?.itemInMainHand
+            ?: return
+        if (!isItemOfType(weapon) || event.damaged.hasPotionEffect(PotionEffectType.WITHER))
+            return
+        if (Math.random() * 100 >= WITHER_APPLY_CHANCE)
+            return
 
-        if (event.damaged !is LivingEntity) return
-
-        // Did the attacker use the cutlass?
-        if (event.dealer !is LivingEntity) return
-
-        val dealer = event.dealer
-
-        if (dealer.equipment == null) return
-
-        if (!isItemOfType(dealer.equipment!!.itemInMainHand)) return
-
-        // Is this a direct event?
-        if (event.isIndirect) return
-        val damaged = event.damaged
-
-        // The cutlass was used. Apply withering if we roll for it and it is not already applied
-        if (damaged.hasPotionEffect(PotionEffectType.WITHER)) return
-
-        // RNG roll
-        if (Math.random() * 100 < WITHER_APPLY_CHANCE) return
-
-        // Apply!
-        damaged.addPotionEffect(PotionEffect(PotionEffectType.WITHER, WITHER_APPLY_SECONDS * 20, 0, true, true))
-        damaged.getWorld().playSound(damaged.getLocation(), Sound.ENTITY_WITHER_HURT, .5f, 1.5f)
-        damaged.getWorld().spawnParticle(Particle.ASH, damaged.getEyeLocation(), 5)
+        event.damaged.addPotionEffect(PotionEffect(PotionEffectType.WITHER, WITHER_APPLY_SECONDS * 20, 0, true, true))
+        event.damaged.world.playSound(event.damaged.location, Sound.ENTITY_WITHER_HURT, .5f, 1.5f)
+        event.damaged.world.spawnParticle(Particle.ASH, event.damaged.eyeLocation, 5)
     }
 
     companion object {

@@ -1,11 +1,8 @@
 package xyz.devvydont.smprpg
 
-import io.papermc.paper.threadedregions.scheduler.AsyncScheduler
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.NamedTextColor
-import net.momirealms.craftengine.core.item.recipe.result.PostProcessors
 import net.momirealms.craftengine.core.plugin.CraftEngine
-import net.momirealms.craftengine.core.plugin.locale.MessageConstants
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.Listener
@@ -39,7 +36,6 @@ import xyz.devvydont.smprpg.util.animations.AnimationService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
-import net.momirealms.craftengine.core.util.Key as CEKey
 
 class SMPRPG : JavaPlugin() {
     /**
@@ -76,7 +72,7 @@ class SMPRPG : JavaPlugin() {
         services.add(ChatService()) // Provides plugin with player display names and chat formatting.
         services.add(EnchantmentService()) // Provides base enchantment functionality.
         services.add(AttributeService()) // Provides custom attribute functionality.
-        services.add(EntityDamageCalculatorService()) // Logic for most damage calculations.
+        services.add(DamageService()) // Logic for most damage calculations.
         services.add(ItemService()) // Provides custom items and handlers for them.
         services.add(AbilityService()) // Provides just about anything entity related, attributes, stats, etc.
         services.add(EntityService()) // Provides just about anything entity related, attributes, stats, etc.
@@ -118,10 +114,8 @@ class SMPRPG : JavaPlugin() {
         }
 
         // Initialize the general listeners that aren't core enough to be considered services.
-        generalListeners.add(EnvironmentalDamageListener()) // Scales environmental damage to be percentage based.
         generalListeners.add(HealthScaleListener()) // Makes health scale update correctly.
         generalListeners.add(HealthRegenerationListener()) // Scales HP regeneration based on max HP.
-        generalListeners.add(AbsorptionDamageFix()) // Makes absorption work correctly.
         generalListeners.add(DimensionPortalLockingListener()) // Implements dimension requirements.
         generalListeners.add(AnvilMenuListener()) // Replaces the vanilla anvil GUI with our custom anvil menu.
         generalListeners.add(CraftingTableMenuListener()) // Replaces the vanilla crafting table with our custom crafting menu.

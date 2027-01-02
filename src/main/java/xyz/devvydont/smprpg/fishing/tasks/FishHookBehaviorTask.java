@@ -1,15 +1,12 @@
 package xyz.devvydont.smprpg.fishing.tasks;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.*;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerFishEvent;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +16,6 @@ import xyz.devvydont.smprpg.fishing.utils.HookEffectOptions;
 import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
 import xyz.devvydont.smprpg.util.particles.ParticleUtil;
-import xyz.devvydont.smprpg.util.persistence.KeyStore;
 import xyz.devvydont.smprpg.util.time.TickTime;
 
 import java.util.Collections;
@@ -542,17 +538,17 @@ public class FishHookBehaviorTask extends BukkitRunnable {
         anchor.add(0, ANCHOR_VERTICAL_OFFSET, 0);
         this.bobTicks = 0;
 
-        // Update the metadata of the hook to only filter for drops that we want. This is only necessary for
+        // Update the tags of the hook to only filter for drops that we want. This is only necessary for
         // complex fishing rods!
         for (var flag : IFishingRod.FishingFlag.values())
-            hook.removeMetadata(flag.toString(), SMPRPG.getPlugin());
+            hook.removeScoreboardTag(flag.name());
 
         if (LAVA_PREDICATE.check(location))
-            hook.setMetadata(IFishingRod.FishingFlag.LAVA.toString(), new FixedMetadataValue(SMPRPG.getPlugin(), true));
+            hook.addScoreboardTag(IFishingRod.FishingFlag.LAVA.name());
         if (AERIAL_PREDICATE.check(location))
-            hook.setMetadata(IFishingRod.FishingFlag.AERIAL.toString(), new FixedMetadataValue(SMPRPG.getPlugin(), true));
+            hook.addScoreboardTag(IFishingRod.FishingFlag.AERIAL.name());
         if (VOID_PREDICATE.check(location))
-            hook.setMetadata(IFishingRod.FishingFlag.VOID.toString(), new FixedMetadataValue(SMPRPG.getPlugin(), true));
+            hook.addScoreboardTag(IFishingRod.FishingFlag.VOID.name());
     }
 
     /**
@@ -561,8 +557,8 @@ public class FishHookBehaviorTask extends BukkitRunnable {
     public void unanchor() {
         this.anchor = null;
         for (var flag : IFishingRod.FishingFlag.values())
-            hook.removeMetadata(flag.toString(), SMPRPG.getPlugin());
-        hook.setMetadata(IFishingRod.FishingFlag.NORMAL.toString(), new FixedMetadataValue(SMPRPG.getPlugin(), true));
+            hook.removeScoreboardTag(flag.name());
+        hook.addScoreboardTag(IFishingRod.FishingFlag.NORMAL.name());
     }
 
     /**

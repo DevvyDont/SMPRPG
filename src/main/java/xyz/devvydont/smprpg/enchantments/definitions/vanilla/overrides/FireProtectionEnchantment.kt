@@ -13,16 +13,16 @@ import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
+import xyz.devvydont.smprpg.damage.DamageStage
 
 class FireProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), Listener {
     override val displayName: Component get() = ComponentUtils.create("Fire Protection")
@@ -48,18 +48,14 @@ class FireProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment
             EnchantmentKeys.PROJECTILE_PROTECTION
         )
 
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onFireDamage(event: EntityDamageEvent) {
-        if (!isFireCause(event.cause)) return
-
-        if (event.entity !is LivingEntity) return
-        val living = event.entity as LivingEntity
-
-        val fireRes = EnchantmentUtil.getWornEnchantLevel(enchantment, living.equipment)
-        if (fireRes <= 0) return
-
-        val multiplier: Double = 1 - getFireResistancePercent(fireRes) / 100.0
-        event.setDamage(EntityDamageEvent.DamageModifier.BASE, event.damage * multiplier)
+    @EventHandler
+    @Suppress("unused")
+    private fun onFireDamage(event: DamageCalculationEvent) {
+        if (!isFireCause(event.cause) || event.damaged !is LivingEntity)
+            return
+        val level = EnchantmentUtil.getWornEnchantLevel(enchantment, event.damaged.equipment)
+        if (level > 0)
+            event.multiplyDamage(DamageStage.DEFENSE, 1 - getFireResistancePercent(level) / 100.0)
     }
 
     companion object {

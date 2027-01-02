@@ -13,21 +13,21 @@ import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageStage
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
 import xyz.devvydont.smprpg.enchantments.base.AttributeEnchantment
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeModifierType
 import xyz.devvydont.smprpg.items.attribute.ScalarAttributeEntry
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import kotlin.math.max
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 
 class BlastProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), AttributeEnchantment,
     Listener {
@@ -72,22 +72,18 @@ class BlastProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantmen
         )
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onExplosiveDamageTaken(event: EntityDamageEvent) {
-        // Ignore non explosions
-
-        if (event.cause != EntityDamageEvent.DamageCause.BLOCK_EXPLOSION && event.cause != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION) return
-
-        // Ignore if the entity can't wear equipment
-        if (event.entity !is LivingEntity) return
-        val entity = event.entity as LivingEntity
-
-        val blast = EnchantmentUtil.getWornEnchantLevel(enchantment, entity.equipment)
-        if (blast <= 0) return
-
-        val multiplier = max(0.0, 1.0 - (getExplosiveProtectionPercent(blast) / 100.0))
-        event.setDamage(EntityDamageEvent.DamageModifier.BASE, event.damage * multiplier)
+    @EventHandler
+    @Suppress("unused")
+    private fun onExplosiveDamage(event: DamageCalculationEvent) {
+        if (!isExplosion(event.cause) || event.damaged !is LivingEntity)
+            return
+        val level = EnchantmentUtil.getWornEnchantLevel(enchantment, event.damaged.equipment)
+        if (level > 0)
+            event.multiplyDamage(DamageStage.DEFENSE, 1 - getExplosiveProtectionPercent(level) / 100.0)
     }
+
+    private fun isExplosion(cause: DamageCause): Boolean =
+        cause == DamageCause.BLOCK_EXPLOSION || cause == DamageCause.ENTITY_EXPLOSION
 
     companion object {
         fun getExplosiveProtectionPercent(level: Int): Int {

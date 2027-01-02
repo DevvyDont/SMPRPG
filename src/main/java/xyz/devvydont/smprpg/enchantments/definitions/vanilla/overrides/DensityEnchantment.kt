@@ -13,16 +13,13 @@ import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
-import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.enchantments.weaponLevel
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class DensityEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), Listener {
@@ -40,21 +37,14 @@ class DensityEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), 
     override val equipmentSlotGroup: EquipmentSlotGroup? get() = EquipmentSlotGroup.MAINHAND
     override val skillRequirement: Int get()                   = 30
 
-    @EventHandler(priority = EventPriority.NORMAL)
-    fun onFallingMaceDamage(event: CustomEntityDamageByEntityEvent) {
-        if (event.dealer !is Player) return
-        val dealer = event.dealer
-
-        val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-        if (!isEnchantmentActive(dealer.equipment.itemInMainHand, leveledPlayer)) return
-
-        if (dealer.fallDistance <= 3.0) return
-
-        val density = EnchantmentUtil.getHoldingEnchantLevel(enchantment, EquipmentSlotGroup.MAINHAND, dealer.equipment)
-        if (density <= 0) return
-
-        val damage: Int = getDamagePerBlock(density)
-        event.addDamage(damage.toDouble())
+    @EventHandler
+    @Suppress("unused")
+    private fun onFallingMaceDamage(event: DamageCalculationEvent) {
+        if (event.dealer !is Player || event.dealer.fallDistance <= SAFE_FALL)
+            return
+        val level = weaponLevel(event.dealer, EquipmentSlotGroup.MAINHAND)
+        if (level > 0)
+            event.addDamage(getDamagePerBlock(level) * event.dealer.fallDistance.toDouble())
     }
 
     override val conflictingEnchantments: RegistryKeySet<Enchantment>
@@ -70,12 +60,16 @@ class DensityEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), 
         )
 
     companion object {
+        /** Falls up to this many blocks don't count. */
+        private const val SAFE_FALL = 3.0
+
         fun getDamagePerBlock(level: Int): Int {
             return when (level) {
                 0 -> 0
                 1 -> 1
                 2 -> 3
                 3 -> 6
+                4 -> 8
                 5 -> 10
                 else -> getDamagePerBlock(5) + (level - 5) * 5
             }

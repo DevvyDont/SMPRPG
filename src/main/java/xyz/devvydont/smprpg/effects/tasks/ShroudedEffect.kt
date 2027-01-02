@@ -7,14 +7,13 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityTargetEvent
-import org.bukkit.event.world.LootGenerateEvent
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import xyz.devvydont.smprpg.events.ContainerLootGeneratedEvent
 import xyz.devvydont.smprpg.services.SpecialEffectService
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class ShroudedEffect(service: SpecialEffectService, player: Player, seconds: Int) : SpecialEffectTask(service, player, seconds), Listener {
@@ -83,32 +82,19 @@ class ShroudedEffect(service: SpecialEffectService, player: Player, seconds: Int
      */
     @EventHandler(priority = EventPriority.HIGHEST)
     @Suppress("unused")
-    private fun onReceiveDamageWhileShrouded(event: EntityDamageByEntityEvent) {
-        // Ignore non players
-
-        if (event.getEntity() !is Player)
-            return
-
-        if (event.entity != player)
-            return
-
-        event.setDamage(0.0)
+    private fun onReceiveDamageWhileShrouded(event: DamageCalculationEvent) {
+        if (event.damaged == player && event.dealer != null)
+            event.limitDamage(0.0)
     }
 
     /*
      * If our player deals damage, remove their shrouded effect.
      */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler
     @Suppress("unused")
-    private fun onPlayerDealDamage(event: CustomEntityDamageByEntityEvent) {
-        // Ignore non players
-        if (event.dealer !is Player)
-            return
-
-        if (event.dealer != player)
-            return
-
-        service.removeEffect(event.dealer)
+    private fun onPlayerDealDamage(event: DamageDealtEvent) {
+        if (event.dealer is Player && event.dealer == player)
+            service.removeEffect(event.dealer)
     }
 
     /**

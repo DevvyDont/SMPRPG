@@ -4,12 +4,12 @@ import org.bukkit.entity.EvokerFangs
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
-import org.bukkit.event.entity.EntityDamageByEntityEvent
 import xyz.devvydont.smprpg.ability.handlers.FangStrikeAbilityHandler.Companion.ABILITY_SCALING
 import xyz.devvydont.smprpg.ability.handlers.FangStrikeAbilityHandler.Companion.DAMAGE
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
@@ -18,18 +18,14 @@ import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 class FangSpellDamageListener: ToggleableListener() {
 
     @EventHandler(priority = EventPriority.LOWEST)
-    fun onFangDamageFromPlayer(event: EntityDamageByEntityEvent) {
-        if (event.damager is EvokerFangs) {
-            val fangs = event.damager as EvokerFangs
-            if (fangs.owner is Player) {
-                val player = fangs.owner as Player
-                val dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(
-                    DAMAGE.toDouble() + instance.getOrCreateAttribute(player,
-                        AttributeWrapper.STRENGTH).value,
-                    instance.getOrCreateAttribute(player, AttributeWrapper.INTELLIGENCE).value,
-                    ABILITY_SCALING + instance.getOrCreateAttribute(player, AttributeWrapper.ARCANE_RATING).value)
-                event.damage = dmg
-            }
-        }
+    @Suppress("unused")
+    private fun onFangDamageFromPlayer(event: DamageCalculationEvent) {
+        val player = (event.dealer as? EvokerFangs)?.owner as? Player
+            ?: return
+        event.base = DamageFormulas.getIntelligenceScaledDamage(
+            DAMAGE.toDouble() + instance.getOrCreateAttribute(player, AttributeWrapper.STRENGTH).value,
+            instance.getOrCreateAttribute(player, AttributeWrapper.INTELLIGENCE).value,
+            ABILITY_SCALING + instance.getOrCreateAttribute(player, AttributeWrapper.ARCANE_RATING).value
+        )
     }
 }

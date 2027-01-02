@@ -13,21 +13,32 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.entity.Zombie
+import org.bukkit.event.EventPriority
+import org.bukkit.event.HandlerList
+import org.bukkit.event.Listener
+import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.util.Vector
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.overrides.FireProtectionEnchantment
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.overrides.SmiteEnchantment
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.base.BossInstance
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
+import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.items.blueprints.sets.warlock.WarlockArmorSet
 import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.services.DifficultyService
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.services.ItemService
+import xyz.devvydont.smprpg.services.SpecialEffectService
 import xyz.devvydont.smprpg.entity.player.ProfileDifficulty
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
@@ -48,6 +59,8 @@ class DamageTests {
         absorptionTakesTheHit(),
         implosionsIgnoreEverythingBefore(),
         bossesHaveADamageCap(),
+        warlockArmorProtectsFromWarlocks(),
+        reactionsOnlyFollowRealHits(),
     )
 
     private fun vanillaArmorDoesNothing() = SmokeTest("vanilla armor doesn't reduce damage") {
@@ -132,7 +145,7 @@ class DamageTests {
         expectDamage(IMPLOSION, damage)
     }
 
-    private fun bossesHaveADamageCap() = SmokeTest("bosses have a damage cap") {
+    private fun bossesHaveADamageCap() = SmokeTest("bosses have a damage cap that counts defense") {
         val world = Bukkit.getWorlds().first()
         val boss = world.spawn(spawnPoint(), ElderGuardian::class.java)
         val leveled = SMPRPG.getService(EntityService::class.java).getEntityInstance(boss)
@@ -143,11 +156,39 @@ class DamageTests {
         val attacker = attacker(HUGE_ATTACK)
         val damage = boss.hitBy(attacker)
         boss.remove()
-        expectDamage((cap + sqrt(HUGE_ATTACK - cap)) / 2, damage)
+        expectDamage(cap + sqrt(HUGE_ATTACK / 2 - cap), damage)
+    }
+
+    private fun warlockArmorProtectsFromWarlocks() = SmokeTest("warlock armor protects against warlocks") {
+        val warlock = SMPRPG.getService(EntityService::class.java).spawnCustomEntity(CustomEntityType.ILLAGER_WARLOCK_1, spawnPoint()).entity as LivingEntity
+        val target = target()
+        val withoutArmor = target.hitBy(warlock, DamageType.MAGIC)
+        prepare(target)
+        target.equipment!!.setHelmet(ItemService.generate(CustomItemType.WARLOCK_HOOD))
+        target.equipment!!.setChestplate(ItemService.generate(CustomItemType.WARLOCK_ROBES))
+        val withArmor = target.hitBy(warlock, DamageType.MAGIC)
+        warlock.remove()
+        expectDamage(withoutArmor * WarlockArmorSet.BOSS_DAMAGE_REDUCTION.pow(2), withArmor)
+    }
+
+    private fun reactionsOnlyFollowRealHits() = SmokeTest("cancelled hits cause no reactions") {
+        val reactions = mutableListOf<Double>()
+        val listener = object : Listener {}
+        val plugins = Bukkit.getPluginManager()
+        val plugin = SMPRPG.plugin
+        plugins.registerEvent(DamageDealtEvent::class.java, listener, EventPriority.NORMAL, { _, event -> reactions += (event as DamageDealtEvent).damage }, plugin)
+        target().hitBy(attacker())
+        plugins.registerEvent(EntityDamageEvent::class.java, listener, EventPriority.HIGHEST, { _, event -> (event as EntityDamageEvent).isCancelled = true }, plugin)
+        val cancelledDamage = target().hitBy(attacker())
+        HandlerList.unregisterAll(listener)
+        expectDamage(0.0, cancelledDamage)
+        expectEquals(listOf(ATTACK), reactions, "the hits with reactions")
     }
 
     private fun player(): Player {
         val player = TestPlayer.fresh().also { it.finishLoading() }.bukkit
+        // Players are shrouded when they join, which blocks all damage until they attack.
+        SMPRPG.getService(SpecialEffectService::class.java).removeEffect(player)
         prepare(player)
         set(player, AttributeWrapper.DEFENSE, 0.0)
         return player
@@ -185,7 +226,7 @@ class DamageTests {
         val arrow = shooter.world.spawn(spawnPoint(), Arrow::class.java)
         arrow.shooter = shooter
         arrow.velocity = Vector(FULL_ARROW_SPEED, 0.0, 0.0)
-        SMPRPG.getService(EntityDamageCalculatorService::class.java).setBaseProjectileDamage(arrow, ATTACK)
+        arrow.projectileDamage = ATTACK
         Bukkit.getScheduler().runTask(SMPRPG.plugin, Runnable { arrow.remove() })
         return arrow
     }
@@ -214,7 +255,7 @@ class DamageTests {
     /** Players have some defense of their own, even without gear. */
     private fun defenseMultiplier(player: Player): Double {
         val defense = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player).defense
-        return EntityDamageCalculatorService.calculateDefenseDamageMultiplier(defense.toDouble())
+        return DamageFormulas.calculateDefenseDamageMultiplier(defense.toDouble())
     }
 
     private fun expectDamage(expected: Double, actual: Double) =

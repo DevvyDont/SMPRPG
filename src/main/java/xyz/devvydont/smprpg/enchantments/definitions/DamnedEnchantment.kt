@@ -10,22 +10,16 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
-import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
+import xyz.devvydont.smprpg.enchantments.boostAgainst
 import xyz.devvydont.smprpg.entity.MobType
-import xyz.devvydont.smprpg.entity.base.LeveledEntity
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.EnchantmentService
-import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class DamnedEnchantment(id: String) : CustomEnchantment(id), Listener {
@@ -66,36 +60,11 @@ class DamnedEnchantment(id: String) : CustomEnchantment(id), Listener {
             EnchantmentService.MUFFLE.typedKey
         )
 
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onDamageNetherMob(event: CustomEntityDamageByEntityEvent) {
-        // Skip non undead
-
-        if (!isNether(
-                SMPRPG.getService(EntityService::class.java).getEntityInstance(event.damaged)
-            )
-        ) return
-
-        // Skip entity if they aren't alive
-        if (event.dealer !is LivingEntity) return
-        val dealer = event.dealer
-
-        if (event.dealer is Player) {
-            val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-            if (!isEnchantmentActive(dealer.equipment.itemInMainHand, leveledPlayer)) return
-        }
-
-        val level = EnchantmentUtil.getHoldingEnchantLevel(enchantment, EquipmentSlotGroup.HAND, dealer.equipment)
-        if (level <= 0) return
-
-        val multiplier: Double = 1.0 + (getPercentageIncrease(level) / 100.0)
-        event.multiplyDamage(multiplier)
-    }
+    @EventHandler
+    @Suppress("unused")
+    private fun onDamageNetherMob(event: DamageCalculationEvent) = event.boostAgainst(MobType.NETHER, this, ::getPercentageIncrease)
 
     companion object {
-        fun isNether(entity: LeveledEntity<*>): Boolean {
-            return entity.mobTypes.contains(MobType.NETHER)
-        }
-
         fun getPercentageIncrease(level: Int): Int {
             return level * 30
         }

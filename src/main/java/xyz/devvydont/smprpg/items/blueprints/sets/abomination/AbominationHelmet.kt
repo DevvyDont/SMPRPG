@@ -2,7 +2,6 @@ package xyz.devvydont.smprpg.items.blueprints.sets.abomination
 
 import io.papermc.paper.datacomponent.DataComponentTypes
 import net.kyori.adventure.text.format.NamedTextColor
-import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.inventory.EquipmentSlot
@@ -10,17 +9,14 @@ import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataContainer
 import org.bukkit.persistence.PersistentDataType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationParent
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.attribute.ScalarAttributeEntry
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
-import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -93,28 +89,6 @@ class AbominationHelmet(itemService: ItemService, type: CustomItemType) : Abomin
                 }
                 blueprint(item).updateItemData(item)
             }
-        }
-    }
-
-    @EventHandler
-    fun onReceiveDamageFromBoss(event: CustomEntityDamageByEntityEvent) {
-        // Is the attacker a shambling abomination?
-        val isBoss = (SMPRPG.getService(EntityService::class.java)
-            .getEntityInstance(event.dealer) is ShamblingAbominationParent)
-        if (isBoss) {
-            // Is the attacker holding the halberd?
-            if (event.damaged !is LivingEntity) return
-            val damaged = event.damaged
-
-            if (damaged.equipment == null) return
-
-            if (!isItemOfType(damaged.equipment!!.helmet)) return
-
-            // Is this a direct event?
-            if (event.isIndirect) return
-
-            // Reduce damage
-            event.multiplyDamage(BOSS_DAMAGE_REDUCTION)
         }
     }
 }

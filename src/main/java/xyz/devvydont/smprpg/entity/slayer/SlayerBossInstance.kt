@@ -25,6 +25,8 @@ open class SlayerBossInstance<T>(T : LivingEntity?, entityType: CustomEntityType
     var quest : SlayerQuest? = null
     var spawner: Player? = null
 
+    override fun hasDamageCap(): Boolean = false
+
     override fun getNameColor(): TextColor? {
         return NamedTextColor.DARK_PURPLE
     }

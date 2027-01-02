@@ -14,7 +14,7 @@ import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.items.interfaces.ICustomTextured
@@ -122,12 +122,12 @@ open class ShamblingAbominationParent
     /**
      * Event that fixes damage calculation for the implosion ability.
      */
-    @EventHandler(priority = EventPriority.HIGH)  // HIGH priority -- right before difficulty adjustment, but after base damage adjustment.
-    fun onImplodeDamage(event : CustomEntityDamageByEntityEvent) {
-        val source = event.originalEvent.damageSource
+    @EventHandler
+    fun onImplodeDamage(event : DamageCalculationEvent) {
+        val source = event.damageSource
         if (entity == source.causingEntity) {
             if (source.damageType == DamageType.EXPLOSION) {
-                event.setDamage(explosionDamage)  // Completely overrides any damage modifiers present
+                event.fixDamage(explosionDamage)
             }
         }
     }

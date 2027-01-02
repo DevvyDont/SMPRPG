@@ -9,17 +9,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.trim.TrimMaterial;
-import org.bukkit.inventory.meta.trim.TrimPattern;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.items.CustomItemType;
 import xyz.devvydont.smprpg.items.ItemClassification;
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry;
 import xyz.devvydont.smprpg.items.base.CustomAttributeItem;
 import xyz.devvydont.smprpg.items.interfaces.IEquippableAssetOverride;
 import xyz.devvydont.smprpg.items.interfaces.IHeaderDescribable;
-import xyz.devvydont.smprpg.items.interfaces.ITrimmable;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
 import xyz.devvydont.smprpg.util.items.AbilityUtil;
@@ -123,7 +120,7 @@ public class ProtocolArmorSet extends CustomAttributeItem implements IEquippable
      * When we take damage in the end while wearing this piece, decrease some damage.
      */
     @EventHandler
-    public void __onTakeDamageInEnd(CustomEntityDamageByEntityEvent event) {
+    public void __onTakeDamageInEnd(DamageCalculationEvent event) {
 
         if (!event.damaged.getWorld().getEnvironment().equals(World.Environment.THE_END))
             return;
@@ -146,7 +143,7 @@ public class ProtocolArmorSet extends CustomAttributeItem implements IEquippable
         if (!found)
             return;
 
-        event.removeScalarDamage(END_DAMAGE_REDUCTION);
+        event.addBonusDamage(-END_DAMAGE_REDUCTION);
     }
 
 

@@ -11,8 +11,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.metadata.FixedMetadataValue;
-import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
 import xyz.devvydont.smprpg.fishing.calculator.FishLootCalculator;
 import xyz.devvydont.smprpg.fishing.events.FishingLootGenerateEvent;
@@ -139,7 +137,7 @@ public class FishingBehaviorListeners extends ToggleableListener {
 
         // If this rod is nothing special, we can simply ignore it. It will act like a vanilla fishing rod.
         if (rodBlueprint.getFishingFlags().contains(IFishingRod.FishingFlag.NORMAL))
-            event.getHook().setMetadata(IFishingRod.FishingFlag.NORMAL.toString(), new FixedMetadataValue(SMPRPG.getPlugin(), true));
+            event.getHook().addScoreboardTag(IFishingRod.FishingFlag.NORMAL.name());
 
         if (rodBlueprint.getFishingFlags().contains(IFishingRod.FishingFlag.NORMAL) && rodBlueprint.getFishingFlags().size() == 1)
             return;

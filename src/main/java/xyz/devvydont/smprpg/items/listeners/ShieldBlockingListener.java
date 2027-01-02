@@ -6,7 +6,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import xyz.devvydont.smprpg.SMPRPG;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
+import xyz.devvydont.smprpg.damage.DamageStage;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.items.interfaces.IShield;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
@@ -17,7 +18,7 @@ import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 public class ShieldBlockingListener extends ToggleableListener {
 
     @EventHandler
-    public void onBlockDamageWithShield(CustomEntityDamageByEntityEvent event) {
+    public void onBlockDamageWithShield(DamageCalculationEvent event) {
 
         // Is the receiver a player?
         if (!(event.damaged instanceof Player player))
@@ -54,8 +55,7 @@ public class ShieldBlockingListener extends ToggleableListener {
             return;
 
         // Apply the values and reduce damage
-        event.multiplyDamage(1-damageReduction);
-        player.setShieldBlockingDelay(delay);
+        event.multiplyDamage(DamageStage.DEFENSE, 1-damageReduction);
         player.setCooldown(Material.SHIELD, delay);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_HURT, 1, 1);
     }

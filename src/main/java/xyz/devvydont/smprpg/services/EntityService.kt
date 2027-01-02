@@ -40,6 +40,7 @@ import xyz.devvydont.smprpg.entity.interfaces.IDamageTrackable
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.entity.vanilla.*
 import xyz.devvydont.smprpg.events.LeveledEntitySpawnEvent
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.listeners.damage.ShulkerDefenseModeFix
 import xyz.devvydont.smprpg.listeners.entity.EntityTamingAttributeFix
 import xyz.devvydont.smprpg.listeners.entity.TamedEntityFeedFix
@@ -581,29 +582,18 @@ class EntityService : IService, Listener {
         }.runTaskLater(plugin, 1L)
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler
     @Suppress("unused")
-    private fun onDamageEntity(event: EntityDamageByEntityEvent) {
-
-        if (event.getEntity() !is LivingEntity)
+    private fun onDamageEntity(event: DamageDealtEvent) {
+        if (event.damaged !is LivingEntity || event.damaged is Player)
             return
-
-        val living = event.entity as LivingEntity
-        val leveled = getEntityInstance(living)
-        var dealer = event.damageSource.causingEntity
-        if (dealer == null)
-            dealer = event.damager
-
-        // Only consider players that dealt damage
+        val dealer = event.damageSource.causingEntity ?: event.dealer
         if (dealer !is Player)
             return
 
-        // Don't "brighten" a player's nametag or track damage dealt to them
-        if (living is Player)
-            return
-
-        // Show the nametag and track the damage dealt if it is a monster
-        if (leveled is IDamageTrackable) leveled.getDamageTracker().addDamageDealtByEntity(dealer, event.damage.toInt())
+        val leveled = getEntityInstance(event.damaged)
+        if (leveled is IDamageTrackable)
+            leveled.damageTracker.addDamageDealtByEntity(dealer, event.damage.toInt())
         leveled.brightenNametag()
     }
 
