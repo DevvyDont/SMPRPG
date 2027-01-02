@@ -1,0 +1,5 @@
+# CraftEngine fills in everything else with its defaults. See "plugins/CraftEngine/config.yml" in the README.
+delay-configuration-load: false
+resource-pack:
+  merge-external-folders:
+    - "../resourcepack"
