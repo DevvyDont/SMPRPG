@@ -21,28 +21,13 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.PlayerChatInformation
 
 class ChatService : IService, Listener {
+    /** Supplies prefixes and suffixes. Missing when no permissions plugin provides them to Vault. */
     private var chat: Chat? = null
 
-    @Throws(RuntimeException::class)
     override fun setup() {
-        val plugin = plugin
-        plugin.logger.info("Setting up Chat service")
-
-        // If vault isn't installed, we cannot function correctly.
-        if (plugin.server.pluginManager.getPlugin("Vault") == null) {
-            plugin.logger.severe("Vault is not installed. Please install Vault")
-            throw RuntimeException("Vault is not installed. Please install Vault")
-        }
-
-        // We need to make sure the economy class is valid
-        val provider = plugin.server.servicesManager.getRegistration(Chat::class.java)
-        if (provider == null) {
-            plugin.logger.severe("Failed to detect Chat service, is Vault installed correctly?")
-            throw RuntimeException("Failed to detect Chat service, is Vault installed correctly?")
-        }
-
-        this.chat = provider.getProvider()
-        plugin.logger.info("Successfully hooked into Vault Chat service")
+        chat = plugin.server.servicesManager.getRegistration(Chat::class.java)?.provider
+        if (chat == null)
+            plugin.logger.info("No chat plugin found, so players will not have a prefix or suffix. Install LuckPerms to add them.")
     }
 
     override fun cleanup() {
@@ -63,14 +48,22 @@ class ChatService : IService, Listener {
     }
 
     fun getPlayerInfo(player: Player): PlayerChatInformation {
-        val prefix = chat!!.getPlayerPrefix(player)
-        return PlayerChatInformation(player, prefix, chat!!.getPlayerSuffix(player), determineNameColor(player))
+        return PlayerChatInformation(
+            player,
+            chat?.getPlayerPrefix(player).orEmpty(),
+            chat?.getPlayerSuffix(player).orEmpty(),
+            determineNameColor(player)
+        )
     }
 
     fun getPlayerInfo(player: OfflinePlayer): PlayerChatInformation {
         val world = Bukkit.getWorlds()[0].name
-        val prefix = chat!!.getPlayerPrefix(world, player)
-        return PlayerChatInformation(player, prefix, chat!!.getPlayerSuffix(world, player), determineNameColor(player))
+        return PlayerChatInformation(
+            player,
+            chat?.getPlayerPrefix(world, player).orEmpty(),
+            chat?.getPlayerSuffix(world, player).orEmpty(),
+            determineNameColor(player)
+        )
     }
 
     /**
