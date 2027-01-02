@@ -70,7 +70,7 @@ Core patterns:
   `onEnable()`. One that also needs a timer implements `LifecycleListener`.
 - **Menus** extend `MenuBase`, which blocks every click except on buttons. To accept items, override `itemSlots`, `canPlace` and
   `handleItemsChanged()`. Items go back to the player on close unless you override `handleItemsOnClose()`, which menus that
-  save or use their items must do. Never cancel or allow clicks yourself.
+  save or use their items must do. Never cancel or allow clicks yourself. Show long lists with a `Pager` and `showPage`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /
   `LegacyCommand` instances.
 - **Custom enchantments** live in `EnchantmentService.CUSTOM_ENCHANTMENTS` and are

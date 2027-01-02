@@ -109,6 +109,12 @@ Try normal clicks, shift-clicks, right-clicks and dragging in each of these, the
 - [ ] **Selling and trash:** enchanted or reforged items still ask you to drag them in by hand.
 - [ ] **Enchant twice in a row** without closing the table. The button should update after each one.
 
+## Changed by shared paging
+
+- [ ] **Page buttons** are now arrows with a page number in every list: the item browser, enchantments, reforges, fishing loot,
+      auctions, the bazaar, recipes, backpacks and the wardrobe. They disappear when everything fits on one page. Check that they
+      look right on each menu's background.
+
 ## Balance
 
 - [ ] **Titanium tools** cost 15-25 gold at a master toolsmith. This is a first guess: see `TITANIUM_TOOL_PRICE` in

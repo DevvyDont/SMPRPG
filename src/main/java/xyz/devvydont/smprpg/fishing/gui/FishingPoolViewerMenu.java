@@ -1,6 +1,7 @@
 package xyz.devvydont.smprpg.fishing.gui;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import kotlin.Unit;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -18,6 +19,7 @@ import xyz.devvydont.smprpg.fishing.utils.FishingContext;
 import xyz.devvydont.smprpg.fishing.utils.FishingGallery;
 import xyz.devvydont.smprpg.gui.InterfaceUtil;
 import xyz.devvydont.smprpg.gui.base.MenuBase;
+import xyz.devvydont.smprpg.gui.base.Pager;
 import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
@@ -27,7 +29,6 @@ import xyz.devvydont.smprpg.util.persistence.KeyStore;
 import xyz.devvydont.smprpg.util.persistence.PDCAdapters;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,10 +42,8 @@ import static xyz.devvydont.smprpg.util.formatting.ComponentUtils.*;
  */
 public class FishingPoolViewerMenu extends MenuBase {
 
-    private final int MAX_PAGE_SIZE = 28;
-
     private FishingLootType type;
-    private int offset;  // The offset is how far to "skip" when displaying items. Used for pagination.
+    private final Pager pager = new Pager(getContentSlots().size());
 
     private IFishingRod.FishingFlag flag = IFishingRod.FishingFlag.NORMAL;
 
@@ -89,19 +88,11 @@ public class FishingPoolViewerMenu extends MenuBase {
         this.clear();
         this.setBorderEdge();
 
-        var loot = getPossibleLoot(offset);
-        var lootIterator = loot.iterator();
-        // Loop through every slot in this inventory. If the slot is empty, populate it with a display.
-        for (int i = 0; i < this.getInventorySize(); i++) {
-
-            if (this.getItem(i) != null)
-                continue;
-
-            if (!lootIterator.hasNext())
-                break;
-
-            this.setSlot(i, generateLootDisplay(lootIterator.next()));
-        }
+        var loot = List.copyOf(FishingRewardRegistry.getRegisteredRewards(getType()));
+        this.showPage(pager, loot, this::render, (slot, reward) -> {
+            this.setSlot(slot, generateLootDisplay(reward));
+            return Unit.INSTANCE;
+        });
 
         // Mode.
         this.setButton(50, generateModeButton(), e -> {
@@ -118,30 +109,7 @@ public class FishingPoolViewerMenu extends MenuBase {
             render();
         });
 
-        // Back + pagination.
         this.setBackButton(49);
-        this.setButton(45, InterfaceUtil.getNamedItem(Material.SPECTRAL_ARROW, create("Previous Page", AQUA)), e -> {
-            changePage(-1);
-            this.sounds.playPagePrevious();
-        });
-        this.setButton(53, InterfaceUtil.getNamedItem(Material.SPECTRAL_ARROW, create("Next Page", AQUA)), e -> {
-            changePage(1);
-            this.sounds.playPageNext();
-        });
-    }
-
-    public void changePage(int amount) {
-        var allPossibleItems = getPossibleLoot();
-        this.offset += MAX_PAGE_SIZE * amount;
-
-        // Handle both cases for offset over/underflow.
-        if (this.offset < 0) {
-            this.offset = Math.max(0, allPossibleItems.size()-MAX_PAGE_SIZE);
-        }
-        if (this.offset > allPossibleItems.size())
-            this.offset = 0;
-
-        render();
     }
 
     /**
@@ -256,39 +224,6 @@ public class FishingPoolViewerMenu extends MenuBase {
         var gallery = this.player.getPersistentDataContainer().getOrDefault(KeyStore.FISHING_GALLERY, PDCAdapters.FISHING_GALLERY, new FishingGallery());
         var times = gallery.get(loot);
         return create(times, times > 0 ? GREEN : DARK_GRAY);
-    }
-
-    /**
-     * Gets the possible fishing loot from the global registry, ignoring all conditions.
-     * @param offset The offset of items to start at, if desired. Useful for pagination.
-     * @param limit the maximum amount of items to return, if desired. Useful for pagination. If this ends up going out
-     *              of bounds, the rest of the items in the list will be returned, meaning the size of items you get
-     *              is unpredictable.
-     * @return A collection of fishing loot.
-     */
-    private Collection<FishingLootBase> getPossibleLoot(int offset, int limit) {
-        var items = FishingRewardRegistry.getRegisteredRewards(getType());
-        var max = items.size();
-        if (offset >= items.size())
-            return new ArrayList<>();
-        return items.stream().toList().subList(offset, Math.min(offset + limit, max));
-    }
-
-    /**
-     * Gets all possible fishing loot. Defaults to no offset, making this a good default page state.
-     * @return A collection of possible fish loot from the global pool.
-     */
-    private Collection<FishingLootBase> getPossibleLoot() {
-        return getPossibleLoot(0, MAX_PAGE_SIZE);
-    }
-
-    /**
-     * Gets all global possible fishing loot, with an offset provided. Forces the max page size restriction.
-     * @param offset The offset to query items for.
-     * @return Possible fishing loot.
-     */
-    private Collection<FishingLootBase> getPossibleLoot(int offset) {
-        return getPossibleLoot(offset, MAX_PAGE_SIZE);
     }
 
     @Override

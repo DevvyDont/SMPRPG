@@ -18,6 +18,7 @@ import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentTargetDisplay
 import xyz.devvydont.smprpg.gui.base.IRecipeDependentMenu
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.EntityService
@@ -33,8 +34,7 @@ class EnchantmentMenu : MenuBase, IRecipeDependentMenu {
     // List of the custom enchantment instances we are trying to display.
     protected var enchantments: MutableList<CustomEnchantment>
 
-    // The page we are currently on. Used so we know how to "offset" the enchantments to display.
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var reverseResults = false
 
     private var sortMode = EnchantmentSortMode.ALPHABETICAL
@@ -267,35 +267,9 @@ class EnchantmentMenu : MenuBase, IRecipeDependentMenu {
         this.clear()
         this.setBorderEdge()
 
-        // Using the page, generate an offset within the enchant list to know when to display from. If the offset is
-        // too high, just assume we are jumping back to the first page.
-        // If it is too low, set the offset to the last page.
-        // Can be calculated by multiplying the page by the area of the displayable area
-        val area: Int = 7 * (ROWS - 2)
-        val lastPage = enchantments.size / area
-        var offset = page * area
-        if (offset >= enchantments.size) {
-            page = 0
-            offset = 0
-        }
-        if (offset < 0) {
-            page = lastPage
-            offset = page * area
-        }
-
-        // Attempt to fill as many slots w/ enchantments that we can
-        for (i in 0..<inventorySize) {
-            // If we don't have another enchantment to render, abort
-
-            if (offset >= enchantments.size) break
-
-            val enchantment = enchantments[offset]
-
-            // If this slot isn't empty, we shouldn't put something there
-            if (this.getItem(i) != null) continue
-
+        showPage(pager, enchantments, this::render) { slot, enchantment ->
             this.setButton(
-                i,
+                slot,
                 generateEnchantmentButton(enchantment)
             ) { e: InventoryClickEvent ->
                 playSound(Sound.BLOCK_ENCHANTMENT_TABLE_USE)
@@ -312,35 +286,6 @@ class EnchantmentMenu : MenuBase, IRecipeDependentMenu {
                 }
                 openSubMenu(EnchantmentSubMenu(player, this, enchantment))
             }
-
-            offset++
-        }
-
-        // Now set the slots for a next/prev page that increment/decrement the page and re-render
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-        this.setButton(
-            (ROWS - 1) * 9,
-            createNamedItem(
-                Material.ARROW,
-                ComponentUtils.create("Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { e: InventoryClickEvent ->
-            page--
-            render()
-            this.sounds.playPagePrevious()
-        }
-
-        this.setButton(
-            (ROWS - 1) * 9 + 8,
-            createNamedItem(
-                Material.ARROW,
-                ComponentUtils.create("Next Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { e: InventoryClickEvent ->
-            page++
-            render()
-            this.sounds.playPageNext()
         }
 
         // Sort mode button, when this is clicked the sort mode is changed and the page is re-rendered.

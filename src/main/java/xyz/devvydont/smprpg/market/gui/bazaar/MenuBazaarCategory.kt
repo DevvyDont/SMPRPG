@@ -10,6 +10,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.market.bazaar.BazaarDemandDisplay
@@ -29,7 +30,7 @@ class MenuBazaarCategory(
     parentMenu: MenuBase? = null
 ) : MenuBase(player, ROWS, parentMenu) {
 
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var bazaarItems: List<BazaarItem> = emptyList()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
@@ -46,27 +47,9 @@ class MenuBazaarCategory(
         clear()
         setBorderEdge()
 
-        val totalItems = bazaarItems.size
-        val area = (ROWS - 2) * ITEMS_PER_ROW
-        val lastPage = if (totalItems > 0) (totalItems - 1) / area else 0
-
-        var itemIndexOffset = page * area
-        if (itemIndexOffset >= totalItems) {
-            itemIndexOffset = 0
-            page = 0
-        }
-        if (itemIndexOffset < 0) {
-            page = lastPage
-            itemIndexOffset = area * page
-        }
-
         val bazaarManager = SMPRPG.getService(MarketService::class.java).bazaarManager
 
-        for (slot in 0 until inventorySize) {
-            if (itemIndexOffset >= totalItems) break
-            if (getItem(slot) != null) continue
-
-            val bazaarItem = bazaarItems[itemIndexOffset]
+        showPage(pager, bazaarItems, this::render) { slot, bazaarItem ->
             val buyPrice = BazaarPricingEngine.calculateBuyPrice(bazaarItem)
             val sellPrice = BazaarPricingEngine.calculateSellPrice(bazaarItem)
 
@@ -102,40 +85,6 @@ class MenuBazaarCategory(
                     openSubMenu(MenuBazaarItemView(player, bazaarItem, this))
                 }
             }
-            itemIndexOffset++
-        }
-
-        // Pagination buttons — visible arrows, shown only when that direction has a page so the
-        // arrow itself signals that more items exist. Unused corners keep the border pane.
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-
-        if (page > 0) {
-            setButton(
-                (ROWS - 1) * 9,
-                createNamedItem(
-                    Material.ARROW,
-                    ComponentUtils.create("<- Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-                )
-            ) { _: InventoryClickEvent ->
-                page--
-                render()
-                sounds.playPagePrevious()
-            }
-        }
-
-        if (page < lastPage) {
-            setButton(
-                (ROWS - 1) * 9 + 8,
-                createNamedItem(
-                    Material.ARROW,
-                    ComponentUtils.create("Next Page ($displayPage/$displayPageMax) ->", NamedTextColor.GOLD)
-                )
-            ) { _: InventoryClickEvent ->
-                page++
-                render()
-                sounds.playPageNext()
-            }
         }
 
         setBackButton()
@@ -143,7 +92,6 @@ class MenuBazaarCategory(
 
     companion object {
         private const val ROWS = 6
-        private const val ITEMS_PER_ROW = 7
 
         /**
          * Creates an ItemStack for display in bazaar menus, preserving custom model data

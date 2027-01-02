@@ -12,6 +12,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.ItemRarity
 import xyz.devvydont.smprpg.reforge.ReforgeType
@@ -20,7 +21,6 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import xyz.devvydont.smprpg.util.formatting.TooltipStyle
-import kotlin.math.max
 
 /**
  * Renders all the reforges in the game for people to browse. The list is paginated and can be narrowed with the
@@ -31,7 +31,7 @@ class MenuReforgeBrowser : MenuBase {
 
     constructor(player: Player, parent: MenuBase?) : super(player, ROWS, parent)
 
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var categoryFilter = CategoryFilter.ALL
     private var rollableOnly = false
     private var displayRarity = ItemRarity.RARE
@@ -102,55 +102,26 @@ class MenuReforgeBrowser : MenuBase {
         this.clear()
         this.setBorderEdge()
 
-        val reforges = visibleReforges()
-        val pageCount = max(1, (reforges.size + PAGE_SIZE - 1) / PAGE_SIZE)
-        page = page.coerceIn(0, pageCount - 1)
-
-        // Place the reforges for the current page into the content area.
-        val offset = page * PAGE_SIZE
-        for ((index, slot) in CONTENT_SLOTS.withIndex()) {
-            val reforgeIndex = offset + index
-            if (reforgeIndex >= reforges.size) break
-
-            val reforgeType = reforges[reforgeIndex]
-            setButton(slot, generateReforgeButton(reforgeType)) { _: InventoryClickEvent -> }
-        }
-
-        renderControls(pageCount)
+        showPage(pager, visibleReforges(), this::render) { slot, reforge -> setSlot(slot, generateReforgeButton(reforge)) }
+        renderControls()
     }
 
     /**
-     * Lays out the bottom-row controls: pagination arrows, both filters, and the back button.
+     * Lays out the bottom-row controls: both filters, and the back button.
      */
-    private fun renderControls(pageCount: Int) {
+    private fun renderControls() {
         this.setBackButton(SLOT_BACK)
-
-        val previous = BUTTON_PAGE_PREVIOUS.clone()
-        previous.editMeta { it.itemName(ComponentUtils.create("Previous Page (${page + 1}/$pageCount)", NamedTextColor.GOLD)) }
-        setButton(SLOT_PREVIOUS_PAGE, previous) { _: InventoryClickEvent ->
-            page = (page - 1 + pageCount) % pageCount
-            render()
-            this.sounds.playPagePrevious()
-        }
-
-        val next = BUTTON_PAGE_NEXT.clone()
-        next.editMeta { it.itemName(ComponentUtils.create("Next Page (${page + 1}/$pageCount)", NamedTextColor.GOLD)) }
-        setButton(SLOT_NEXT_PAGE, next) { _: InventoryClickEvent ->
-            page = (page + 1) % pageCount
-            render()
-            this.sounds.playPageNext()
-        }
 
         setButton(SLOT_CATEGORY_FILTER, createCategoryFilterButton()) { _: InventoryClickEvent ->
             categoryFilter = categoryFilter.next()
-            page = 0
+            pager.reset()
             render()
             this.playSound(Sound.UI_BUTTON_CLICK)
         }
 
         setButton(SLOT_ROLLABLE_FILTER, createRollableFilterButton()) { _: InventoryClickEvent ->
             rollableOnly = !rollableOnly
-            page = 0
+            pager.reset()
             render()
             this.playSound(Sound.UI_BUTTON_CLICK)
         }
@@ -272,19 +243,9 @@ class MenuReforgeBrowser : MenuBase {
         const val ROWS: Int = 6
 
         // The bottom-row control slots.
-        private const val SLOT_PREVIOUS_PAGE = 45
         private const val SLOT_CATEGORY_FILTER = 47
         private const val SLOT_ROLLABLE_FILTER = 48
         private const val SLOT_BACK = 49
         private const val SLOT_RARITY = 50
-        private const val SLOT_NEXT_PAGE = 53
-
-        // The inner slots (everything inside the edge border) used to display reforges.
-        private val CONTENT_SLOTS: List<Int> = buildList {
-            for (row in 1..ROWS - 2)
-                for (col in 1..7)
-                    add(row * 9 + col)
-        }
-        private val PAGE_SIZE = CONTENT_SLOTS.size
     }
 }

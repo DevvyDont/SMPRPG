@@ -72,7 +72,7 @@ Large refactors without tests would be guesswork.
 
 - [x] New menu base that denies every click by default, with declared item slots and automatic item return. See the
       architecture section of `AGENTS.md`.
-- [ ] Built-in paging. About eight menus each have their own version.
+- [x] Built-in paging. One tested `Pager` replaces 12 versions of it.
 - [x] Close menus safely on server stop, death and disconnect.
 - [ ] Move game logic out of the reforge, enchanting, slayer and stats menus.
 - [ ] One shared base for the cooking pot, freezer, cutting board and reforge table, running on the main thread.

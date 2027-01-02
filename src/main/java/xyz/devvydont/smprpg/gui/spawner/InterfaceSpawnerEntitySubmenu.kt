@@ -15,6 +15,7 @@ import xyz.devvydont.smprpg.entity.spawning.EntitySpawner
 import xyz.devvydont.smprpg.entity.spawning.SpawnableEntity
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItem
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
@@ -29,7 +30,7 @@ import kotlin.math.min
 class InterfaceSpawnerEntitySubmenu(owner: Player, mainMenu: InterfaceSpawnerMainMenu) : MenuBase(owner, ROWS, mainMenu) {
     private val spawner: EntitySpawner = mainMenu.spawner
 
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var sourceFilter = SourceFilter.ALL
     private var enabledOnly = false
 
@@ -54,55 +55,28 @@ class InterfaceSpawnerEntitySubmenu(owner: Player, mainMenu: InterfaceSpawnerMai
         this.clear()
         this.setBorderEdge()
 
-        val entities = visibleEntities()
-        val pageCount = max(1, (entities.size + PAGE_SIZE - 1) / PAGE_SIZE)
-        page = page.coerceIn(0, pageCount - 1)
-
-        // Place the entities for the current page into the content area.
-        val offset = page * PAGE_SIZE
-        for ((index, slot) in CONTENT_SLOTS.withIndex()) {
-            val entityIndex = offset + index
-            if (entityIndex >= entities.size) break
-
-            val entity = entities[entityIndex]
+        showPage(pager, visibleEntities(), this::render) { slot, entity ->
             setButton(slot, createEntityButton(entity)) { e: InventoryClickEvent -> adjustWeight(entity, e) }
         }
-
-        renderControls(pageCount)
+        renderControls()
     }
 
     /**
-     * Lays out the bottom-row controls: pagination arrows, both filter toggles, and the back button.
+     * Lays out the bottom-row controls: both filter toggles, and the back button.
      */
-    private fun renderControls(pageCount: Int) {
+    private fun renderControls() {
         this.setBackButton(SLOT_BACK)
-
-        val previous = BUTTON_PAGE_PREVIOUS.clone()
-        previous.editMeta { it.itemName(ComponentUtils.create("Previous Page (${page + 1}/$pageCount)", NamedTextColor.GOLD)) }
-        setButton(SLOT_PREVIOUS_PAGE, previous) { _: InventoryClickEvent ->
-            page = (page - 1 + pageCount) % pageCount
-            render()
-            this.sounds.playPagePrevious()
-        }
-
-        val next = BUTTON_PAGE_NEXT.clone()
-        next.editMeta { it.itemName(ComponentUtils.create("Next Page (${page + 1}/$pageCount)", NamedTextColor.GOLD)) }
-        setButton(SLOT_NEXT_PAGE, next) { _: InventoryClickEvent ->
-            page = (page + 1) % pageCount
-            render()
-            this.sounds.playPageNext()
-        }
 
         setButton(SLOT_SOURCE_FILTER, createSourceFilterButton()) { _: InventoryClickEvent ->
             sourceFilter = sourceFilter.next()
-            page = 0
+            pager.reset()
             render()
             this.playSound(Sound.UI_BUTTON_CLICK)
         }
 
         setButton(SLOT_ENABLED_FILTER, createEnabledFilterButton()) { _: InventoryClickEvent ->
             enabledOnly = !enabledOnly
-            page = 0
+            pager.reset()
             render()
             this.playSound(Sound.UI_BUTTON_CLICK)
         }
@@ -250,19 +224,9 @@ class InterfaceSpawnerEntitySubmenu(owner: Player, mainMenu: InterfaceSpawnerMai
         private const val WEIGHT_STEP_SHIFT = 5
 
         // The bottom-row control slots.
-        private const val SLOT_PREVIOUS_PAGE = 45
         private const val SLOT_SOURCE_FILTER = 47
         private const val SLOT_BACK = 49
         private const val SLOT_ENABLED_FILTER = 51
-        private const val SLOT_NEXT_PAGE = 53
-
-        // The inner slots (everything inside the edge border) used to display entities.
-        private val CONTENT_SLOTS: List<Int> = buildList {
-            for (row in 1..ROWS - 2)
-                for (col in 1..7)
-                    add(row * 9 + col)
-        }
-        private val PAGE_SIZE = CONTENT_SLOTS.size
 
         // The full pool of entities a spawner is allowed to spawn, computed once and reused across menus.
         private val CUSTOM_CANDIDATES: List<SpawnableEntity> =
