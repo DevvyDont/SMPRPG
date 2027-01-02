@@ -42,11 +42,6 @@ class MenuReforgeBrowser : MenuBase {
         this.render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-    }
-
     /**
      * The list of reforges to display given the current filter state. The [ReforgeType.ERROR] placeholder is never
      * shown to players.

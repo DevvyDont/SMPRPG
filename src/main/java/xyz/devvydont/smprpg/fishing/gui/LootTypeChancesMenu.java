@@ -5,7 +5,6 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.jetbrains.annotations.NotNull;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
@@ -15,8 +14,6 @@ import xyz.devvydont.smprpg.fishing.loot.FishingLootTypeSelector;
 import xyz.devvydont.smprpg.fishing.utils.FishingContext;
 import xyz.devvydont.smprpg.gui.InterfaceUtil;
 import xyz.devvydont.smprpg.gui.base.MenuBase;
-import xyz.devvydont.smprpg.items.ItemRarity;
-import xyz.devvydont.smprpg.items.blueprints.fishing.FishBlueprint;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
 
 import static net.kyori.adventure.text.format.NamedTextColor.*;
@@ -156,9 +153,8 @@ public class LootTypeChancesMenu extends MenuBase {
     }
 
     @Override
-    protected void handleInventoryClicked(InventoryClickEvent event) {
-        event.setCancelled(true);
-        this.playInvalidAnimation(true);
+    protected void handleClickDenied() {
+        playInvalidAnimation(true);
     }
 
     /**

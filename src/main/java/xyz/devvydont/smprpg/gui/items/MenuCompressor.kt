@@ -7,7 +7,6 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.IRecipeDependentMenu
@@ -28,33 +27,14 @@ class MenuCompressor(val owner: Player, val compressor: ItemStack, val compresso
         this.renderMenu()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        // This UI uses buttons, so there's no code here.
-        // But we still need to cancel the event to prevent stealing the borders.
-        when (event.clickedInventory?.type) {
-            InventoryType.PLAYER -> {
-                if (event.isShiftClick) {
-                    event.isCancelled = true
-                    this.playInvalidAnimation()
-                    return
-                }
-            }  // Allow all interactions in player inventory, except shift clicks
-            else -> {
-                if (event.isShiftClick) {
-                    event.isCancelled = true
-                    this.playInvalidAnimation()
-                    return
-                }
+    /** Players pick up items here to show them to the buttons. Nothing ever goes in the menu. */
+    override val allowsOwnInventory = true
 
-                val clickedSlotItem = event.clickedInventory?.getItem(event.slot) ?: return
-                if (clickedSlotItem.isSimilar(BORDER_VOID)) {
-                    event.isCancelled = true
-                    this.playInvalidAnimation()
-                    return
-                }
-            }
-        }
-    }
+    override fun canMoveOwnItem(item: ItemStack): Boolean = item != compressor
+
+    override fun canShiftClick(item: ItemStack): Boolean = false
+
+    override fun handleClickDenied() = playInvalidAnimation()
 
     /**
      * Clears and re-renders the menu UI.

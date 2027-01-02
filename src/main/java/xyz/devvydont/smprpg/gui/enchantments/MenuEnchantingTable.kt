@@ -8,7 +8,6 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
-import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
@@ -17,14 +16,10 @@ import org.bukkit.block.EnchantingTable
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
-import org.bukkit.event.inventory.InventoryDragEvent
+import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
-import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
@@ -59,12 +54,6 @@ val       RUNE_POS_OFFSETS = arrayOf(Pair(-1, -1), Pair(0, -1), Pair(1, -1),
                                      Pair(-1, 1),  Pair(0, 1),  Pair(1, 1))
 const val ACTION_SLOT = 16
 
-enum class ActionButtonState {
-    CALCULATING,
-    DISABLED,
-    ENABLED
-}
-
 enum class RuneType(val runeBlock: CraftEngineBlockEnums, val runeItem : CustomItemType) {
     RUNE_BLANK(CraftEngineBlockEnums.RUNE_BLANK, CustomItemType.RUNE_BLANK),
     RUNE_POTENTIAL(CraftEngineBlockEnums.RUNE_POTENTIAL, CustomItemType.RUNE_POTENTIAL),
@@ -77,7 +66,7 @@ enum class RuneType(val runeBlock: CraftEngineBlockEnums, val runeItem : CustomI
 }
 
 class MenuEnchantingTable(owner: Player, private val enchantingTable: EnchantingTable) : MenuBase(owner, 5), IRecipeDependentMenu {
-    private var actionButtonState = ActionButtonState.DISABLED
+    private var canEnchant = false
     private val runeBlocks : MutableMap<RuneType, Int> = getRuneMap(enchantingTable)
     private val shelfPower = getShelfPower(enchantingTable)
     private val runeProfKey = NamespacedKey(plugin, "rune_magic_proficiency_bonus")
@@ -104,93 +93,28 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
         this.render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        val slot = event.slot
+    override val itemSlots = listOf(ITEM_SLOT, SCROLL_SLOT)
 
-        if (event.clickedInventory == null) return
+    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean =
+        (slotIndex == SCROLL_SLOT) == (ItemService.blueprint(item) is DynamicEnchantingScroll)
 
-        if (event.isShiftClick) {
-            handleShiftClicks(event)
-            actionButtonState = ActionButtonState.CALCULATING
-            Bukkit.getScheduler()
-                .runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
-            return
-        }
+    override fun handleItemsChanged() = refreshEnchantButton()
 
-        // If we are clicking in the player inventory allow it to happen. We need to allow them to manage items.
-        if (event.clickedInventory!!.type == InventoryType.PLAYER) {
-            event.isCancelled = false
-            return
-        }
-
-        if (slot == ACTION_SLOT) {
-            if (actionButtonState != ActionButtonState.ENABLED) {
-                event.isCancelled = true
-                return
-            }
-            else {
-                doEnchant()
-            }
-        }
-
-        if (slot !in WHITELISTED_SLOTS) {
-            event.isCancelled = true
-            return
-        }
-
-        // Ingredient slots are not player accessible, they are there only to show cost.
-        if (slot in INGREDIENT_SLOTS) {
-            event.isCancelled = true
-            return
-        }
-
-        // Scroll slot should ONLY accept dynamic scrolls.
-        if (slot == SCROLL_SLOT) {
-            val itemKey = SMPRPG.getService(ItemService::class.java).itemTypeKey
-            val cursor = event.cursor
-            if (!cursor.isEmpty) {
-                if (cursor.persistentDataContainer.getOrDefault(
-                        itemKey,
-                        PersistentDataType.STRING,
-                        "ERROR"
-                    ) != CustomItemType.ENCHANTING_SCROLL.name.lowercase())
-                {
-                    actionButtonState = ActionButtonState.CALCULATING
-                    Bukkit.getScheduler()
-                        .runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
-                    event.isCancelled = true
-                    return
-                }
-            }
-            actionButtonState = ActionButtonState.CALCULATING
-            Bukkit.getScheduler()
-                .runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
-        }
-
-        // Item slot accepts any item, but we need to determine if the enchantment in the scroll slot is valid.
-        if (slot == ITEM_SLOT) {
-            // Use our cursor item for logic, since it's what actually is going to be used for the enchantment
-            actionButtonState = ActionButtonState.CALCULATING
-            Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
+    private fun refreshEnchantButton() {
+        setButton(ACTION_SLOT, generateEnchantButton()) { event ->
+            // Clicking fast also sends double-clicks, which must not use up another scroll.
+            if (event.click.isLeftClick && !event.click.isShiftClick && event.click != ClickType.DOUBLE_CLICK)
+                tryToEnchant()
         }
     }
 
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = when (slotIndex) {
-        ITEM_SLOT -> true
-        SCROLL_SLOT -> ItemService.blueprint(item) is DynamicEnchantingScroll
-        else -> false
-    }
-
-    override fun handleInventoryDragged(event: InventoryDragEvent) {
-        actionButtonState = ActionButtonState.CALCULATING
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
-    }
-
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        super.handleInventoryClosed(event)
-        giveItemToPlayer(ITEM_SLOT, true)
-        giveItemToPlayer(SCROLL_SLOT, true)
+    /** Checks the items again, because they can change after the button was last drawn. */
+    private fun tryToEnchant() {
+        refreshEnchantButton()
+        if (!canEnchant)
+            return
+        doEnchant()
+        refreshEnchantButton()
     }
 
     fun generateEnchantButton(): ItemStack {
@@ -203,7 +127,7 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
         val valid = validateEnchant(input, scroll)
         val lore: MutableList<Component?> = ArrayList()
 
-        actionButtonState = ActionButtonState.DISABLED
+        canEnchant = false
         // Check our validity cases.
         if (!valid) {
             clearIngredientDisplay()
@@ -348,7 +272,7 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
             }
         }
 
-        actionButtonState = ActionButtonState.ENABLED
+        canEnchant = true
         // Valid item
         lore.add(ComponentUtils.EMPTY)
         lore.add(ComponentUtils.create("Click to enchant this item!", NamedTextColor.GRAY))
@@ -455,7 +379,6 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
             player.playSound(player.location, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1f)
             ItemService.blueprint(enchantItem).updateItemData(enchantItem)
             profInst.removeModifier(runeProfKey)
-            generateEnchantButton()
             return true
         }
         return false
@@ -475,7 +398,7 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
         for (slotIdx in INGREDIENT_SLOTS + WHITELISTED_SLOTS) {
             this.clearSlot(slotIdx)
         }
-        this.setSlot(ACTION_SLOT, generateEnchantButton())
+        refreshEnchantButton()
         this.setSlot(BOOKSHELF_SLOT, generateBookshelfButton())
 
         var i = 0
@@ -499,52 +422,6 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
             }
             i++
         }
-    }
-
-    /**
-     * Moves a shift-clicked item between the player and the scroll and item slots. Vanilla would also use the other empty
-     * slots of the menu, which are wiped whenever the ingredients are shown, so its handling is always cancelled.
-     */
-    private fun handleShiftClicks(event: InventoryClickEvent) {
-        event.isCancelled = true
-        val clickedItem = event.currentItem ?: return
-        if (clickedItem.isEmpty)
-            return
-
-        if (event.clickedInventory == this.inventory) {
-            if (event.slot in WHITELISTED_SLOTS)
-                returnToPlayer(event.slot, clickedItem)
-            return
-        }
-
-        val targetSlot = if (ItemService.blueprint(clickedItem) is DynamicEnchantingScroll) SCROLL_SLOT else ITEM_SLOT
-        val remaining = clickedItem.amount - insert(targetSlot, clickedItem)
-        event.currentItem = if (remaining > 0) clickedItem.asQuantity(remaining) else null
-    }
-
-    /** Moves as much of a slot as fits into the player's inventory, and keeps the rest in the menu. */
-    private fun returnToPlayer(slotIndex: Int, item: ItemStack) {
-        val leftover = player.inventory.addItem(item.clone()).values.firstOrNull()
-        this.inventory.setItem(slotIndex, leftover)
-    }
-
-    /**
-     * Adds as much of an item as fits into a menu slot, without changing the item.
-     * @return How many were added.
-     */
-    private fun insert(slotIndex: Int, item: ItemStack): Int {
-        val existing = getItem(slotIndex)
-        if (existing == null || existing.isEmpty) {
-            setSlot(slotIndex, item.clone())
-            return item.amount
-        }
-
-        if (!existing.isSimilar(item))
-            return 0
-
-        val inserted = item.amount.coerceAtMost(existing.maxStackSize - existing.amount).coerceAtLeast(0)
-        setSlot(slotIndex, existing.asQuantity(existing.amount + inserted))
-        return inserted
     }
 
     /**
@@ -662,8 +539,8 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
     @EventHandler
     fun onPlayerInventoryChange(event : PlayerInventorySlotChangeEvent) {
         // Reset our icon if our inventory changes
-        if ((event.player == player) && actionButtonState == ActionButtonState.ENABLED) {
-            generateEnchantButton()
+        if ((event.player == player) && canEnchant) {
+            refreshEnchantButton()
         }
     }
 }

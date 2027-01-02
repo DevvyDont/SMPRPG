@@ -25,12 +25,13 @@ import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.util.animations.AnimationService
 import xyz.devvydont.smprpg.util.animations.blockers.WaitFor
-import xyz.devvydont.smprpg.util.animations.iterators.AnimationFrame
 import xyz.devvydont.smprpg.util.animations.playback.AnimationHandle
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 /**
- * A menu that is displayed to a player.
+ * A menu that is displayed to a player. Clicks do nothing except on buttons. To let players put items in a menu, override
+ * [itemSlots], and [canPlace] to limit what fits. Those items go back to the player when the menu closes, unless the menu
+ * overrides [handleItemsOnClose].
  */
 abstract class MenuBase @JvmOverloads constructor(// ---------
     //   State
@@ -148,17 +149,8 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
         // Explicitly disable number key modifications.
         if (event.click == ClickType.NUMBER_KEY) {
             event.isCancelled = true
-            //this.playInvalidAnimation();
             return
         }
-
-        // A double click gathers matching items from every slot, previews and buttons included, and an offhand swap
-        // skips the checks menus run on the clicked item. Menus can't make either safe, so neither ever goes through.
-        val isUnsafeClick = event.click == ClickType.DOUBLE_CLICK
-            || event.click == ClickType.SWAP_OFFHAND
-            || event.action == InventoryAction.COLLECT_TO_CURSOR
-        if (isUnsafeClick)
-            event.isCancelled = true
 
         // Here we use the raw slot index instead of the slot index.
         // This is because buttons should only be inside the menu inventory.
@@ -171,32 +163,130 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
             return
         }
 
-        if (isUnsafeClick)
+        if (event.isCancelled)
             return
 
-        this.handleInventoryClicked(event)
+        // Collects matching items from every slot, previews included.
+        if (event.click == ClickType.DOUBLE_CLICK) {
+            event.isCancelled = true
+            return
+        }
+
+        if (!this.isClickAllowed(event)) {
+            event.isCancelled = true
+            this.handleClickDenied()
+            return
+        }
+
+        val isMovingIntoMenu = event.action == InventoryAction.MOVE_TO_OTHER_INVENTORY && event.clickedInventory != this.inventory
+        if (isMovingIntoMenu) {
+            event.isCancelled = true
+            this.moveIntoMenu(event)
+        }
+
+        this.scheduleItemsChanged()
+    }
+
+    private fun isClickAllowed(event: InventoryClickEvent): Boolean {
+        if (!this.allowsOwnInventory)
+            return false
+
+        return when (event.clickedInventory) {
+            null -> event.action in CURSOR_DROPS
+            this.inventory -> this.isMenuSlotClickAllowed(event)
+            else -> this.isOwnSlotClickAllowed(event)
+        }
+    }
+
+    /** Only actions listed here are allowed, so new ones that Minecraft adds stay blocked until someone checks them. */
+    private fun isMenuSlotClickAllowed(event: InventoryClickEvent): Boolean {
+        val slotIndex = event.slot
+        if (slotIndex !in this.itemSlots)
+            return false
+
+        return when (event.action) {
+            InventoryAction.NOTHING -> true
+            in TAKES_FROM_SLOT -> this.canTake(slotIndex)
+            in PLACES_CURSOR -> this.canPlace(slotIndex, event.cursor)
+            else -> false
+        }
+    }
+
+    private fun isOwnSlotClickAllowed(event: InventoryClickEvent): Boolean {
+        if (event.action in UNSAFE_ACTIONS)
+            return false
+
+        val item = event.currentItem
+        if (item == null || item.isEmpty)
+            return true
+
+        if (!this.canMoveOwnItem(item))
+            return false
+
+        return event.action != InventoryAction.MOVE_TO_OTHER_INVENTORY || this.canShiftClick(item)
     }
 
     /**
-     * Blocks drags that touch any menu slot that doesn't accept the dragged item. Without this, items can be left in
-     * slots that are never returned to the player.
+     * Moves a shift-clicked item into the slots that accept it. Vanilla would also add it to matching items in previews and
+     * decorations, which are overwritten later.
      */
-    @EventHandler
+    private fun moveIntoMenu(event: InventoryClickEvent) {
+        val item = event.currentItem ?: return
+        val targets = this.itemSlots.filter { it !in this.buttonSlots && this.canPlace(it, item) }
+        val (occupied, empty) = targets.partition { this.getItem(it)?.isEmpty == false }
+        var remaining = item.amount
+        for (slotIndex in occupied + empty)
+            remaining -= this.insert(slotIndex, item, remaining)
+
+        if (remaining == item.amount) {
+            this.handleClickDenied()
+            return
+        }
+        event.currentItem = if (remaining > 0) item.asQuantity(remaining) else null
+    }
+
+    /** Adds up to [amount] of an item to a slot, and returns how many fit. */
+    private fun insert(slotIndex: Int, item: ItemStack, amount: Int): Int {
+        val existing = this.getItem(slotIndex)?.takeUnless { it.isEmpty }
+        if (existing != null && !existing.isSimilar(item))
+            return 0
+
+        val held = existing?.amount ?: 0
+        val limit = this.inventory.maxStackSize.coerceAtMost(item.maxStackSize)
+        val inserted = amount.coerceAtMost(limit - held)
+        if (inserted <= 0)
+            return 0
+
+        this.inventory.setItem(slotIndex, item.asQuantity(held + inserted))
+        return inserted
+    }
+
+    /** Waits for the server to finish the click first. If the menu closes before that, it has already handled its items. */
+    private fun scheduleItemsChanged() {
+        Bukkit.getScheduler().runTask(SMPRPG.plugin, Runnable {
+            if (this in openMenus)
+                this.handleItemsChanged()
+        })
+    }
+
+    /** Blocks drags that touch any menu slot that doesn't accept the dragged item. */
+    @EventHandler(ignoreCancelled = true)
     fun onInventoryDragged(event: InventoryDragEvent) {
         if (event.inventory != this.inventory)
             return
 
         val menuSlots = event.rawSlots.filter { it < this.inventory.size }
-        if (menuSlots.isEmpty())
-            return
-
-        if (menuSlots.any { !this.canDragInto(it, event.oldCursor) }) {
+        val isAllowed = this.allowsOwnInventory && menuSlots.all { this.isItemSlotFor(it, event.oldCursor) }
+        if (!isAllowed) {
             event.isCancelled = true
             return
         }
 
-        this.handleInventoryDragged(event)
+        this.scheduleItemsChanged()
     }
+
+    private fun isItemSlotFor(slotIndex: Int, item: ItemStack): Boolean =
+        slotIndex in this.itemSlots && slotIndex !in this.buttonSlots && this.canPlace(slotIndex, item)
 
     @EventHandler
     fun onInventoryClosed(event: InventoryCloseEvent) {
@@ -210,9 +300,13 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
         }
 
         openMenus.remove(this)
-        this.stopAnimation()
-        this.handleInventoryClosed(event)
-        HandlerList.unregisterAll(this)
+        try {
+            this.stopAnimation()
+            this.handleItemsOnClose()
+            this.handleInventoryClosed(event)
+        } finally {
+            HandlerList.unregisterAll(this)
+        }
     }
 
 
@@ -226,21 +320,40 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     }
 
     /**
-     * Called when a non button slot is clicked on the menu.
+     * The menu slots that players can put items in and take items from. Every other slot is locked. This is read on each
+     * click, so it can depend on what the menu currently shows.
      */
-    protected open fun handleInventoryClicked(event: InventoryClickEvent) {
+    protected open val itemSlots: Iterable<Int> get() = emptyList()
+
+    /** Whether the player can use their own inventory and cursor while this menu is open. */
+    protected open val allowsOwnInventory: Boolean get() = this.itemSlots.any()
+
+    /** Whether an item may go into one of the [itemSlots]. Applies to clicks, shift-clicks and drags. */
+    protected open fun canPlace(slotIndex: Int, item: ItemStack): Boolean = true
+
+    /** Whether one of the [itemSlots] may be emptied. Swapping its item for another one only needs [canPlace]. */
+    protected open fun canTake(slotIndex: Int): Boolean = true
+
+    /** Whether the player may move an item in their own inventory. Menus that edit an item must keep it in place. */
+    protected open fun canMoveOwnItem(item: ItemStack): Boolean = true
+
+    /** Whether shift-clicking an item may move it into the menu. Can warn the player if it returns false. */
+    protected open fun canShiftClick(item: ItemStack): Boolean = true
+
+    /** Called when a click on anything but a button was blocked. */
+    protected open fun handleClickDenied() {
+    }
+
+    /** Called after clicks or drags may have changed the items in the menu, or the player's own. */
+    protected open fun handleItemsChanged() {
     }
 
     /**
-     * Whether the player may drag an item into a menu slot. Menus that let players place items should override this
-     * with the same rules that they apply to clicks.
+     * Decides what happens to the items in the [itemSlots] when the menu closes. They go back to the player unless a menu
+     * stores or uses them, in which case it must not return them as well.
      */
-    protected open fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = false
-
-    /**
-     * Called when an allowed drag places items in the menu.
-     */
-    protected open fun handleInventoryDragged(event: InventoryDragEvent) {
+    protected open fun handleItemsOnClose() {
+        this.returnItems()
     }
 
     /**
@@ -281,31 +394,22 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
          */
         get() = this.inventory.size
 
-    /**
-     * Copies the item from the menu inventory to the players inventory.
-     * Warning: This method does not delete the item from the menu inventory.
-     * 
-     * @param slotIndex          The index of the item slot the item is in.
-     * @param shouldDropOnGround True if any leftover items should be dropped onto the ground, otherwise false.
-     */
-    protected fun giveItemToPlayer(slotIndex: Int, shouldDropOnGround: Boolean) {
-        val itemStack = this.inventory.getItem(slotIndex) ?: return
-
-        if (this.player.isDead) {
-            giveItemToPlayer(itemStack)
-            return
+    /** Moves everything in the [itemSlots] to the player's inventory, and drops what doesn't fit. */
+    protected fun returnItems() {
+        for (slotIndex in this.itemSlots) {
+            if (slotIndex in this.buttonSlots)
+                continue
+            val item = this.getItem(slotIndex)?.clone() ?: continue
+            this.inventory.setItem(slotIndex, null)
+            this.giveItemToPlayer(item)
         }
+    }
 
-        // Give the maximum amount of items to the player.
-        val overflowItems = this.player.inventory.addItem(itemStack).values
-        if (!shouldDropOnGround) {
-            return
-        }
-
-        // Throw any remaining items onto the ground.
-        for (item in overflowItems) {
-            this.player.world.dropItemNaturally(this.player.location, item)
-        }
+    /** Removes [amount] items from a slot, clearing it if nothing remains. */
+    protected fun consumeItem(slotIndex: Int, amount: Int) {
+        val item = this.getItem(slotIndex) ?: return
+        val remaining = item.amount - amount
+        this.inventory.setItem(slotIndex, if (remaining > 0) item.asQuantity(remaining) else null)
     }
 
     /**
@@ -626,6 +730,21 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     }
 
     companion object {
+
+        private val TAKES_FROM_SLOT = setOf(
+            InventoryAction.PICKUP_ALL, InventoryAction.PICKUP_SOME, InventoryAction.PICKUP_HALF, InventoryAction.PICKUP_ONE,
+            InventoryAction.DROP_ALL_SLOT, InventoryAction.DROP_ONE_SLOT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
+        )
+        private val PLACES_CURSOR = setOf(
+            InventoryAction.PLACE_ALL, InventoryAction.PLACE_SOME, InventoryAction.PLACE_ONE, InventoryAction.SWAP_WITH_CURSOR,
+        )
+        private val CURSOR_DROPS = setOf(InventoryAction.DROP_ALL_CURSOR, InventoryAction.DROP_ONE_CURSOR, InventoryAction.NOTHING)
+
+        /** These can move items in slots other than the clicked one, such as previews or the item that the menu edits. */
+        private val UNSAFE_ACTIONS = setOf(
+            InventoryAction.COLLECT_TO_CURSOR, InventoryAction.HOTBAR_SWAP, InventoryAction.HOTBAR_MOVE_AND_READD,
+            InventoryAction.UNKNOWN,
+        )
 
         /**
          * Every menu currently open on the server. Maintained on open/close (all on the main thread, so a plain

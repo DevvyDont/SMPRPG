@@ -11,7 +11,6 @@ import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.scheduler.BukkitTask
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.gui.base.MenuButtonClickHandler
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 /*
@@ -34,10 +33,7 @@ class MenuInventoryPeek @JvmOverloads constructor(
         inventoryUpdateTask = Bukkit.getScheduler().runTaskTimer(plugin, Runnable { this.renderInventory() }, 0, 10)
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         if (inventoryUpdateTask != null) {

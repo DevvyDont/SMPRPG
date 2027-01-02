@@ -229,10 +229,6 @@ class InterfaceSpawnerEntitySubmenu(owner: Player, mainMenu: InterfaceSpawnerMai
         return display
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(ComponentUtils.create("Spawner Editor - Entities", NamedTextColor.RED))
     }

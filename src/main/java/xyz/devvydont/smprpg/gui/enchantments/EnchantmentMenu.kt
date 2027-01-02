@@ -59,11 +59,6 @@ class EnchantmentMenu : MenuBase, IRecipeDependentMenu {
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-    }
-
     /**
      * Given a custom enchantment instance, generate an itemstack to show in the GUI to describe it.
      *

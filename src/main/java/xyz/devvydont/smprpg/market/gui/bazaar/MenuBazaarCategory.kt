@@ -38,10 +38,6 @@ class MenuBazaarCategory(
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
     private fun refreshItems() {
         bazaarItems = itemProvider()
     }

@@ -40,10 +40,6 @@ class MenuAuctionView(
         startRefreshTask()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         stopRefreshTask()
     }

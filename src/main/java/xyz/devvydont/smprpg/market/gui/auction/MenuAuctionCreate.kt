@@ -2,17 +2,12 @@ package xyz.devvydont.smprpg.market.gui.auction
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
-import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
-import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.gui.InterfaceUtil
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.market.MarketConstants
@@ -58,33 +53,9 @@ class MenuAuctionCreate(
         updateConfirmButton()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
+    override val itemSlots = listOf(ITEM_SLOT)
 
-        if (event.clickedInventory == null) return
-
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { updateConfirmButton() }, 0L)
-
-        if (event.clickedInventory!!.type == InventoryType.PLAYER) {
-            event.isCancelled = false
-            return
-        }
-
-        if (event.clickedInventory == inventory && event.slot == ITEM_SLOT) {
-            event.isCancelled = false
-        }
-    }
-
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex == ITEM_SLOT
-
-    override fun handleInventoryDragged(event: InventoryDragEvent) {
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { updateConfirmButton() }, 0L)
-    }
-
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        super.handleInventoryClosed(event)
-        giveItemToPlayer(ITEM_SLOT, true)
-    }
+    override fun handleItemsChanged() = updateConfirmButton()
 
     private fun updateConfirmButton() {
         val item = inventory.getItem(ITEM_SLOT)

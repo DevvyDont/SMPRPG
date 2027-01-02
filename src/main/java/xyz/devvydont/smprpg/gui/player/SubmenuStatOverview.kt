@@ -8,7 +8,6 @@ import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
@@ -292,10 +291,6 @@ class SubmenuStatOverview(player: Player, private val target: EntitySnapshot, va
                 Symbols.INVENTORY_TITLE_COLOR
             )
         ))
-    }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
     }
 
     private fun resolveAttributeDisplay(attribute: AttributeWrapper): ItemStack {

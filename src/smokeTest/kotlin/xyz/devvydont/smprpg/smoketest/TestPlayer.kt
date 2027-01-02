@@ -42,6 +42,7 @@ class TestPlayer private constructor(private val player: CraftPlayer) {
     fun leftClick(slot: Int) = click(slot, LEFT_BUTTON, ContainerInput.PICKUP)
     fun shiftClick(slot: Int) = click(slot, LEFT_BUTTON, ContainerInput.QUICK_MOVE)
     fun doubleClick(slot: Int) = click(slot, LEFT_BUTTON, ContainerInput.PICKUP_ALL)
+    fun dropFrom(slot: Int) = click(slot, WHOLE_STACK_BUTTON, ContainerInput.THROW)
     fun offhandSwap(slot: Int) = click(slot, OFFHAND_BUTTON, ContainerInput.SWAP)
 
     /** Spreads the cursor over the slots, like holding the left button while moving over them. */
@@ -95,6 +96,7 @@ class TestPlayer private constructor(private val player: CraftPlayer) {
     companion object {
         private const val LEFT_BUTTON = 0
         private const val OFFHAND_BUTTON = 40
+        private const val WHOLE_STACK_BUTTON = 1
         private const val OUTSIDE = -999
         private const val DRAG_START = 0
         private const val DRAG_ADD = 1

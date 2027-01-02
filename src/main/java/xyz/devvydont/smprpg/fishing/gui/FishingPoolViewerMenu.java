@@ -6,7 +6,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -293,8 +292,7 @@ public class FishingPoolViewerMenu extends MenuBase {
     }
 
     @Override
-    protected void handleInventoryClicked(InventoryClickEvent event) {
-        event.setCancelled(true);
+    protected void handleClickDenied() {
         playInvalidAnimation(true);
     }
 

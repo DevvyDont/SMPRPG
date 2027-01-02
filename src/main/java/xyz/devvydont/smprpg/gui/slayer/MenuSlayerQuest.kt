@@ -1,12 +1,10 @@
 package xyz.devvydont.smprpg.gui.slayer
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
-import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
@@ -427,10 +425,6 @@ class MenuSlayerQuest : MenuBase {
                 )
             )
         )
-    }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.setCancelled(true)
     }
 
     fun getSlayerXpComponent(classification : SlayerClassification) : Component {

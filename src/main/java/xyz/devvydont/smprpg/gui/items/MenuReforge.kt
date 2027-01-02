@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.gui.items
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
-import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
@@ -11,10 +10,8 @@ import org.bukkit.event.inventory.*
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItem
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.gui.base.MenuButtonClickHandler
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.ItemRarity
 import xyz.devvydont.smprpg.items.interfaces.IAttributeItem
@@ -219,44 +216,9 @@ class MenuReforge(player: Player) : MenuBase(player, ROWS) {
         )
     }
 
-    public override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
+    override val itemSlots = listOf(INPUT_SLOT)
 
-        // Treat click events as a whitelist style
-        event.isCancelled = true
-
-        if (event.clickedInventory == null) return
-
-        // Update the anvil button on the next tick to react to the state of the GUI
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(BUTTON_SLOT, generateAnvilButton()) }, 0L)
-
-        // If we are clicking in the player inventory allow it to happen. We need to allow them to manage items.
-        if (event.clickedInventory!!.type == InventoryType.PLAYER) {
-            event.isCancelled = false
-            return
-        }
-
-        // If we are clicking in the input slot allow it to happen. The user owns this slot.
-        if (event.clickedInventory == inventory && event.slot == INPUT_SLOT) {
-            event.isCancelled = false
-        }
-    }
-
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex == INPUT_SLOT
-
-    override fun handleInventoryDragged(event: InventoryDragEvent) {
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(BUTTON_SLOT, generateAnvilButton()) }, 0L)
-    }
-
-    /**
-     * When the inventory closes, make sure the item in the input slot is not lost.
-     * 
-     * @param event The inventory close event.
-     */
-    public override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        super.handleInventoryClosed(event)
-        giveItemToPlayer(INPUT_SLOT, true)
-    }
+    override fun handleItemsChanged() = setSlot(BUTTON_SLOT, generateAnvilButton())
 
     companion object {
         const val ROWS: Int = 3

@@ -122,10 +122,7 @@ class InterfaceStats @JvmOverloads constructor(
         this.render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     private val head: ItemStack
         get() {

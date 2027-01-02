@@ -30,10 +30,6 @@ class MenuBazaarCompressionView(
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
     private fun render() {
         setBorderFull()
         setBackButton()

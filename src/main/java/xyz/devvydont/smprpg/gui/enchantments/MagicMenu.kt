@@ -9,7 +9,6 @@ import org.bukkit.event.inventory.InventoryOpenEvent
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItemWithDescription
 import xyz.devvydont.smprpg.gui.MenuReforgeBrowser
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.gui.base.MenuButtonClickHandler
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class MagicMenu : MenuBase {
@@ -17,10 +16,7 @@ class MagicMenu : MenuBase {
 
     constructor(player: Player, parentMenu: MenuBase?) : super(player, 5, parentMenu)
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(Component.text("Magic Menu"))

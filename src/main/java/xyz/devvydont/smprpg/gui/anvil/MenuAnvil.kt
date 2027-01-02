@@ -2,20 +2,15 @@ package xyz.devvydont.smprpg.gui.anvil
 
 import net.kyori.adventure.text.format.NamedTextColor
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
-import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.block.data.Directional
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
-import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.gui.InterfaceUtil
 import xyz.devvydont.smprpg.gui.base.MenuBase
@@ -96,8 +91,8 @@ class MenuAnvil(player: Player, private val anvilLocation: Location? = null) : M
             return
         }
 
-        consume(PRIMARY_SLOT, PRIMARY_CONSUMED)
-        consume(SECONDARY_SLOT, result.secondaryConsumed)
+        consumeItem(PRIMARY_SLOT, PRIMARY_CONSUMED)
+        consumeItem(SECONDARY_SLOT, result.secondaryConsumed)
         giveItemToPlayer(result.result)
 
         val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player)
@@ -156,53 +151,9 @@ class MenuAnvil(player: Player, private val anvilLocation: Location? = null) : M
         else -> null
     }
 
-    /**
-     * Removes [amount] items from the given slot, clearing it entirely if nothing remains.
-     */
-    private fun consume(slotIndex: Int, amount: Int) {
-        val item = getItem(slotIndex) ?: return
-        val remaining = item.amount - amount
-        if (remaining <= 0) {
-            clearSlot(slotIndex)
-            return
-        }
-        item.amount = remaining
-        setSlot(slotIndex, item)
-    }
+    override val itemSlots = listOf(PRIMARY_SLOT, SECONDARY_SLOT)
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-
-        // Recompute the result once the click has settled and the inventory contents have updated.
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
-
-        // Players may freely manage their own inventory. Shift-clicks naturally flow into the two empty input
-        // slots, since every other menu slot is occupied by a border or the result button.
-        val clicked = event.clickedInventory
-        if (clicked != null && clicked.type == InventoryType.PLAYER) return
-
-        // Inside the menu, only the two input slots may be edited directly.
-        val isInputSlot = event.rawSlot == PRIMARY_SLOT || event.rawSlot == SECONDARY_SLOT
-        if (clicked == inventory && isInputSlot) return
-
-        event.isCancelled = true
-    }
-
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
-        slotIndex == PRIMARY_SLOT || slotIndex == SECONDARY_SLOT
-
-    override fun handleInventoryDragged(event: InventoryDragEvent) {
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
-    }
-
-    /**
-     * Returns the input items to the player so nothing is lost when the menu closes.
-     */
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        super.handleInventoryClosed(event)
-        giveItemToPlayer(PRIMARY_SLOT, true)
-        giveItemToPlayer(SECONDARY_SLOT, true)
-    }
+    override fun handleItemsChanged() = refreshResult()
 
     companion object {
         const val ROWS = 3

@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.gui.player
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.gui.InterfaceUtil
@@ -24,10 +23,7 @@ class MenuPlayerSettings : MenuBase {
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     private fun render() {
         this.setBorderFull()
