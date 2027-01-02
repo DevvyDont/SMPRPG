@@ -21,7 +21,7 @@ class RawSilverFamilyBlueprint(itemService: ItemService, type: CustomItemType) :
         CustomItemType.RAW_SILVER, CustomItemType.ENCHANTED_RAW_SILVER ->
             IModelOverridden.ofItemTypeInDirectory(CustomItemType.RAW_SILVER, "materials")
         CustomItemType.RAW_SILVER_BLOCK ->
-            IModelOverridden.ofItemTypeInDirectory(CustomItemType.SILVER_BLOCK, "blocks")
+            IModelOverridden.ofItemType(CustomItemType.RAW_SILVER_BLOCK)
         else -> null
     }
 }
