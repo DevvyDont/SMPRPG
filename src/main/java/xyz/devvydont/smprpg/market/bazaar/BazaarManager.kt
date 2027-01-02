@@ -523,10 +523,10 @@ class BazaarManager(private val dataStore: MarketDataStore) {
         var totalItemsSold = 0
 
         for (entry in entries) {
-            val isCompressed = entry.tier != null
+            val tier = entry.tier
 
-            val available = if (isCompressed) {
-                countCompressedItems(player, entry.tier!!.material)
+            val available = if (tier != null) {
+                countCompressedItems(player, tier.material)
             } else {
                 val resolved = resolveItem(entry.bazaarItem.key) ?: continue
                 when (resolved) {
@@ -540,8 +540,8 @@ class BazaarManager(private val dataStore: MarketDataStore) {
             val baseQuantity = actualQuantity * entry.compressionAmount
             val payout = BazaarPricingEngine.calculateBulkSellPayout(entry.bazaarItem, baseQuantity)
 
-            if (isCompressed) {
-                removeCompressedItems(player, entry.tier!!.material, actualQuantity)
+            if (tier != null) {
+                removeCompressedItems(player, tier.material, actualQuantity)
             } else {
                 val resolved = resolveItem(entry.bazaarItem.key) ?: continue
                 when (resolved) {

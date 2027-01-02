@@ -89,12 +89,12 @@ class SyphonAbilityHandler : AbilityHandler {
         val PLAYER_FILTER = Predicate<Entity> { entity -> entity is LivingEntity && entity.type != EntityType.PLAYER }
 
         val SYPHON_PARTICLE : Particle = Particle.HEART.builder()
-            .extra(0.0)
+            .speed(0.0)
             .count(3)
             .offset(0.05, 0.05, 0.05)
             .particle()
         val FAILED_SYPHON_PARTICLE : Particle = Particle.ANGRY_VILLAGER.builder()
-            .extra(0.0)
+            .speed(0.0)
             .count(3)
             .offset(0.05, 0.05, 0.05)
             .particle()

@@ -546,10 +546,7 @@ class EntityService : IService, Listener {
     private fun onPotionEffectUpdate(event: EntityPotionEffectEvent) {
         if (event.isCancelled) return
 
-        if (event.getEntity() !is LivingEntity)
-            return
-
-        val leveled = getEntityInstance(event.getEntity() as LivingEntity)
+        val leveled = getEntityInstance(event.entity)
 
         object : BukkitRunnable() {
             override fun run() {

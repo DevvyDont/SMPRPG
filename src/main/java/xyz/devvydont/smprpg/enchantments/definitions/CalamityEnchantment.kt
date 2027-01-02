@@ -61,9 +61,6 @@ class CalamityEnchantment(id: String) : CustomEnchantment(id), Listener {
         val maxHP: Double = dealer.getAttribute(Attribute.MAX_HEALTH)!!.value
         if (hp / maxHP * 100 > HEALTH_THRESHOLD) return
 
-        // Retrieve the higher first strike level of the two hands to determine which one to use
-        if (dealer.equipment!!.chestplate == null) return
-
         val calamityLevels: Int = dealer.equipment!!.chestplate.getEnchantmentLevel(enchantment)
         if (calamityLevels <= 0) return
 

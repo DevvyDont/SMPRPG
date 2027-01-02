@@ -457,7 +457,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
         val stringParts = newName.split("_")
         var retName = ""
         for (part in stringParts) {
-            retName += part.capitalize()
+            retName += part.replaceFirstChar(Char::uppercaseChar)
             if (part != stringParts.last())
                 retName += " "
         }

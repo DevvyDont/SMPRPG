@@ -22,8 +22,8 @@ class CookedBeefPatty(itemService: ItemService, type: CustomItemType) : CraftEng
         return 0f
     }
 
-    override fun getWorth(itemStack: ItemStack): Int {
-        return 2 * itemStack.amount
+    override fun getWorth(item: ItemStack): Int {
+        return 2 * item.amount
     }
 
     override fun getConsumableComponent(item: ItemStack): Consumable {

@@ -49,7 +49,7 @@ class ShardStrikeAbilityHandler : AbilityHandler {
 
         if (ctx.caster is Player && ctx.hand != null) ctx.caster.setCooldown(
             ctx.caster.equipment.getItem(ctx.hand), TickTime.seconds(
-                COOLDOWN.toLong()
+                COOLDOWN
             ).toInt()
         )
 

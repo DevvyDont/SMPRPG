@@ -49,7 +49,7 @@ class FireballAbilityHandler : AbilityHandler {
                             .location(projectile.location)
                             .count(24)
                             .receivers(32, true)
-                            .extra(0.25)
+                            .speed(0.25)
                             .spawn()
                         projectile.world.playSound(projectile.location, Sound.BLOCK_LAVA_POP, 1f, 2f)
                         projectile.remove()

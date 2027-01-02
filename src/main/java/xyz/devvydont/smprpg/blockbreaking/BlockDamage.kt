@@ -30,6 +30,7 @@ import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.isBroken
+import xyz.devvydont.smprpg.util.extensions.isSupportedByBlock
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import java.util.*
 import kotlin.math.max
@@ -151,7 +152,7 @@ class BlockDamage {
                     AttributeWrapper.UNDERWATER_MINING
                 ).getValue()
 
-                if (!player.isOnGround) tickInc *= instance.getOrCreateAttribute(
+                if (!player.isSupportedByBlock) tickInc *= instance.getOrCreateAttribute(
                     player,
                     AttributeWrapper.AIRBORNE_MINING
                 ).getValue()

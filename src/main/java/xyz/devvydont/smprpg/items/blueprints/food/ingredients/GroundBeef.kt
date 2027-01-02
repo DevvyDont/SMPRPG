@@ -22,8 +22,8 @@ class GroundBeef(itemService: ItemService, type: CustomItemType) : CraftEngineBl
         return 0f
     }
 
-    override fun getWorth(itemStack: ItemStack): Int {
-        return 1 * itemStack.amount
+    override fun getWorth(item: ItemStack): Int {
+        return 1 * item.amount
     }
 
     override fun getConsumableComponent(item: ItemStack): Consumable {

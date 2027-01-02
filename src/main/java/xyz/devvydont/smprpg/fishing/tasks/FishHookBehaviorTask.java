@@ -475,7 +475,7 @@ public class FishHookBehaviorTask extends BukkitRunnable {
         withRequiredData(new ParticleBuilder(getOptionsFromCurrentState().FishParticle()))
                 .location(loc)
                 .receivers(25)
-                .extra(0)
+                .speed(0)
                 .spawn();
     }
 
@@ -617,7 +617,7 @@ public class FishHookBehaviorTask extends BukkitRunnable {
                 .location(hook.getLocation().add(0, .5, 0))
                 .receivers(25)
                 .offset(2, 0, 2)
-                .extra(0)
+                .speed(0)
                 .spawn();
 
     }

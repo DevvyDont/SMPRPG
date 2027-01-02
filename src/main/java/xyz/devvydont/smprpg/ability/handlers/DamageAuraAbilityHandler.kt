@@ -135,7 +135,7 @@ class DamageAuraAbilityHandler : AbilityHandler {
                         .location(location)
                         .count(64)
                         .data(Particle.Spell(AuraType.DAMAGE.color.color(), 2.0f))
-                        .extra(0.0)
+                        .speed(0.0)
                         .offset(radius - 1.0, 0.5, radius - 1.0)
                         .spawn()
                     location.world.playSound(location, Sound.ENTITY_ZOMBIE_VILLAGER_CONVERTED, 0.5f, radius.toFloat() * 0.5f)

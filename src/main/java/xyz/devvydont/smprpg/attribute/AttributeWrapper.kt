@@ -16,7 +16,7 @@ import java.util.*
  * so that the rest of the project can simply call AttributeService.getAttribute(player, MANA).setBaseValue(100) etc.
  * This will also allow us to go more in depth with combat attributes, allowing things like crit damage and crit % (w/o jumping)
  */
-enum class AttributeWrapper @JvmOverloads constructor(
+enum class AttributeWrapper (
     @JvmField val DisplayName: String,
     val Category: AttributeCategory,
     @JvmField val Type: AttributeType,
@@ -794,7 +794,6 @@ enum class AttributeWrapper @JvmOverloads constructor(
      * @param category The category of the attribute for organization.
      * @param type The type of attribute, (helpful, harmful?)
      */
-    @JvmOverloads
     constructor(
         vanillaAttribute: Attribute,
         displayName: String,

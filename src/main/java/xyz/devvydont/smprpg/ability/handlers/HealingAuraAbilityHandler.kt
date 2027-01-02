@@ -124,7 +124,7 @@ class HealingAuraAbilityHandler : AbilityHandler {
                         .location(location)
                         .count(64)
                         .data(Particle.Spell(color.color(), 2.0f))
-                        .extra(0.0)
+                        .speed(0.0)
                         .offset(radius - 1.0, 0.5, radius - 1.0)
                         .spawn()
                     location.world.playSound(location, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, radius.toFloat() * 0.5f)

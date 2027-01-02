@@ -124,7 +124,7 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
                     ParticleBuilder(Particle.CRIT)
                         .location(particleLoc)
                         .count(10)
-                        .extra(0.0)
+                        .speed(0.0)
                         .offset(0.2, 0.0, 0.2)
                         .spawn()
                 }, TickTime.INSTANTANEOUSLY)

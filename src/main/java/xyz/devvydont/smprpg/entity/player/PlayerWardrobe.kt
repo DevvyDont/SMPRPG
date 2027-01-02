@@ -111,10 +111,10 @@ class EquipmentSet {
         if (equipment == null)
             return
 
-        this.helmet = equipment.helmet ?: AIR
-        this.chestplate = equipment.chestplate ?: AIR
-        this.leggings = equipment.leggings ?: AIR
-        this.boots = equipment.boots ?: AIR
+        this.helmet = equipment.helmet
+        this.chestplate = equipment.chestplate
+        this.leggings = equipment.leggings
+        this.boots = equipment.boots
     }
 
     var helmet: ItemStack = AIR

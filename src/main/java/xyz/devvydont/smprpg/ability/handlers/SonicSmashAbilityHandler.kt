@@ -45,7 +45,7 @@ class SonicSmashAbilityHandler : AbilityHandler {
             .location(ctx.caster.location)
             .count(128)
             .data(0.0f)
-            .extra(0.0)
+            .speed(0.0)
             .offset(.75, .0, .75)
             .spawn()
 
@@ -59,7 +59,7 @@ class SonicSmashAbilityHandler : AbilityHandler {
 
         if (ctx.caster is Player && ctx.hand != null) ctx.caster.setCooldown(
             ctx.caster.equipment.getItem(ctx.hand), TickTime.seconds(
-                COOLDOWN.toLong()
+                COOLDOWN
             ).toInt()
         )
 

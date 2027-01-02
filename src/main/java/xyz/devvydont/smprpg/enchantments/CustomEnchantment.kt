@@ -72,7 +72,7 @@ abstract class CustomEnchantment(val id: String) : Cloneable {
         check(!this.isBootstrapped) { "Enchantment " + javaClass.getName() + " is already bootstrapped!" }
 
         context.getLifecycleManager().registerEventHandler(
-            RegistryEvents.ENCHANTMENT.compose()
+            RegistryEvents.compose(RegistryKey.ENCHANTMENT)
                 .newHandler(LifecycleEventHandler { event: RegistryComposeEvent<Enchantment, EnchantmentRegistryEntry.Builder> ->
                     event.registry().register(
                         this.typedKey,

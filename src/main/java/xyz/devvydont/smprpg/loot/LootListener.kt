@@ -1,6 +1,7 @@
 package xyz.devvydont.smprpg.loot
 
 import io.papermc.paper.datacomponent.DataComponentTypes
+import io.papermc.paper.loot.LootContextKeys
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.enchantments.EnchantmentOffer
@@ -118,9 +119,8 @@ class LootListener : ToggleableListener() {
 
         // Attempt to find a structure this chest is contained in
         var containedStructure: GeneratedStructure? = null
-        val location = event.lootContext.location
-        for (structure in event.lootContext.location.chunk
-            .structures) if (structure.boundingBox
+        val location = event.lootContext.get(LootContextKeys.ORIGIN)?.toLocation(event.world) ?: player.location
+        for (structure in location.chunk.structures) if (structure.boundingBox
                 .contains(location.x, location.y, location.z)
         ) containedStructure = structure
 

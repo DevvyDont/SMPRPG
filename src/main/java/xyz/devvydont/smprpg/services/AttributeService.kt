@@ -344,7 +344,7 @@ class AttributeService : IService, Listener {
         // Filtering process. Simply check if the attribute wrapper is custom.
         val filtered: Multimap<AttributeWrapper, AttributeModifier> = HashMultimap.create()
         for (entry in all.entries())
-            if (entry != null && entry.key!!.isCustom)
+            if (entry.key.isCustom)
                 filtered.put(entry.key, entry.value)
 
         return filtered

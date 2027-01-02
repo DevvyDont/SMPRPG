@@ -14,7 +14,6 @@ import xyz.devvydont.smprpg.ability.listeners.PlayerFreezeService
 import xyz.devvydont.smprpg.block.behaviors.SMPRPGBlockBehaviors
 import xyz.devvydont.smprpg.block.behaviors.SMPRPGItemBehaviors
 import xyz.devvydont.smprpg.gui.items.search.ItemBrowserCache
-import xyz.devvydont.smprpg.items.CraftEngineItemSource
 import xyz.devvydont.smprpg.items.listeners.ToolListeners
 import xyz.devvydont.smprpg.listeners.ShutdownListener
 import xyz.devvydont.smprpg.listeners.advancement.AdvancementTriggerListener
@@ -41,7 +40,6 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 import net.momirealms.craftengine.core.util.Key as CEKey
-
 
 class SMPRPG : JavaPlugin() {
     /**
@@ -161,16 +159,10 @@ class SMPRPG : JavaPlugin() {
         // generation across many ticks instead of freezing the server the first time someone opens the browser.
         ItemBrowserCache.beginBuild()
 
-
         // CraftEngine Compat
 
         // Leveler provider, allows us to add skill xp with CraftEngine script functions
         CraftEngine.instance().compatibilityManager().registerLevelerProvider(CraftEngineLevelerProvider("smprpg"))
-
-        // Item source provider, allows us to use items generated via the ItemService in CraftEngine contexts.
-        //CraftEngine.instance().compatibilityManager().registerItemSource(CraftEngineItemSource("smprpg"))
-
-
 
         // Initialize our CraftEngine block behaviors
         // TODO: This can be deleted if we ever directly access this class, we never do so currently

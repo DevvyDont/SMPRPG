@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.enchantments.definitions.vanilla
 
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.registry.TypedKey
+import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.event.RegistryEntryAddEvent
 import io.papermc.paper.registry.event.RegistryEvents
@@ -25,7 +26,7 @@ abstract class VanillaEnchantment(vanillaTypedKey: TypedKey<Enchantment>) : Cust
         check(!isBootstrapped) { "Enchantment " + javaClass.getName() + " is already bootstrapped!" }
 
         context.getLifecycleManager().registerEventHandler(
-            RegistryEvents.ENCHANTMENT.entryAdd() // Increase the max level to 10
+            RegistryEvents.entryAdd(RegistryKey.ENCHANTMENT) // Increase the max level to 10
                 .newHandler( { event: RegistryEntryAddEvent<Enchantment, EnchantmentRegistryEntry.Builder> ->
                     event.builder()
                         .description(displayName)

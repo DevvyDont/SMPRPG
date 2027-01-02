@@ -118,18 +118,13 @@ class DamagePopupListener : ToggleableListener() {
         if (newEffect == null || newEffect.type != PotionEffectType.ABSORPTION)
             return
 
-        // Only worry about living entities. We need information about their max health.
-        if (event.entity !is LivingEntity)
-            return
-        val living = event.entity as LivingEntity
-
         // Retrieve the wrapper so we can easily extract health information.
-        val leveled = SMPRPG.getService(EntityService::class.java).getEntityInstance(living)
+        val leveled = SMPRPG.getService(EntityService::class.java).getEntityInstance(event.entity)
 
         // The idea is that their absorption hearts are equal in health to their normal hearts.
         val amount = (newEffect.amplifier + 1.0) * leveled.halfHeartValue * ABSORPTION_HEARTS_PER_LEVEL
 
-        DamagePopup.spawn(living, amount, PopupStyleResolver.absorptionGain())
+        DamagePopup.spawn(event.entity, amount, PopupStyleResolver.absorptionGain())
     }
 
     companion object {

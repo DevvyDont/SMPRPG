@@ -34,9 +34,7 @@ class ShardStrikeCollideListener : ToggleableListener() {
         // If this isn't an inferno projectile we don't care
         if (!ShardStrikeAbilityHandler.Companion.isShardProjectile(event.getEntity())) return
 
-        var source: Player? = null
-        if (event.entity is Projectile && (event.entity as Projectile).shooter is Player)
-            source = (event.entity as Projectile).shooter as Player
+        val source = event.entity.shooter as? Player
 
         ParticleBuilder(Particle.BLOCK_CRUMBLE)
             .location(event.entity.location)
@@ -50,7 +48,7 @@ class ShardStrikeCollideListener : ToggleableListener() {
 
             if (living is Player) continue
 
-            val damage: Double = SMPRPG.getService(EntityDamageCalculatorService::class.java).getBaseProjectileDamage(event.entity as Projectile)
+            val damage: Double = SMPRPG.getService(EntityDamageCalculatorService::class.java).getBaseProjectileDamage(event.entity)
 
             if (source != null) {
                 living.killer = source

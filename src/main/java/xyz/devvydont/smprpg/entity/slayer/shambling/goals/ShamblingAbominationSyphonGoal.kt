@@ -80,7 +80,7 @@ class ShamblingAbominationSyphonGoal(val slayer : ShamblingAbominationParent, va
     companion object {
         val GOAL_KEY : GoalKey<Zombie> = GoalKey.of(Zombie::class.java, NamespacedKey(SMPRPG.Companion.plugin, "shambling_abomination_syphon_goal"))
         val SYPHON_PARTICLE : Particle = Particle.HEART.builder()
-            .extra(0.0)
+            .speed(0.0)
             .count(3)
             .offset(0.05, 0.05, 0.05)
             .particle()
