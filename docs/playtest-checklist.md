@@ -115,6 +115,11 @@ Try normal clicks, shift-clicks, right-clicks and dragging in each of these, the
 - [ ] **Enchant with the reagents missing,** then pick them up with the table still open. The button should unlock.
 - [ ] **Runes:** place some under the table and check that they show in the menu with the right effect.
 
+## Changed by moving slayer quests out of their menus
+
+- [ ] **Start a slayer quest** through the confirmation. The boss bar should show your progress, and you should be charged once.
+- [ ] **Auto-Slayer:** turn it on and kill a slayer boss. The next quest should start and charge you, unless you can't afford it.
+
 ## Changed by shared paging
 
 - [ ] **Page buttons** are now arrows with a page number in every list: the item browser, enchantments, reforges, fishing loot,

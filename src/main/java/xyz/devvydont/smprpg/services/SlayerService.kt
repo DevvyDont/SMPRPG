@@ -26,6 +26,7 @@ import xyz.devvydont.smprpg.events.slayer.SlayerSpawnBossEvent
 import xyz.devvydont.smprpg.items.interfaces.ISlayerProficiencyBoost
 import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.skills.SkillType
+import xyz.devvydont.smprpg.slayer.quest.SlayerClassification
 import xyz.devvydont.smprpg.slayer.quest.SlayerQuest
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.persistence.KeyStore
@@ -90,25 +91,33 @@ class SlayerService : IService, Listener {
         }.runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, TickTime.INSTANTANEOUSLY)
     }
 
-    fun canStartQuest(quest : SlayerQuest) : Boolean {
+    /** Whether the player has no quest yet and can afford this one. */
+    fun canStartQuest(player: Player, tier: SlayerClassification): Boolean =
+        player.uniqueId !in playersToQuests && SMPRPG.getService(EconomyService::class.java).getMoney(player) >= tier.cost
 
-        // Don't register if we already have a quest active for this player.
-        if (quest.owner.player.player!!.uniqueId in playersToQuests.keys) {
+    /**
+     * Charges the player and starts their quest.
+     * @return false if they have left, already have a quest or can't afford it, in which case nothing changes.
+     */
+    fun startQuest(player: Player, tier: SlayerClassification): Boolean {
+        if (!player.isConnected || !canStartQuest(player, tier))
             return false
-        }
+        if (!SMPRPG.getService(EconomyService::class.java).spendMoney(player, tier.cost.toLong()))
+            return false
 
-        val ecoService = SMPRPG.getService(EconomyService::class.java)
-        // Check if the player can afford to start a quest
-        return ecoService.getMoney(quest.owner.player) >= quest.cost
+        playersToQuests[player.uniqueId] = SlayerQuest(SMPRPG.getService(EntityService::class.java).getPlayerInstance(player), tier)
+        player.playSound(player, Sound.ENTITY_WITHER_DEATH, 1.0f, 1.5f)
+        return true
     }
 
-    fun registerQuest(quest : SlayerQuest) {
-        // This method is UNCHECKED!
-        // Only call this directly if you know what you are doing,
-        // or if you ran checks beforehand (see canStartQuest)
-        SMPRPG.getService(EconomyService::class.java).spendMoney(quest.owner.player, quest.cost.toLong())
-        playersToQuests[quest.owner.player.player!!.uniqueId] = quest
-    }
+    fun getQuest(player: Player): SlayerQuest? = playersToQuests[player.uniqueId]
+
+    /** Whether the player's next quest starts by itself after they kill a slayer boss. */
+    fun isAutoSlayerEnabled(player: Player): Boolean =
+        player.persistentDataContainer.getOrDefault(AUTOSLAYER_PDC_KEY, PersistentDataType.BOOLEAN, false)
+
+    fun setAutoSlayer(player: Player, enabled: Boolean) =
+        player.persistentDataContainer.set(AUTOSLAYER_PDC_KEY, PersistentDataType.BOOLEAN, enabled)
 
     private fun getProficiencyStacks(quest : SlayerQuest): Double {
         var proficiencyStacks = 0.0
@@ -138,17 +147,8 @@ class SlayerService : IService, Listener {
 
         event.slayer.generateSkillExperienceReward()
 
-        if (player.persistentDataContainer.getOrDefault(AUTOSLAYER_PDC_KEY, PersistentDataType.BOOLEAN, false)) {
-            val potentialQuest = SlayerQuest(SMPRPG.getService(EntityService::class.java).getPlayerInstance(player), quest.classification)
-            Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-                if (canStartQuest(potentialQuest)) {
-                    val newQuest = SlayerQuest(potentialQuest.owner, potentialQuest.classification)
-                    newQuest.questState = SlayerQuest.SlayerQuestState.XP_COLLECTION
-                    registerQuest(newQuest)
-                    player.playSound(player, Sound.ENTITY_WITHER_DEATH, 1.0f, 1.5f)
-                }
-            }, 20L)
-        }
+        if (isAutoSlayerEnabled(player))
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable { startQuest(player, quest.classification) }, TickTime.SECOND)
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)  // We ignoreCancelled=true so that in the event the death was cancelled, we don't stop the slayer.
@@ -276,6 +276,6 @@ class SlayerService : IService, Listener {
     }
 
     companion object {
-        val AUTOSLAYER_PDC_KEY = NamespacedKey(plugin, "autoslayer_toggle")
+        private val AUTOSLAYER_PDC_KEY = NamespacedKey(plugin, "autoslayer_toggle")
     }
 }

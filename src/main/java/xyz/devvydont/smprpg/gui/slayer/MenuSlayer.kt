@@ -1,4 +1,4 @@
-package xyz.devvydont.smprpg.fishing.gui
+package xyz.devvydont.smprpg.gui.slayer
 
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
@@ -8,10 +8,9 @@ import org.bukkit.SoundCategory
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.persistence.PersistentDataType
+import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItemWithDescription
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.gui.slayer.MenuSlayerQuest
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.services.SlayerService
 import xyz.devvydont.smprpg.slayer.quest.SlayerType
@@ -19,7 +18,7 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 
 /**
- * A menu that allows a player to view their current "fishing context", so they know what they are rolling for.
+ * Lets a player choose a slayer boss, and whether to start another quest automatically after each one.
  */
 class MenuSlayer : MenuBase {
     constructor(player: Player) : super(player, 3) {
@@ -76,7 +75,7 @@ class MenuSlayer : MenuBase {
                 ComponentUtils.create("this affront to the living preys"),
                 ComponentUtils.create("on those who dare awaken it.")
             ), { e: InventoryClickEvent? ->
-                MenuSlayerQuest(this.player, this, SlayerType.SHAMBLING_ABOMINATION).openMenu()
+                MenuSlayerQuest(this.player, SlayerType.SHAMBLING_ABOMINATION, this).openMenu()
             })
 
         // Illager Warlock
@@ -94,7 +93,7 @@ class MenuSlayer : MenuBase {
                 ComponentUtils.create("and has nigh-complete control"),
                 ComponentUtils.create("of the world around them.")
             ), { e: InventoryClickEvent? ->
-                MenuSlayerQuest(this.player, this, SlayerType.ILLAGER_WARLOCK).openMenu()
+                MenuSlayerQuest(this.player, SlayerType.ILLAGER_WARLOCK, this).openMenu()
             })
     }
 
@@ -111,7 +110,8 @@ class MenuSlayer : MenuBase {
     }
 
     fun generateAutoslayerButton() {
-        val autoslayerSetting = player.persistentDataContainer.getOrDefault(SlayerService.AUTOSLAYER_PDC_KEY, PersistentDataType.BOOLEAN, false)
+        val slayerService = SMPRPG.getService(SlayerService::class.java)
+        val autoslayerSetting = slayerService.isAutoSlayerEnabled(player)
         val itemType = if (autoslayerSetting) Material.LIME_DYE else Material.GRAY_DYE
         this.setButton(
             18, getNamedItemWithDescription(
@@ -128,7 +128,7 @@ class MenuSlayer : MenuBase {
                 )
             ), { e: InventoryClickEvent? ->
                 player.playSound(player.location, Sound.UI_BUTTON_CLICK, SoundCategory.UI, 1f, 2f)
-                player.persistentDataContainer.set<Byte, Boolean>(SlayerService.AUTOSLAYER_PDC_KEY, PersistentDataType.BOOLEAN, !autoslayerSetting)
+                slayerService.setAutoSlayer(player, !autoslayerSetting)
                 this.generateAutoslayerButton()
             })
     }

@@ -19,8 +19,6 @@ import xyz.devvydont.smprpg.attribute.AttributeCategory
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.services.ChatService
-import xyz.devvydont.smprpg.damage.DamageFormulas.calculateEffectiveHealth
-import xyz.devvydont.smprpg.damage.DamageFormulas.calculateResistancePercentage
 import xyz.devvydont.smprpg.snapshot.EntitySnapshot
 import xyz.devvydont.smprpg.snapshot.PlayerSnapshot
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -152,10 +150,6 @@ class InterfaceStats @JvmOverloads constructor(
             )
             lore.add(ComponentUtils.EMPTY)
 
-            val hp = entitySnapshot.health
-            val def = entitySnapshot.defense
-            val ehp = calculateEffectiveHealth(hp, def.toDouble())
-
             for ((wrapper, attribute) in entitySnapshot.stats.filterKeys(ATTRIBUTES_TO_SHOW::contains)) {
                 val attributeValue = attribute.value
 
@@ -189,12 +183,12 @@ class InterfaceStats @JvmOverloads constructor(
                     lore.add(
                         ComponentUtils.merge(
                             ComponentUtils.create("- Effective Health: ", NamedTextColor.YELLOW),
-                            ComponentUtils.create(String.format("%d ", ehp.toInt()), NamedTextColor.GREEN),
+                            ComponentUtils.create(String.format("%d ", entitySnapshot.effectiveHealth.toInt()), NamedTextColor.GREEN),
                             ComponentUtils.create(
                                 String.format(
                                     "EHP=%dHP/%.2fDEF%%",
-                                    hp.toInt(),
-                                    calculateResistancePercentage(def.toDouble()) * 100
+                                    entitySnapshot.health.toInt(),
+                                    entitySnapshot.resistance * 100
                                 ), NamedTextColor.DARK_GRAY
                             )
                         )
