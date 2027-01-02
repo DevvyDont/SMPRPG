@@ -51,6 +51,9 @@ public class PowerRatingSimulation {
 
     /** How much health live bosses have compared to a normal mob of their level: 189x to 300x. */
     private static final double BOSS_HEALTH = 250;
+    /** How hard live bosses hit, compared to a normal mob of their level. */
+    private static final double WEAKEST_BOSS_DAMAGE = 1.1;
+    private static final double STRONGEST_BOSS_DAMAGE = 1.8;
     private static final double BOSS_UPTIME = 0.75;
     private static final double RAID_GROUP = 4;
     private static final double BOSS_SECONDS = 5 * 60;
@@ -210,12 +213,14 @@ public class PowerRatingSimulation {
     }
 
     private static void printRaids() {
-        System.out.printf("%n## Raid boss at level 100%n%nThe boss has %.0fx the health of a normal mob, like live ones, and players attack %.0f%% of the time. It enrages after %.0f:00 and dooms everyone after %.0f:00.%n%n",
+        System.out.printf("%n## Raid boss at level 100%n%nThe boss has %.0fx the health of a normal mob, like live ones, and players attack %.0f%% of the time. It enrages after %.0f:00 and dooms everyone after %.0f:00. "
+                        + "The limit on single hits, 5%% of its health, is far out of reach.%n%n",
                 BOSS_HEALTH, 100 * BOSS_UPTIME, BOSS_SECONDS / 60, (BOSS_SECONDS + ENRAGE_SECONDS) / 60);
-        System.out.println("| Boss level | Health | 1 player | 4 players |\n|---|---|---|---|");
+        System.out.println("| Boss level | Health | 1 player | 4 players | Boss hits to kill a player |\n|---|---|---|---|---|");
         for (int level : RAID_LEVELS)
-            System.out.printf("| %d | %.1fM | %s | %s |%n", level, BOSS_HEALTH * PowerRatingCurve.effectiveHealth(level) / 1e6,
-                    time(raidSeconds(level, 1)), time(raidSeconds(level, RAID_GROUP)));
+            System.out.printf("| %d | %.1fM | %s | %s | %.0f to %.0f |%n", level, BOSS_HEALTH * PowerRatingCurve.effectiveHealth(level) / 1e6,
+                    time(raidSeconds(level, 1)), time(raidSeconds(level, RAID_GROUP)),
+                    hitsToDie(PowerRatingCurve.MAX_LEVEL, level) / STRONGEST_BOSS_DAMAGE, hitsToDie(PowerRatingCurve.MAX_LEVEL, level) / WEAKEST_BOSS_DAMAGE);
     }
 
     private static String time(double seconds) {
@@ -240,11 +245,11 @@ public class PowerRatingSimulation {
         System.out.println("\n## Checks\n");
         check(weaponGrowth(PLANNED) >= MIN_EARLY_WEAPON_GROWTH, "weapons carry a real share of early damage growth");
         check(smallestUpgrade(PLANNED) >= MIN_UPGRADE_PER_LEVEL, "every sword up to level 45 adds at least 2.5% damage per level");
-        check(skillsAgainstGear(PLANNED) <= ROUNDING_TOLERANCE, "skills alone never beat gear alone");
+        check(skillsAgainstGear(PLANNED) <= ROUNDING_TOLERANCE, "skills alone never beat gear alone by more than 2%");
         check(IntStream.rangeClosed(1, PowerRatingCurve.MAX_LEVEL).allMatch(level -> Math.abs(hitsToKill(level, level) - 4) < 0.15), "an on-level mob takes 4 average hits at every level");
         check(IntStream.rangeClosed(1, PowerRatingCurve.MAX_LEVEL).allMatch(level -> hitsToDie(level, level) >= 17.9), "an on-level mob needs at least 18 hits at every level");
-        check(raidSeconds(110, RAID_GROUP) <= BOSS_SECONDS + ENRAGE_SECONDS, "four level 100 players can defeat a level 110 boss in time");
-        check(raidSeconds(110, 1) > BOSS_SECONDS + ENRAGE_SECONDS, "one level 100 player can't");
+        check(raidSeconds(110, RAID_GROUP) <= BOSS_SECONDS + ENRAGE_SECONDS, "four level 100 players deal enough damage to defeat a level 110 boss in time");
+        check(raidSeconds(110, 1) > BOSS_SECONDS + ENRAGE_SECONDS, "one level 100 player doesn't");
     }
 
     public static void main(String[] args) {

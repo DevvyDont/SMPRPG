@@ -323,7 +323,9 @@ Done in January 2027. `PowerRatingCurve.java` checks the curve and the gap, and 
 - **Weapons:** every sword up to level 45 adds at least 2.5% damage per level. Neighbouring early metals are only one level apart, so
   each one adds about 4%. Going from wood to iron adds about 20%.
 - **Groups of mobs:** standing still and without healing, a player beats one on-level mob easily, three most of the time, and never five.
-- **Raids:** four level 100 players defeat a level 110 boss in about 5:40, which is during the enrage. Level 115 is just out of reach.
+- **Raids:** four level 100 players deal enough damage to defeat a level 110 boss in about 5:40, which is during the enrage. Level
+  115 is just out of reach. The boss kills a player in 6 to 10 hits, so surviving that long takes dodging and healing. Only a playtest
+  can show whether that works.
 - **Skills:** reaching combat level 50 takes about 24,000 on-level kills, and level 100 about 180,000. Whether other skills keep up
   with that depends on how fast people really play, so the playtest has to answer it.
 

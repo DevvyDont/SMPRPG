@@ -51,14 +51,14 @@ Players stop at level 100. Hits are averages, and the last columns are the share
 
 ## Raid boss at level 100
 
-The boss has 250x the health of a normal mob, like live ones, and players attack 75% of the time. It enrages after 5:00 and dooms everyone after 7:00.
+The boss has 250x the health of a normal mob, like live ones, and players attack 75% of the time. It enrages after 5:00 and dooms everyone after 7:00. The limit on single hits, 5% of its health, is far out of reach.
 
-| Boss level | Health | 1 player | 4 players |
-|---|---|---|---|
-| 100 | 12.2M | 13:53 | 3:28 |
-| 105 | 14.9M | 17:29 | 4:22 |
-| 110 | 18.1M | 22:32 | 5:38 |
-| 115 | 22.2M | 29:06 | 7:16 |
+| Boss level | Health | 1 player | 4 players | Boss hits to kill a player |
+|---|---|---|---|---|
+| 100 | 12.2M | 13:53 | 3:28 | 10 to 16 |
+| 105 | 14.9M | 17:29 | 4:22 | 8 to 13 |
+| 110 | 18.1M | 22:32 | 5:38 | 6 to 10 |
+| 115 | 22.2M | 29:06 | 7:16 | 5 to 8 |
 
 ## Skill pace
 
@@ -76,8 +76,8 @@ Assumes one on-level kill every 10 seconds. The last column is what other skills
 
 - PASS: weapons carry a real share of early damage growth
 - PASS: every sword up to level 45 adds at least 2.5% damage per level
-- PASS: skills alone never beat gear alone
+- PASS: skills alone never beat gear alone by more than 2%
 - PASS: an on-level mob takes 4 average hits at every level
 - PASS: an on-level mob needs at least 18 hits at every level
-- PASS: four level 100 players can defeat a level 110 boss in time
-- PASS: one level 100 player can't
+- PASS: four level 100 players deal enough damage to defeat a level 110 boss in time
+- PASS: one level 100 player doesn't
