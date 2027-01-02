@@ -103,6 +103,7 @@ class SMPRPG : JavaPlugin() {
             CatPufferfishPoisonListener(), // Feeding our pufferfish to a cat poisons it.
             NameTagListener(), // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
             ToolListeners(), // Listens for events related to tool progression/management
+            StationListener(), // Limits what players can move in cooking pots and freezers.
             VillagerTradeListener(), // Replaces vanilla villager trades with our own.
             ShutdownListener(), // Returns items in open menus and saves stations when the server stops.
         )

@@ -212,8 +212,9 @@ object RecipeLoader {
         val rawResults = section.getList("result") ?: return null
         val results = rawResults.mapNotNull { RecipeOutput.deserialize(normalize(it)) }
         if (results.isEmpty()) return null
+        val tool = CuttingTool.of(section.getString("tool") ?: CuttingTool.KNIFE.id) ?: return null
         return CuttingBoardRecipe(
-            key, input, results, section.getString("tool"), unlockedBy(section),
+            key, input, results, tool, unlockedBy(section),
             parseRewards(section), parseRequirements(section)
         )
     }

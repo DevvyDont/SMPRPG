@@ -27,10 +27,8 @@ import org.bukkit.World
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.block.entity.CuttingBoardBlockEntityController
-import xyz.devvydont.smprpg.items.interfaces.IKnife
 import xyz.devvydont.smprpg.recipe.core.CuttingBoardRecipe
 import xyz.devvydont.smprpg.recipe.core.RecipeStationType
-import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.RecipeService
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import kotlin.random.Random
@@ -123,52 +121,29 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
         placeItemOnBoard(item, board, false)
     }
 
-    fun processItem(toolToProcess: Item, board: CuttingBoardBlockEntityController, player: Player) : Boolean {
+    /** Cuts the item on the board, if the tool is the right one for it and won't break. */
+    private fun processItem(toolToProcess: Item, board: CuttingBoardBlockEntityController, player: Player) {
         val damage = toolToProcess.damage()
-        val maxDamage = toolToProcess.maxDamage() - 1
+        if (!damage.isEmpty && damage.get() >= toolToProcess.maxDamage() - 1)
+            return
 
-        if (!damage.isEmpty) {
-            if (damage.get() >= maxDamage)
-                return false
-        }
+        val recipe = recipeFor(board.item, ItemStackUtils.getBukkitStack(toolToProcess)) ?: return
+        val world = board.board.world.world
         val dropPos = Vec3d.atCenterOf(board.board.pos)
-        for (recipe in cuttingBoardRecipes()) {
-            if (recipe.input.matchesType(board.item)) {
-                // TODO: tool tags are not wired up yet, so every cutting board recipe currently requires a
-                // knife (an IKnife blueprint). Once CraftEngine tag checks work, honor recipe.tool instead.
-                val bukkitItem = ItemStackUtils.getBukkitStack(toolToProcess)
-                if (ItemService.blueprint(bukkitItem) is IKnife) {
-                    for (output in recipe.results) {
-                        if (Random.nextDouble() <= output.chance) {
-                            val itemStack = output.generate() ?: continue
-                            board.board.world.world
-                                .dropItemNaturally(
-                                    dropPos,
-                                    BukkitItemManager.instance().wrap(itemStack)
-                                )
-                        }
-                    }
-                    if (!damage.isEmpty) {
-                        toolToProcess.hurtAndBreak(1, player, EquipmentSlot.MAINHAND)
-                        player.swingHand(InteractionHand.MAIN_HAND)
-                    }
-                    board.setItemStack(ItemStack.empty())
-                    board.board.world.world.playBlockSound(dropPos,
-                        SoundData(Key.of(KeyStore.AUDIO_CUTTING_BOARD_CUT.toString()),
-                            SoundData.SoundValue.FIXED_1,
-                            SoundData.SoundValue.FIXED_1))
-                    return true
-                }
-            }
-        }
-        return false
-    }
+        for (output in recipe.results) {
+            if (Random.nextDouble() > output.chance)
+                continue
 
-    /** All cutting board recipes currently in the data-driven registry. */
-    private fun cuttingBoardRecipes(): List<CuttingBoardRecipe> =
-        SMPRPG.getService(RecipeService::class.java).getRegistry()
-            .byStation(RecipeStationType.CUTTING_BOARD)
-            .filterIsInstance<CuttingBoardRecipe>()
+            val itemStack = output.generate() ?: continue
+            world.dropItemNaturally(dropPos, BukkitItemManager.instance().wrap(itemStack))
+        }
+        if (!damage.isEmpty) {
+            toolToProcess.hurtAndBreak(1, player, EquipmentSlot.MAINHAND)
+            player.swingHand(InteractionHand.MAIN_HAND)
+        }
+        board.setItemStack(ItemStack.empty())
+        world.playBlockSound(dropPos, SoundData(Key.of(KeyStore.AUDIO_CUTTING_BOARD_CUT.toString()), SoundData.SoundValue.FIXED_1, SoundData.SoundValue.FIXED_1))
+    }
 
     override fun createBlockEntityController(blockEntity: BlockEntity): BlockEntityController? {
         return CuttingBoardBlockEntityController(blockEntity, this)
@@ -180,6 +155,13 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
 
     companion object {
         val FACTORY = Factory()
+
+        /** What cutting an item with a tool makes, or null if the item can't be cut with it. */
+        fun recipeFor(item: ItemStack, tool: ItemStack): CuttingBoardRecipe? =
+            SMPRPG.getService(RecipeService::class.java).getRegistry()
+                .byStation(RecipeStationType.CUTTING_BOARD)
+                .filterIsInstance<CuttingBoardRecipe>()
+                .firstOrNull { it.input.matchesType(item) && it.tool.matches(tool) }
 
         class Factory : BlockBehaviorFactory<CuttingBoardBehavior> {
             override fun create(block: BlockDefinition, section: ConfigSection): CuttingBoardBehavior {

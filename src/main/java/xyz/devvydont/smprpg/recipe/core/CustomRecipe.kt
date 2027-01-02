@@ -131,14 +131,14 @@ data class CookingPotRecipe(
 }
 
 /**
- * A cutting board recipe: one input is processed (with a tool of [tool] tag) into one or more
+ * A cutting board recipe: one input is processed with a [tool] into one or more
  * probability-weighted [results].
  */
 data class CuttingBoardRecipe(
     override val key: NamespacedKey,
     val input: Ingredient,
     val results: List<RecipeOutput>,
-    val tool: String? = null,
+    val tool: CuttingTool,
     override val unlockedBy: List<ItemIdentifier> = emptyList(),
     override val rewards: RecipeRewards = RecipeRewards(),
     override val requirements: RecipeRequirements = RecipeRequirements(),

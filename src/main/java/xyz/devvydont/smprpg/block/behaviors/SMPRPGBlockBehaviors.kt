@@ -18,7 +18,6 @@ class SMPRPGBlockBehaviors : BlockBehaviors() {
         val FARMLAND = register(Key.from("smprpg:farmland"), FarmlandBlockBehavior.FACTORY)
         val FREEZER = register(Key.from("smprpg:freezer"), FreezerBlockBehavior.FACTORY)
         val LAUNCH_BLOCK = register(Key.from("smprpg:launch_block"), LaunchBlockBehavior.FACTORY)
-        val MENU_INTERACTABLE = register(Key.from("smprpg:menu_interactable"), SMPRPGMenuBlockBehavior.FACTORY)
         val PORTAL = register(Key.from("smprpg:portal"), PortalBlockBehavior.FACTORY)
         val REFORGE_TABLE = register(Key.from("smprpg:reforge_table"), ReforgeTableBehavior.FACTORY)
         val TICK_ACCELERATOR = register(Key.from("smprpg:tick_accelerator"), TickAcceleratorBlockBehavior.FACTORY)

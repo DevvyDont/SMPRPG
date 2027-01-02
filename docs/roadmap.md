@@ -76,7 +76,8 @@ Large refactors without tests would be guesswork.
 - [x] Close menus safely on server stop, death and disconnect.
 - [x] Move game logic out of the reforge and enchanting menus, into `Reforging` and `Enchanter`.
 - [x] Move game logic out of the slayer and stats menus. `SlayerService.startQuest` is the only way to start a quest.
-- [ ] One shared base for the cooking pot, freezer, cutting board and reforge table, running on the main thread.
+- [x] One shared base for the cooking pot and freezer. The cutting board and reforge table have no inventory to share, so they
+      were only cleaned up.
 
 **Done when:** the simulated player can't duplicate or lose an item in any menu with double-click, drag, swap, death or restart.
 

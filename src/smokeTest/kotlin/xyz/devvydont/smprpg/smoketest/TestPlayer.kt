@@ -44,6 +44,7 @@ class TestPlayer private constructor(private val player: CraftPlayer) {
     fun doubleClick(slot: Int) = click(slot, LEFT_BUTTON, ContainerInput.PICKUP_ALL)
     fun dropFrom(slot: Int) = click(slot, WHOLE_STACK_BUTTON, ContainerInput.THROW)
     fun offhandSwap(slot: Int) = click(slot, OFFHAND_BUTTON, ContainerInput.SWAP)
+    fun hotbarSwap(slot: Int, hotbarSlot: Int) = click(slot, hotbarSlot, ContainerInput.SWAP)
 
     /** Spreads the cursor over the slots, like holding the left button while moving over them. */
     fun drag(vararg slots: Int) {

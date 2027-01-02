@@ -48,12 +48,17 @@ class RestartTests {
             Stations.place(Stations.COOKING_POT, COOKING_POT_POSITION)
                 .setItem(CookingPotBlockEntityController.INGREDIENT_SLOTS.first(), item(Material.EMERALD, 6))
 
+            val burningFreezer = Stations.place(Stations.FREEZER, BURNING_FREEZER_POSITION)
+            burningFreezer.setItem(FreezerBlockEntityController.INGREDIENT_SLOT, Stations.quickestFreezerRecipe().input.identifier.resolve())
+            burningFreezer.setItem(FreezerBlockEntityController.FUEL_SLOT, Stations.fuel())
+
             ChunkUtil.markBlockSkillInvalid(Stations.at(PLACED_BLOCK_POSITION).block)
 
             val player = TestPlayer.fresh()
             MenuCraftingTable(player.bukkit).openMenu()
             yield(MENU_TICKS)
             player.menu.setItem(CRAFTING_GRID_SLOT, item(Material.GOLD_INGOT, 5))
+            expect(burningFreezer.getItem(FreezerBlockEntityController.FUEL_SLOT) == null) { "the freezer didn't use its fuel" }
 
             // This plugin is disabled before SMPRPG, which would remove a listener of its own too early.
             Bukkit.getPluginManager().registerEvents(StopObserver(player), SMPRPG.plugin)
@@ -68,6 +73,14 @@ class RestartTests {
         SmokeTest("a cooking pot keeps its items through a restart") {
             val slot = loadStation(COOKING_POT_POSITION).getItem(CookingPotBlockEntityController.INGREDIENT_SLOTS.first())
             expectEquals(6, slot?.amount, "emeralds in the cooking pot")
+        },
+        SmokeTest("a freezer keeps running on its last fuel after a restart") {
+            val freezer = loadStation(BURNING_FREEZER_POSITION)
+            val recipe = Stations.quickestFreezerRecipe()
+            freezer.setItem(FreezerBlockEntityController.OUTPUT_SLOT, null)
+            freezer.setItem(FreezerBlockEntityController.INGREDIENT_SLOT, recipe.input.identifier.resolve())
+            yield(recipe.time + MENU_TICKS)
+            expect(freezer.getItem(FreezerBlockEntityController.OUTPUT_SLOT) != null) { "the freezer stopped" }
         },
         SmokeTest("blocks placed by players are remembered through a restart") {
             val block = Stations.at(PLACED_BLOCK_POSITION).block
@@ -110,6 +123,7 @@ class RestartTests {
         const val FREEZER_POSITION = 1
         const val COOKING_POT_POSITION = 2
         const val PLACED_BLOCK_POSITION = 3
+        const val BURNING_FREEZER_POSITION = 4
         const val CRAFTING_GRID_SLOT = 10
 
         const val COIN = "gold_coin"

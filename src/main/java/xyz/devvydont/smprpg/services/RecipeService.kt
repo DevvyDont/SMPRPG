@@ -36,7 +36,6 @@ import xyz.devvydont.smprpg.items.blueprints.fishing.FishBlueprint
 import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.listeners.crafting.CustomCampfireController
 import xyz.devvydont.smprpg.listeners.crafting.CustomFurnaceController
-import net.momirealms.craftengine.core.util.Key
 import xyz.devvydont.smprpg.recipe.campfire.FishTeardown
 import xyz.devvydont.smprpg.recipe.CompressionGraph
 import xyz.devvydont.smprpg.recipe.core.CompressionRecipe
@@ -52,7 +51,6 @@ import xyz.devvydont.smprpg.recipe.core.RecipeStationType
 import xyz.devvydont.smprpg.recipe.core.SmeltingCookType
 import xyz.devvydont.smprpg.recipe.core.SmeltingRecipe
 import xyz.devvydont.smprpg.recipe.cuttingboard.CuttingBoardRecipe
-import xyz.devvydont.smprpg.recipe.cuttingboard.CuttingBoardToolTags
 import xyz.devvydont.smprpg.recipe.core.CuttingBoardRecipe as CoreCuttingBoardRecipe
 import xyz.devvydont.smprpg.recipe.freezer.FreezerRecipe
 import xyz.devvydont.smprpg.recipe.core.FreezerRecipe as CoreFreezerRecipe
@@ -555,13 +553,6 @@ class RecipeService : IService, Listener {
                 .byResult(id).any { it.station == RecipeStationType.CRAFTING_TABLE }
         }
 
-        /** Map a cutting board recipe's `tool` string ("knives"/"axes"/"shovels") to its tool tag. */
-        fun toolTagOf(tool: String?): Key = when (tool?.lowercase()) {
-            "axes" -> CuttingBoardToolTags.AXES
-            "shovels" -> CuttingBoardToolTags.SHOVELS
-            else -> CuttingBoardToolTags.KNIVES
-        }
-
         /**
          * Get a list of recipes for a specific item.
          * This operation will filter out vanilla recipes that think they can craft custom items, due to a
@@ -668,7 +659,7 @@ class RecipeService : IService, Listener {
                 val outputs = core.results.mapNotNull { out -> out.generate()?.let { it to out.chance } }
                 if (outputs.none { (stack, _) -> stack.type != Material.BARRIER }) return null
                 val inputStack = core.input.identifier.resolve() ?: return null
-                CuttingBoardRecipe(core.key, inputStack, outputs, toolTagOf(core.tool))
+                CuttingBoardRecipe(core.key, inputStack, outputs, core.tool)
             }
             is SmeltingRecipe -> {
                 val resultStack = core.result.generate()?.takeIf { it.type != Material.BARRIER } ?: return null
