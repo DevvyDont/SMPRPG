@@ -11,11 +11,13 @@ import org.bukkit.event.entity.EntityTransformEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.persistence.PersistentDataType
+import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.items.interfaces.ICustomTextured
 import xyz.devvydont.smprpg.services.EnchantmentService
@@ -42,6 +44,7 @@ open class ShamblingAbominationParent
         mobTypes.add(MobType.UNDEAD);
 
         super.setup()
+        removeZombieLeaderBonus()
 
         // Setup equipment for boss
         val equipment = _entity!!.equipment
@@ -70,6 +73,11 @@ open class ShamblingAbominationParent
         // This encourages collaborative slayer gameplay.
         _entity.getPersistentDataContainer()
             .set(KeyStore.SLAYER_SPAWN_TYPE, PersistentDataType.STRING, SPAWN_MOB_FLAG)
+    }
+
+    /** Vanilla gives some zombies several times more health when they spawn. */
+    private fun removeZombieLeaderBonus() {
+        AttributeService.instance.getAttribute(_entity!!, AttributeWrapper.HEALTH)?.clearModifiers()
     }
 
     override fun getSkillExperienceMultiplier(): Double {

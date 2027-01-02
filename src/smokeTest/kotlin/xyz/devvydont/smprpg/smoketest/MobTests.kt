@@ -2,13 +2,16 @@ package xyz.devvydont.smprpg.smoketest
 
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.NamespacedKey
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeInstance
+import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Wolf
+import org.bukkit.entity.Zombie
 import org.bukkit.entity.ZombieVillager
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -17,10 +20,13 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityTargetEvent
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent
 import org.bukkit.event.server.ServerCommandEvent
+import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.MobType
+import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationBrutal
+import xyz.devvydont.smprpg.entity.spawning.SpawnableEntity
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
@@ -30,7 +36,8 @@ import java.util.UUID
 class MobTests {
 
     fun all() = listOf(
-        newMobsHaveFullHealth(),
+        everyMobCanSpawn(),
+        slayerBossesAreNeverZombieLeaders(),
         levelsKeepTheShareOfHealth(),
         mobsAreOnlySetUpOnce(),
         staysTheSame("a vanilla mob") { spawn(EntityType.ZOMBIE, it) },
@@ -76,18 +83,47 @@ class MobTests {
         }
     )
 
-    private fun newMobsHaveFullHealth() = SmokeTest("new mobs have full health") {
+    /** Leaves out the ender dragon, because removing it starts its death. */
+    private fun everyMobCanSpawn() = SmokeTest("every mob is tracked and has full health when it spawns") {
+        val vanilla = EntityType.entries.filter { it.isAlive && it.isSpawnable && it != EntityType.ENDER_DRAGON }.map(SpawnableEntity::of)
+        val custom = CustomEntityType.entries.filter { it.Type.isAlive && it.Type != EntityType.ENDER_DRAGON }.map(SpawnableEntity::of)
+        expect(vanilla.isNotEmpty() && custom.isNotEmpty()) { "there are ${vanilla.size} vanilla and ${custom.size} custom mobs" }
+        val problems = (vanilla + custom).mapNotNull { mob -> problemWith(mob)?.let { "${mob.toKey()}: $it" } }
+        expect(problems.isEmpty()) { "${problems.size} mobs have a problem: $problems" }
+    }
+
+    private fun problemWith(type: SpawnableEntity): String? {
         val location = arena(SPAWN_CHUNK)
-        val mobs = listOf(
-            spawn(EntityType.ZOMBIE, location),
-            spawn(EntityType.HORSE, location),
-            spawn(EntityType.WITHER, location),
-            spawn(CustomEntityType.UNDEAD_ARCHER, location),
-            spawn(CustomEntityType.SHAMBLING_ABOMINATION_1, location),
-        )
-        val percentages = mobs.associate { it.type to percentageOf(it) }
-        mobs.forEach(Entity::remove)
-        expect(percentages.values.all { it == FULL_PERCENTAGE }) { "the health percentages are $percentages" }
+        try {
+            val wrapper = type.spawn(service, location, 0) ?: return "did not spawn"
+            val mob = wrapper.entity as LivingEntity
+            return when {
+                !service.isTracking(mob) -> "is not tracked"
+                percentageOf(mob) != FULL_PERCENTAGE -> "has ${percentageOf(mob)}% health"
+                wrapper.mobTypes.toSet().size != wrapper.mobTypes.size -> "has duplicate types ${wrapper.mobTypes}"
+                else -> null
+            }
+        } catch (failure: Exception) { // Any of the mob classes could fail in its own way.
+            return failure.toString()
+        } finally {
+            location.chunk.entities.forEach(Entity::remove)
+        }
+    }
+
+    /** Vanilla gives some zombies several times more health. */
+    private fun slayerBossesAreNeverZombieLeaders() = SmokeTest("slayer bosses never get the health bonus of zombie leaders") {
+        val type = CustomEntityType.SHAMBLING_ABOMINATION_5
+        val bonus = AttributeModifier(NamespacedKey.minecraft("leader_zombie_bonus"), 3.0, AttributeModifier.Operation.MULTIPLY_SCALAR_1)
+        val location = arena(SPAWN_CHUNK)
+        val boss = location.world.spawn(location, Zombie::class.java) {
+            it.persistentDataContainer.set(EntityService.classNamespacedKey, PersistentDataType.STRING, type.key())
+            maxHealthOf(it).addModifier(bonus)
+        }
+        val wrapper = service.getEntityInstance(boss).javaClass.simpleName
+        val health = boss.health
+        boss.remove()
+        expectEquals(ShamblingAbominationBrutal::class.java.simpleName, wrapper, "the wrapper")
+        expectEquals(type.hp.toDouble(), health, "the health")
     }
 
     private fun levelsKeepTheShareOfHealth() = SmokeTest("changing a mob's level keeps its share of health") {
@@ -100,9 +136,9 @@ class MobTests {
     }
 
     private fun mobsAreOnlySetUpOnce() = SmokeTest("mobs are only set up once") {
-        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
-        val types = service.getEntityInstance(mob).mobTypes.toList()
-        mob.remove()
+        val zombie = SpawnableEntity.of(EntityType.ZOMBIE).spawn(service, arena(SPAWN_CHUNK), UNUSUAL_LEVEL)!!
+        val types = zombie.mobTypes.toList()
+        zombie.entity.remove()
         expectEquals(listOf(MobType.UNDEAD, MobType.HUMANOID), types, "the mob types")
     }
 
