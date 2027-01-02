@@ -97,10 +97,12 @@ class SlayerService : IService, Listener {
 
     /**
      * Charges the player and starts their quest.
-     * @return false if they already have a quest or can't afford it, in which case nothing changes.
+     * @return false if they have left, already have a quest or can't afford it, in which case nothing changes.
      */
     fun startQuest(player: Player, tier: SlayerClassification): Boolean {
-        if (!canStartQuest(player, tier) || !SMPRPG.getService(EconomyService::class.java).spendMoney(player, tier.cost.toLong()))
+        if (!player.isConnected || !canStartQuest(player, tier))
+            return false
+        if (!SMPRPG.getService(EconomyService::class.java).spendMoney(player, tier.cost.toLong()))
             return false
 
         playersToQuests[player.uniqueId] = SlayerQuest(SMPRPG.getService(EntityService::class.java).getPlayerInstance(player), tier)
@@ -146,12 +148,7 @@ class SlayerService : IService, Listener {
         event.slayer.generateSkillExperienceReward()
 
         if (isAutoSlayerEnabled(player))
-            Bukkit.getScheduler().runTaskLater(plugin, Runnable { restartQuest(player, quest.classification) }, TickTime.SECOND)
-    }
-
-    private fun restartQuest(player: Player, tier: SlayerClassification) {
-        if (player.isConnected)
-            startQuest(player, tier)
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable { startQuest(player, quest.classification) }, TickTime.SECOND)
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)  // We ignoreCancelled=true so that in the event the death was cancelled, we don't stop the slayer.
