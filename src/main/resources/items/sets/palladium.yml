@@ -1,0 +1,153 @@
+# Made for magic instead of melee, so the armor gives 20% less defense than other sets with this power rating.
+defaults:
+  rarity: rare
+  power_rating: 30
+  durability: 1024
+  repair_with: smprpg:palladium_ingot
+
+items:
+  palladium_pickaxe:
+    name: Palladium Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    model: smprpg:material_sets/palladium/palladium_pickaxe
+    requirements: { mining: 30 }
+    stats:
+      mining_power: 7
+      strength: 18
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 1500
+      mining_fortune: 50
+
+  palladium_axe:
+    name: Palladium Axe
+    type: axe
+    material: diamond_axe
+    model: smprpg:material_sets/palladium/palladium_axe
+    requirements: { woodcutting: 30 }
+    stats:
+      mining_power: 7
+      strength: 80
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1500
+      woodcutting_fortune: 50
+      lumbering: 1
+
+  palladium_hoe:
+    name: Palladium Hoe
+    type: hoe
+    material: diamond_hoe
+    model: smprpg:material_sets/palladium/palladium_hoe
+    requirements: { farming: 30 }
+    stats:
+      strength: 16
+      mining_speed: 1500
+      farming_fortune: 50
+
+  palladium_shovel:
+    name: Palladium Shovel
+    type: shovel
+    material: diamond_shovel
+    model: smprpg:material_sets/palladium/palladium_shovel
+    requirements: { mining: 30 }
+    stats:
+      mining_power: 7
+      strength: 27
+      mining_speed: 1500
+      attack_speed: { multiply: -0.75 }
+
+  palladium_sword:
+    name: Palladium Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:material_sets/palladium/palladium_sword
+    requirements: { combat: 30 }
+    stats:
+      strength: 65
+      attack_speed: { multiply: -0.6 }
+
+  palladium_hatchet:
+    name: Palladium Hatchet
+    type: hatchet
+    material: diamond_axe
+    model: smprpg:material_sets/palladium/palladium_hatchet
+    requirements: { woodcutting: 30, farming: 30 }
+    stats:
+      mining_power: 7
+      strength: 60
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1200
+      woodcutting_fortune: 40
+      farming_fortune: 40
+
+  palladium_bow:
+    name: Palladium Bow
+    type: bow
+    material: bow
+    requirements: { combat: 30 }
+    stats:
+      strength: 65
+
+  palladium_spear:
+    name: Palladium Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:material_sets/palladium/palladium_spear
+    requirements: { combat: 30 }
+    stats:
+      strength: 33
+      attack_speed: { multiply: -0.8 }
+    spear:
+      delay: 9
+      damage_multiplier: 0.95
+      dismount_ticks: 30
+      dismount_speed: 7
+      knockback_ticks: 70
+      damage_ticks: 110
+
+  palladium_helmet:
+    name: Palladium Helmet
+    type: helmet
+    material: iron_helmet
+    model: smprpg:material_sets/palladium/palladium_helmet
+    worn_model: smprpg:palladium
+    durability: 640
+    requirements: { combat: 30 }
+    stats:
+      defense: 80
+      arcane_rating: 2
+
+  palladium_chestplate:
+    name: Palladium Chestplate
+    type: chestplate
+    material: iron_chestplate
+    model: smprpg:material_sets/palladium/palladium_chestplate
+    worn_model: smprpg:palladium
+    requirements: { combat: 30 }
+    stats:
+      defense: 135
+      arcane_rating: 2
+
+  palladium_leggings:
+    name: Palladium Leggings
+    type: leggings
+    material: iron_leggings
+    model: smprpg:material_sets/palladium/palladium_leggings
+    worn_model: smprpg:palladium
+    durability: 896
+    requirements: { combat: 30 }
+    stats:
+      defense: 105
+      arcane_rating: 2
+
+  palladium_boots:
+    name: Palladium Boots
+    type: boots
+    material: iron_boots
+    model: smprpg:material_sets/palladium/palladium_boots
+    worn_model: smprpg:palladium
+    durability: 512
+    requirements: { combat: 30 }
+    stats:
+      defense: 55
+      arcane_rating: 2

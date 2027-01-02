@@ -10,7 +10,6 @@ import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.attribute.MultiplicativeAttributeEntry
-import xyz.devvydont.smprpg.items.blueprints.vanilla.ItemSpear
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
 import xyz.devvydont.smprpg.items.interfaces.IModelOverridden
 import xyz.devvydont.smprpg.services.ItemService
@@ -23,8 +22,8 @@ class DragonsteelSpear(itemService: ItemService, type: CustomItemType) : Dragons
 
     override fun getAttributeModifiers(item: ItemStack?): MutableCollection<AttributeEntry?>? {
         return mutableListOf(
-            AdditiveAttributeEntry(AttributeWrapper.STRENGTH, ItemSpear.getSpearDamage(customItemType)),
-            MultiplicativeAttributeEntry(AttributeWrapper.ATTACK_SPEED, ItemSpear.getSpearRecovery(customItemType))
+            AdditiveAttributeEntry(AttributeWrapper.STRENGTH, 60.0),
+            MultiplicativeAttributeEntry(AttributeWrapper.ATTACK_SPEED, -0.9)
         )
     }
 

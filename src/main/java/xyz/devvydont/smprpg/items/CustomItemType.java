@@ -28,12 +28,8 @@ import xyz.devvydont.smprpg.items.blueprints.resources.farming.*;
 import xyz.devvydont.smprpg.items.blueprints.resources.slayer.SpellPowderFamilyBlueprint;
 import xyz.devvydont.smprpg.items.blueprints.resources.slayer.drops.*;
 import xyz.devvydont.smprpg.items.blueprints.resources.woodcutting.*;
-import xyz.devvydont.smprpg.items.blueprints.sets.aetherium.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.aetherutil.WingsOfIcarus;
 import xyz.devvydont.smprpg.items.blueprints.sets.iron.IronKnife;
-import xyz.devvydont.smprpg.items.blueprints.sets.orichalcum.*;
-import xyz.devvydont.smprpg.items.blueprints.sets.palladium.*;
-import xyz.devvydont.smprpg.items.blueprints.sets.platinum.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.warlock.WarlockShoes;
 import xyz.devvydont.smprpg.items.blueprints.sets.warlock.WarlockHood;
 import xyz.devvydont.smprpg.items.blueprints.sets.warlock.WarlockRobes;
@@ -67,13 +63,11 @@ import xyz.devvydont.smprpg.items.blueprints.sets.abomination.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.amethyst.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.breeze.BreezeborneStaff;
 import xyz.devvydont.smprpg.items.blueprints.sets.leather.LeatherConicalHat;
-import xyz.devvydont.smprpg.items.blueprints.sets.tungsten.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.wood.WoodStaff;
 import xyz.devvydont.smprpg.items.blueprints.unobtainable.shambling.ShamblingBossBoots;
 import xyz.devvydont.smprpg.items.blueprints.unobtainable.shambling.ShamblingBossChestplate;
 import xyz.devvydont.smprpg.items.blueprints.unobtainable.shambling.ShamblingBossLeggings;
 import xyz.devvydont.smprpg.items.blueprints.wardrobe.WardrobeSlotToken;
-import xyz.devvydont.smprpg.items.blueprints.sets.adamantium.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.araxys.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.bedrock.BedrockBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.bedrock.BedrockChestplate;
@@ -83,7 +77,6 @@ import xyz.devvydont.smprpg.items.blueprints.sets.bone.BoneBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.bone.BoneChestplate;
 import xyz.devvydont.smprpg.items.blueprints.sets.bone.BoneHelmet;
 import xyz.devvydont.smprpg.items.blueprints.sets.bone.BoneLeggings;
-import xyz.devvydont.smprpg.items.blueprints.sets.bronze.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.cobblestone.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.copper.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.dragonsteel.*;
@@ -144,12 +137,10 @@ import xyz.devvydont.smprpg.items.blueprints.sets.redstone.RedstoneBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.redstone.RedstoneChestplate;
 import xyz.devvydont.smprpg.items.blueprints.sets.redstone.RedstoneHelmet;
 import xyz.devvydont.smprpg.items.blueprints.sets.redstone.RedstoneLeggings;
-import xyz.devvydont.smprpg.items.blueprints.sets.rosegold.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.sakura.SakuraBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.sakura.SakuraChestplate;
 import xyz.devvydont.smprpg.items.blueprints.sets.sakura.SakuraHelmet;
 import xyz.devvydont.smprpg.items.blueprints.sets.sakura.SakuraLeggings;
-import xyz.devvydont.smprpg.items.blueprints.sets.silver.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.singularity.SingularityBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.singularity.SingularityChestplate;
 import xyz.devvydont.smprpg.items.blueprints.sets.singularity.SingularityHelmet;
@@ -169,9 +160,6 @@ import xyz.devvydont.smprpg.items.blueprints.sets.snowfall.SnowfallLeggings;
 import xyz.devvydont.smprpg.items.blueprints.sets.special.MagmaHelmet;
 import xyz.devvydont.smprpg.items.blueprints.sets.special.SpaceHelmet;
 import xyz.devvydont.smprpg.items.blueprints.sets.special.SquidHelmet;
-import xyz.devvydont.smprpg.items.blueprints.sets.steel.*;
-import xyz.devvydont.smprpg.items.blueprints.sets.tin.*;
-import xyz.devvydont.smprpg.items.blueprints.sets.titanium.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.undead.UndeadBoots;
 import xyz.devvydont.smprpg.items.blueprints.sets.undead.UndeadChestplate;
 import xyz.devvydont.smprpg.items.blueprints.sets.undead.UndeadHelmet;
@@ -243,19 +231,19 @@ public enum CustomItemType {
     ENCHANTED_SILVER_BLOCK("Enchanted Block of Silver",   Material.NETHER_BRICK,      ItemRarity.EPIC,      true, SilverFamilyBlueprint.class),
     SILVER_SINGULARITY("Silver Singularity",              Material.IRON_INGOT,        ItemRarity.LEGENDARY, true, SilverFamilyBlueprint.class),
 
-    SILVER_PICKAXE("Silver Pickaxe",  Material.IRON_PICKAXE, SilverPickaxe.class),
-    SILVER_AXE(    "Silver Axe",      Material.IRON_AXE,     SilverAxe.class),
-    SILVER_HOE(    "Silver Hoe",      Material.IRON_HOE,     SilverHoe.class),
-    SILVER_SHOVEL( "Silver Shovel",   Material.IRON_SHOVEL,  SilverShovel.class),
-    SILVER_SWORD(  "Silver Sword",    Material.IRON_SWORD,   SilverSword.class),
-    SILVER_HATCHET("Silver Hatchet",  Material.IRON_AXE,      ItemRarity.COMMON,   SilverHatchet.class),
-    SILVER_BOW(    "Silver Bow",      Material.BOW,            SilverBow.class),
-    SILVER_SPEAR(     "Silver Spear",    Material.IRON_SPEAR,   ItemRarity.COMMON,   SilverSpear.class),
+    SILVER_PICKAXE,
+    SILVER_AXE,
+    SILVER_HOE,
+    SILVER_SHOVEL,
+    SILVER_SWORD,
+    SILVER_HATCHET,
+    SILVER_BOW,
+    SILVER_SPEAR,
 
-    SILVER_HELMET(    "Silver Helmet",     Material.IRON_HELMET,     SilverHelmet.class),
-    SILVER_CHESTPLATE("Silver Chestplate", Material.IRON_CHESTPLATE, SilverChestplate.class),
-    SILVER_LEGGINGS(  "Silver Leggings",   Material.IRON_LEGGINGS,   SilverLeggings.class),
-    SILVER_BOOTS(     "Silver Boots",      Material.IRON_BOOTS,      SilverBoots.class),
+    SILVER_HELMET,
+    SILVER_CHESTPLATE,
+    SILVER_LEGGINGS,
+    SILVER_BOOTS,
 
     // TIN SET
     RAW_TIN("Raw Tin",                      Material.NETHER_BRICK,         ItemRarity.COMMON, RawTin.class),
@@ -270,37 +258,37 @@ public enum CustomItemType {
     ENCHANTED_TIN_BLOCK("Enchanted Block of Tin",   Material.POISONOUS_POTATO,  ItemRarity.EPIC,      true, TinFamilyBlueprint.class),
     TIN_SINGULARITY("Tin Singularity",              Material.IRON_INGOT,        ItemRarity.LEGENDARY, true, TinFamilyBlueprint.class),
 
-    TIN_PICKAXE("Tin Pickaxe",  Material.IRON_PICKAXE, TinPickaxe.class),
-    TIN_AXE(    "Tin Axe",      Material.IRON_AXE,     TinAxe.class),
-    TIN_HOE(    "Tin Hoe",      Material.IRON_HOE,     TinHoe.class),
-    TIN_SHOVEL( "Tin Shovel",   Material.IRON_SHOVEL,  TinShovel.class),
-    TIN_SWORD(  "Tin Sword",    Material.IRON_SWORD,   TinSword.class),
-    TIN_HATCHET("Tin Hatchet",  Material.IRON_AXE,     ItemRarity.COMMON,   TinHatchet.class),
-    TIN_BOW(    "Tin Bow",      Material.BOW,          TinBow.class),
-    TIN_SPEAR(  "Tin Spear",    Material.IRON_SPEAR,   ItemRarity.COMMON,   TinSpear.class),
+    TIN_PICKAXE,
+    TIN_AXE,
+    TIN_HOE,
+    TIN_SHOVEL,
+    TIN_SWORD,
+    TIN_HATCHET,
+    TIN_BOW,
+    TIN_SPEAR,
 
-    TIN_HELMET(    "Tin Helmet",     Material.IRON_HELMET,     TinHelmet.class),
-    TIN_CHESTPLATE("Tin Chestplate", Material.IRON_CHESTPLATE, TinChestplate.class),
-    TIN_LEGGINGS(  "Tin Leggings",   Material.IRON_LEGGINGS,   TinLeggings.class),
-    TIN_BOOTS(     "Tin Boots",      Material.IRON_BOOTS,      TinBoots.class),
+    TIN_HELMET,
+    TIN_CHESTPLATE,
+    TIN_LEGGINGS,
+    TIN_BOOTS,
 
     // BRONZE SET
     BRONZE_INGOT("Bronze Ingot",                 Material.COPPER_INGOT,   ItemRarity.COMMON,   BronzeIngot.class),
     BRONZE_BLOCK("Block of Bronze",              Material.POISONOUS_POTATO,        ItemRarity.UNCOMMON, CraftEngineBlueprint.class),
 
-    BRONZE_PICKAXE("Bronze Pickaxe",  Material.WOODEN_PICKAXE, BronzePickaxe.class),
-    BRONZE_AXE(    "Bronze Axe",      Material.WOODEN_AXE,     BronzeAxe.class),
-    BRONZE_HOE(    "Bronze Hoe",      Material.WOODEN_HOE,     BronzeHoe.class),
-    BRONZE_SHOVEL( "Bronze Shovel",   Material.WOODEN_SHOVEL,  BronzeShovel.class),
-    BRONZE_SWORD(  "Bronze Sword",    Material.WOODEN_SWORD,   BronzeSword.class),
-    BRONZE_HATCHET("Bronze Hatchet",  Material.WOODEN_AXE,      ItemRarity.COMMON,   BronzeHatchet.class),
-    BRONZE_BOW(    "Bronze Bow",      Material.BOW,            BronzeBow.class),
-    BRONZE_SPEAR(  "Bronze Spear",    Material.IRON_SPEAR,   ItemRarity.COMMON,   BronzeSpear.class),
+    BRONZE_PICKAXE,
+    BRONZE_AXE,
+    BRONZE_HOE,
+    BRONZE_SHOVEL,
+    BRONZE_SWORD,
+    BRONZE_HATCHET,
+    BRONZE_BOW,
+    BRONZE_SPEAR,
 
-    BRONZE_HELMET(    "Bronze Helmet",     Material.LEATHER_HELMET,     BronzeHelmet.class),
-    BRONZE_CHESTPLATE("Bronze Chestplate", Material.LEATHER_CHESTPLATE, BronzeChestplate.class),
-    BRONZE_LEGGINGS(  "Bronze Leggings",   Material.LEATHER_LEGGINGS,   BronzeLeggings.class),
-    BRONZE_BOOTS(     "Bronze Boots",      Material.LEATHER_BOOTS,      BronzeBoots.class),
+    BRONZE_HELMET,
+    BRONZE_CHESTPLATE,
+    BRONZE_LEGGINGS,
+    BRONZE_BOOTS,
 
     // STEEL SET
     STEEL_INGOT("Steel Ingot", Material.IRON_INGOT, ItemRarity.UNCOMMON, SteelIngot.class),
@@ -310,43 +298,43 @@ public enum CustomItemType {
     STEEL_SINGULARITY("Steel Singularity", Material.IRON_INGOT, ItemRarity.MYTHIC, true, SteelFamilyBlueprint.class),
 
     STEEL_TOOL_SHAFT("Steel Tool Shaft", Material.STICK, ItemRarity.UNCOMMON, SteelToolShaft.class),
-    // STEEL_DRILL_HEAD("Steel Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, SteelDrillHead.class),
-    // STEEL_DRILL_BASE("Steel Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, SteelDrillBase.class),
+    // STEEL_DRILL_HEAD("Steel Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // STEEL_DRILL_BASE("Steel Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    STEEL_PICKAXE("Steel Pickaxe",      Material.IRON_PICKAXE,      ItemRarity.UNCOMMON,   SteelPickaxe.class),
-    STEEL_AXE("Steel Axe",              Material.IRON_AXE,          ItemRarity.UNCOMMON,   SteelAxe.class),
-    STEEL_HATCHET("Steel Hatchet",      Material.IRON_AXE,          ItemRarity.UNCOMMON,   SteelHatchet.class),
-    STEEL_SWORD("Steel Sword",          Material.IRON_SWORD,        ItemRarity.UNCOMMON,   SteelSword.class),
-    STEEL_HOE("Steel Hoe",              Material.IRON_HOE,          ItemRarity.UNCOMMON,   SteelHoe.class),
-    STEEL_SHOVEL("Steel Shovel",        Material.IRON_SHOVEL,       ItemRarity.UNCOMMON,   SteelShovel.class),
-    STEEL_BOW(  "Steel Bow",            Material.BOW,               ItemRarity.UNCOMMON,   SteelBow.class),
-    STEEL_SPEAR(  "Steel Spear",        Material.IRON_SPEAR,        ItemRarity.UNCOMMON,   SteelSpear.class),
+    STEEL_PICKAXE,
+    STEEL_AXE,
+    STEEL_HATCHET,
+    STEEL_SWORD,
+    STEEL_HOE,
+    STEEL_SHOVEL,
+    STEEL_BOW,
+    STEEL_SPEAR,
 
-    STEEL_HELMET(    "Steel Helmet",     Material.IRON_HELMET,     SteelHelmet.class),
-    STEEL_CHESTPLATE("Steel Chestplate", Material.IRON_CHESTPLATE, SteelChestplate.class),
-    STEEL_LEGGINGS(  "Steel Leggings",   Material.IRON_LEGGINGS,   SteelLeggings.class),
-    STEEL_BOOTS(     "Steel Boots",      Material.IRON_BOOTS,      SteelBoots.class),
+    STEEL_HELMET,
+    STEEL_CHESTPLATE,
+    STEEL_LEGGINGS,
+    STEEL_BOOTS,
 
     // ROSE GOLD SET
     ROSE_GOLD_INGOT("Rose Gold Ingot",                 Material.IRON_INGOT,     ItemRarity.UNCOMMON,   RoseGoldIngot.class),
     ROSE_GOLD_BLOCK("Block of Rose Gold",              Material.POISONOUS_POTATO,        ItemRarity.RARE, CraftEngineBlueprint.class),
 
-    // ROSE_GOLD_DRILL_HEAD("Rose Gold Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, RoseGoldDrillHead.class),
-    // ROSE_GOLD_DRILL_BASE("Rose Gold Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, RoseGoldDrillBase.class),
+    // ROSE_GOLD_DRILL_HEAD("Rose Gold Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // ROSE_GOLD_DRILL_BASE("Rose Gold Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    ROSE_GOLD_PICKAXE("Rose Gold Pickaxe",  Material.GOLDEN_PICKAXE, ItemRarity.UNCOMMON, RoseGoldPickaxe.class),
-    ROSE_GOLD_AXE(    "Rose Gold Axe",      Material.GOLDEN_AXE,     ItemRarity.UNCOMMON, RoseGoldAxe.class),
-    ROSE_GOLD_HOE(    "Rose Gold Hoe",      Material.GOLDEN_HOE,     ItemRarity.UNCOMMON, RoseGoldHoe.class),
-    ROSE_GOLD_SHOVEL( "Rose Gold Shovel",   Material.GOLDEN_SHOVEL,  ItemRarity.UNCOMMON, RoseGoldShovel.class),
-    ROSE_GOLD_SWORD(  "Rose Gold Sword",    Material.GOLDEN_SWORD,   ItemRarity.UNCOMMON, RoseGoldSword.class),
-    ROSE_GOLD_HATCHET("Rose Gold Hatchet",  Material.GOLDEN_AXE,     ItemRarity.UNCOMMON, RoseGoldHatchet.class),
-    ROSE_GOLD_BOW(    "Rose Gold Bow",      Material.BOW,            ItemRarity.UNCOMMON, RoseGoldBow.class),
-    ROSE_GOLD_SPEAR(    "Rose Gold Spear",    Material.IRON_SPEAR,     ItemRarity.UNCOMMON, RoseGoldSpear.class),
+    ROSE_GOLD_PICKAXE,
+    ROSE_GOLD_AXE,
+    ROSE_GOLD_HOE,
+    ROSE_GOLD_SHOVEL,
+    ROSE_GOLD_SWORD,
+    ROSE_GOLD_HATCHET,
+    ROSE_GOLD_BOW,
+    ROSE_GOLD_SPEAR,
 
-    ROSE_GOLD_HELMET(    "Rose Gold Helmet",     Material.GOLDEN_HELMET,     ItemRarity.UNCOMMON, RoseGoldHelmet.class),
-    ROSE_GOLD_CHESTPLATE("Rose Gold Chestplate", Material.GOLDEN_CHESTPLATE, ItemRarity.UNCOMMON,RoseGoldChestplate.class),
-    ROSE_GOLD_LEGGINGS(  "Rose Gold Leggings",   Material.GOLDEN_LEGGINGS,   ItemRarity.UNCOMMON, RoseGoldLeggings.class),
-    ROSE_GOLD_BOOTS(     "Rose Gold Boots",      Material.GOLDEN_BOOTS,      ItemRarity.UNCOMMON, RoseGoldBoots.class),
+    ROSE_GOLD_HELMET,
+    ROSE_GOLD_CHESTPLATE,
+    ROSE_GOLD_LEGGINGS,
+    ROSE_GOLD_BOOTS,
 
     // MITHRIL SET
     RAW_MITHRIL("Raw Mithril",                     Material.NETHER_BRICK,     ItemRarity.UNCOMMON,   CraftEngineBlueprint.class),
@@ -361,23 +349,23 @@ public enum CustomItemType {
     ENCHANTED_MITHRIL_BLOCK("Enchanted Block of Mithril",   Material.POISONOUS_POTATO,  ItemRarity.LEGENDARY,      true, MithrilFamilyBlueprint.class),
     MITHRIL_SINGULARITY("Mithril Singularity",              Material.IRON_INGOT,        ItemRarity.MYTHIC, true, MithrilFamilyBlueprint.class),
 
-    // MITHRIL_DRILL_HEAD("Mithril Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, MithrilDrillHead.class),
-    // MITHRIL_DRILL_BASE("Mithril Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, MithrilDrillBase.class),
+    // MITHRIL_DRILL_HEAD("Mithril Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // MITHRIL_DRILL_BASE("Mithril Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    MITHRIL_PICKAXE("Mithril Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.UNCOMMON, MithrilPickaxe.class),
-    MITHRIL_AXE(    "Mithril Axe",      Material.DIAMOND_AXE,     ItemRarity.UNCOMMON, MithrilAxe.class),
-    MITHRIL_HOE(    "Mithril Hoe",      Material.DIAMOND_HOE,     ItemRarity.UNCOMMON, MithrilHoe.class),
-    MITHRIL_SHOVEL( "Mithril Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.UNCOMMON, MithrilShovel.class),
-    MITHRIL_SWORD(  "Mithril Sword",    Material.DIAMOND_SWORD,   ItemRarity.UNCOMMON, MithrilSword.class),
-    MITHRIL_HATCHET("Mithril Hatchet",  Material.DIAMOND_AXE,     ItemRarity.UNCOMMON, MithrilHatchet.class),
-    MITHRIL_BOW(    "Mithril Bow",      Material.BOW,             ItemRarity.UNCOMMON, MithrilBow.class),
-    MITHRIL_SPEAR(    "Mithril Spear",    Material.IRON_SPEAR,     ItemRarity.UNCOMMON, MithrilSpear.class),
+    MITHRIL_PICKAXE,
+    MITHRIL_AXE,
+    MITHRIL_HOE,
+    MITHRIL_SHOVEL,
+    MITHRIL_SWORD,
+    MITHRIL_HATCHET,
+    MITHRIL_BOW,
+    MITHRIL_SPEAR,
     MITHRIL_STAFF(    "Mithril Staff",  Material.STICK,           ItemRarity.RARE,     MithrilStaff.class),
 
-    MITHRIL_HELMET(    "Mithril Helmet",     Material.DIAMOND_HELMET,     ItemRarity.UNCOMMON, MithrilHelmet.class),
-    MITHRIL_CHESTPLATE("Mithril Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.UNCOMMON,MithrilChestplate.class),
-    MITHRIL_LEGGINGS(  "Mithril Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.UNCOMMON, MithrilLeggings.class),
-    MITHRIL_BOOTS(     "Mithril Boots",      Material.DIAMOND_BOOTS,      ItemRarity.UNCOMMON, MithrilBoots.class),
+    MITHRIL_HELMET,
+    MITHRIL_CHESTPLATE,
+    MITHRIL_LEGGINGS,
+    MITHRIL_BOOTS,
 
     // TITANIUM SET
     RAW_TITANIUM("Raw Titanium",                     Material.RAW_IRON,     ItemRarity.RARE,   RawTitanium.class),
@@ -391,22 +379,22 @@ public enum CustomItemType {
     ENCHANTED_TITANIUM_BLOCK("Enchanted Block of Titanium",   Material.POISONOUS_POTATO,  ItemRarity.MYTHIC,      true, TitaniumFamilyBlueprint.class),
     TITANIUM_SINGULARITY("Titanium Singularity",              Material.IRON_INGOT,        ItemRarity.DIVINE, true, TitaniumFamilyBlueprint.class),
 
-    // TITANIUM_DRILL_HEAD("Titanium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.RARE, TitaniumDrillHead.class),
-    // TITANIUM_DRILL_BASE("Titanium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.RARE, TitaniumDrillBase.class),
+    // TITANIUM_DRILL_HEAD("Titanium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.RARE, DrillHead.class),
+    // TITANIUM_DRILL_BASE("Titanium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.RARE, DrillBase.class),
 
-    TITANIUM_PICKAXE("Titanium Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.RARE, TitaniumPickaxe.class),
-    TITANIUM_AXE(    "Titanium Axe",      Material.DIAMOND_AXE,     ItemRarity.RARE, TitaniumAxe.class),
-    TITANIUM_HOE(    "Titanium Hoe",      Material.DIAMOND_HOE,     ItemRarity.RARE, TitaniumHoe.class),
-    TITANIUM_SHOVEL( "Titanium Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.RARE, TitaniumShovel.class),
-    TITANIUM_SWORD(  "Titanium Sword",    Material.DIAMOND_SWORD,   ItemRarity.RARE, TitaniumSword.class),
-    TITANIUM_HATCHET("Titanium Hatchet",  Material.DIAMOND_AXE,     ItemRarity.RARE,   TitaniumHatchet.class),
-    TITANIUM_BOW(    "Titanium Bow",      Material.BOW,             ItemRarity.RARE, TitaniumBow.class),
-    TITANIUM_SPEAR(  "Titanium Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, TitaniumSpear.class),
+    TITANIUM_PICKAXE,
+    TITANIUM_AXE,
+    TITANIUM_HOE,
+    TITANIUM_SHOVEL,
+    TITANIUM_SWORD,
+    TITANIUM_HATCHET,
+    TITANIUM_BOW,
+    TITANIUM_SPEAR,
 
-    TITANIUM_HELMET(    "Titanium Helmet",     Material.DIAMOND_HELMET,     ItemRarity.RARE, TitaniumHelmet.class),
-    TITANIUM_CHESTPLATE("Titanium Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.RARE,TitaniumChestplate.class),
-    TITANIUM_LEGGINGS(  "Titanium Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.RARE, TitaniumLeggings.class),
-    TITANIUM_BOOTS(     "Titanium Boots",      Material.DIAMOND_BOOTS,      ItemRarity.RARE, TitaniumBoots.class),
+    TITANIUM_HELMET,
+    TITANIUM_CHESTPLATE,
+    TITANIUM_LEGGINGS,
+    TITANIUM_BOOTS,
 
     // ADAMANTIUM SET
     RAW_ADAMANTIUM("Raw Adamantium",                     Material.RAW_IRON,     ItemRarity.RARE,   CraftEngineBlueprint.class),
@@ -419,22 +407,22 @@ public enum CustomItemType {
     ENCHANTED_ADAMANTIUM_BLOCK("Enchanted Block of Adamantium",   Material.NETHER_BRICK,  ItemRarity.MYTHIC,      true, AdamantiumFamilyBlueprint.class),
     ADAMANTIUM_SINGULARITY("Adamantium Singularity",              Material.IRON_INGOT,        ItemRarity.DIVINE, true, AdamantiumFamilyBlueprint.class),
 
-    // ADAMANTIUM_DRILL_HEAD("Adamantium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.RARE, AdamantiumDrillHead.class),
-    // ADAMANTIUM_DRILL_BASE("Adamantium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.RARE, AdamantiumDrillBase.class),
+    // ADAMANTIUM_DRILL_HEAD("Adamantium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.RARE, DrillHead.class),
+    // ADAMANTIUM_DRILL_BASE("Adamantium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.RARE, DrillBase.class),
 
-    ADAMANTIUM_PICKAXE("Adamantium Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.RARE, AdamantiumPickaxe.class),
-    ADAMANTIUM_AXE(    "Adamantium Axe",      Material.DIAMOND_AXE,     ItemRarity.RARE, AdamantiumAxe.class),
-    ADAMANTIUM_HOE(    "Adamantium Hoe",      Material.DIAMOND_HOE,     ItemRarity.RARE, AdamantiumHoe.class),
-    ADAMANTIUM_SHOVEL( "Adamantium Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.RARE, AdamantiumShovel.class),
-    ADAMANTIUM_SWORD(  "Adamantium Sword",    Material.DIAMOND_SWORD,   ItemRarity.RARE, AdamantiumSword.class),
-    ADAMANTIUM_HATCHET("Adamantium Hatchet",  Material.DIAMOND_AXE,     ItemRarity.RARE,   AdamantiumHatchet.class),
-    ADAMANTIUM_BOW(    "Adamantium Bow",      Material.BOW,             ItemRarity.RARE, AdamantiumBow.class),
-    ADAMANTIUM_SPEAR(  "Adamantium Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, AdamantiumSpear.class),
+    ADAMANTIUM_PICKAXE,
+    ADAMANTIUM_AXE,
+    ADAMANTIUM_HOE,
+    ADAMANTIUM_SHOVEL,
+    ADAMANTIUM_SWORD,
+    ADAMANTIUM_HATCHET,
+    ADAMANTIUM_BOW,
+    ADAMANTIUM_SPEAR,
 
-    ADAMANTIUM_HELMET(    "Adamantium Helmet",     Material.DIAMOND_HELMET,     ItemRarity.RARE, AdamantiumHelmet.class),
-    ADAMANTIUM_CHESTPLATE("Adamantium Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.RARE, AdamantiumChestplate.class),
-    ADAMANTIUM_LEGGINGS(  "Adamantium Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.RARE, AdamantiumLeggings.class),
-    ADAMANTIUM_BOOTS(     "Adamantium Boots",      Material.DIAMOND_BOOTS,      ItemRarity.RARE, AdamantiumBoots.class),
+    ADAMANTIUM_HELMET,
+    ADAMANTIUM_CHESTPLATE,
+    ADAMANTIUM_LEGGINGS,
+    ADAMANTIUM_BOOTS,
 
     // SULFUR
     SULFUR_ORE("Sulfur Ore",                     Material.NETHER_BRICK,        ItemRarity.UNCOMMON, CraftEngineBlueprint.class),
@@ -462,22 +450,22 @@ public enum CustomItemType {
     ENCHANTED_TUNGSTEN_BLOCK("Enchanted Block of Tungsten",   Material.NETHER_BRICK,  ItemRarity.LEGENDARY,      true, TungstenFamilyBlueprint.class),
     TUNGSTEN_SINGULARITY("Tungsten Singularity",              Material.IRON_INGOT,        ItemRarity.MYTHIC, true, TungstenFamilyBlueprint.class),
 
-    // TUNGSTEN_DRILL_HEAD("Tungsten Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, AdamantiumDrillHead.class),
-    // TUNGSTEN_DRILL_BASE("Tungsten Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, AdamantiumDrillBase.class),
+    // TUNGSTEN_DRILL_HEAD("Tungsten Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // TUNGSTEN_DRILL_BASE("Tungsten Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    TUNGSTEN_PICKAXE("Tungsten Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.UNCOMMON, TungstenPickaxe.class),
-    TUNGSTEN_AXE(    "Tungsten Axe",      Material.DIAMOND_AXE,     ItemRarity.UNCOMMON, TungstenAxe.class),
-    TUNGSTEN_HOE(    "Tungsten Hoe",      Material.DIAMOND_HOE,     ItemRarity.UNCOMMON, TungstenHoe.class),
-    TUNGSTEN_SHOVEL( "Tungsten Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.UNCOMMON, TungstenShovel.class),
-    TUNGSTEN_SWORD(  "Tungsten Sword",    Material.DIAMOND_SWORD,   ItemRarity.UNCOMMON, TungstenSword.class),
-    TUNGSTEN_HATCHET("Tungsten Hatchet",  Material.DIAMOND_AXE,     ItemRarity.UNCOMMON, TungstenHatchet.class),
-    TUNGSTEN_BOW(    "Tungsten Bow",      Material.BOW,             ItemRarity.UNCOMMON, TungstenBow.class),
-    TUNGSTEN_SPEAR(  "Tungsten Spear",    Material.IRON_SPEAR,      ItemRarity.UNCOMMON, TungstenSpear.class),
+    TUNGSTEN_PICKAXE,
+    TUNGSTEN_AXE,
+    TUNGSTEN_HOE,
+    TUNGSTEN_SHOVEL,
+    TUNGSTEN_SWORD,
+    TUNGSTEN_HATCHET,
+    TUNGSTEN_BOW,
+    TUNGSTEN_SPEAR,
 
-    TUNGSTEN_HELMET(    "Tungsten Helmet",     Material.DIAMOND_HELMET,     ItemRarity.UNCOMMON, TungstenHelmet.class),
-    TUNGSTEN_CHESTPLATE("Tungsten Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.UNCOMMON, TungstenChestplate.class),
-    TUNGSTEN_LEGGINGS(  "Tungsten Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.UNCOMMON, TungstenLeggings.class),
-    TUNGSTEN_BOOTS(     "Tungsten Boots",      Material.DIAMOND_BOOTS,      ItemRarity.UNCOMMON, TungstenBoots.class),
+    TUNGSTEN_HELMET,
+    TUNGSTEN_CHESTPLATE,
+    TUNGSTEN_LEGGINGS,
+    TUNGSTEN_BOOTS,
 
     // COBALT SET
     RAW_COBALT("Raw Cobalt",                     Material.RAW_IRON,                ItemRarity.UNCOMMON, CraftEngineBlueprint.class),
@@ -490,8 +478,8 @@ public enum CustomItemType {
     ENCHANTED_COBALT_BLOCK("Enchanted Block of Cobalt",   Material.POISONOUS_POTATO,  ItemRarity.MYTHIC,      true, CobaltFamilyBlueprint.class),
     COBALT_SINGULARITY("Cobalt Singularity",              Material.IRON_INGOT,        ItemRarity.DIVINE, true, CobaltFamilyBlueprint.class),
 
-    // COBALT_DRILL_HEAD("Cobalt Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, CobaltDrillHead.class),
-    // COBALT_DRILL_BASE("Cobalt Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, CobaltDrillBASE.class),
+    // COBALT_DRILL_HEAD("Cobalt Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // COBALT_DRILL_BASE("Cobalt Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
     COBALT_PICKAXE,
     COBALT_AXE,
@@ -518,22 +506,22 @@ public enum CustomItemType {
     ENCHANTED_ORICHALCUM_BLOCK("Enchanted Block of Orichalcum",   Material.POISONOUS_POTATO,  ItemRarity.MYTHIC,      true, OrichalcumFamilyBlueprint.class),
     ORICHALCUM_SINGULARITY("Orichalcum Singularity",              Material.IRON_INGOT,        ItemRarity.DIVINE, true, OrichalcumFamilyBlueprint.class),
 
-    // ORICHALCUM_DRILL_HEAD("Orichalcum Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, OrichalcumDrillHead.class),
-    // ORICHALCUM_DRILL_BASE("Orichalcum Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, OrichalcumDrillBase.class),
+    // ORICHALCUM_DRILL_HEAD("Orichalcum Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // ORICHALCUM_DRILL_BASE("Orichalcum Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    ORICHALCUM_PICKAXE("Orichalcum Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.RARE, OrichalcumPickaxe.class),
-    ORICHALCUM_AXE(    "Orichalcum Axe",      Material.DIAMOND_AXE,     ItemRarity.RARE, OrichalcumAxe.class),
-    ORICHALCUM_HOE(    "Orichalcum Hoe",      Material.DIAMOND_HOE,     ItemRarity.RARE, OrichalcumHoe.class),
-    ORICHALCUM_SHOVEL( "Orichalcum Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.RARE, OrichalcumShovel.class),
-    ORICHALCUM_SWORD(  "Orichalcum Sword",    Material.DIAMOND_SWORD,   ItemRarity.RARE, OrichalcumSword.class),
-    ORICHALCUM_HATCHET("Orichalcum Hatchet",  Material.DIAMOND_AXE,     ItemRarity.RARE, OrichalcumHatchet.class),
-    ORICHALCUM_BOW(    "Orichalcum Bow",      Material.BOW,             ItemRarity.RARE, OrichalcumBow.class),
-    ORICHALCUM_SPEAR(  "Orichalcum Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, OrichalcumSpear.class),
+    ORICHALCUM_PICKAXE,
+    ORICHALCUM_AXE,
+    ORICHALCUM_HOE,
+    ORICHALCUM_SHOVEL,
+    ORICHALCUM_SWORD,
+    ORICHALCUM_HATCHET,
+    ORICHALCUM_BOW,
+    ORICHALCUM_SPEAR,
 
-    ORICHALCUM_HELMET(    "Orichalcum Helmet",     Material.DIAMOND_HELMET,     ItemRarity.RARE, OrichalcumHelmet.class),
-    ORICHALCUM_CHESTPLATE("Orichalcum Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.RARE, OrichalcumChestplate.class),
-    ORICHALCUM_LEGGINGS(  "Orichalcum Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.RARE, OrichalcumLeggings.class),
-    ORICHALCUM_BOOTS(     "Orichalcum Boots",      Material.DIAMOND_BOOTS,      ItemRarity.RARE, OrichalcumBoots.class),
+    ORICHALCUM_HELMET,
+    ORICHALCUM_CHESTPLATE,
+    ORICHALCUM_LEGGINGS,
+    ORICHALCUM_BOOTS,
 
     // WOODEN SET
     WOODEN_STAFF("Wooden Staff",                     Material.STICK,              ItemRarity.COMMON,   WoodStaff.class),
@@ -1654,22 +1642,22 @@ public enum CustomItemType {
     RAW_PALLADIUM("Raw Palladium", Material.NETHER_BRICK, ItemRarity.RARE, CraftEngineBlueprint.class),
     PALLADIUM_INGOT("Palladium Ingot", Material.NETHER_BRICK, ItemRarity.RARE, CraftEngineBlueprint.class),
 
-    // PALLADIUM_DRILL_HEAD("Palladium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, PalladiumDrillHead.class),
-    // PALLADIUM_DRILL_BASE("Palladium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, PalladiumDrillBase.class),
+    // PALLADIUM_DRILL_HEAD("Palladium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // PALLADIUM_DRILL_BASE("Palladium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    PALLADIUM_PICKAXE("Palladium Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.RARE, PalladiumPickaxe.class),
-    PALLADIUM_AXE(    "Palladium Axe",      Material.DIAMOND_AXE,     ItemRarity.RARE, PalladiumAxe.class),
-    PALLADIUM_HOE(    "Palladium Hoe",      Material.DIAMOND_HOE,     ItemRarity.RARE, PalladiumHoe.class),
-    PALLADIUM_SHOVEL( "Palladium Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.RARE, PalladiumShovel.class),
-    PALLADIUM_SWORD(  "Palladium Sword",    Material.DIAMOND_SWORD,   ItemRarity.RARE, PalladiumSword.class),
-    PALLADIUM_HATCHET("Palladium Hatchet",  Material.DIAMOND_AXE,     ItemRarity.RARE, PalladiumHatchet.class),
-    PALLADIUM_BOW(    "Palladium Bow",      Material.BOW,             ItemRarity.RARE, PalladiumBow.class),
-    PALLADIUM_SPEAR(  "Palladium Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, PalladiumSpear.class),
+    PALLADIUM_PICKAXE,
+    PALLADIUM_AXE,
+    PALLADIUM_HOE,
+    PALLADIUM_SHOVEL,
+    PALLADIUM_SWORD,
+    PALLADIUM_HATCHET,
+    PALLADIUM_BOW,
+    PALLADIUM_SPEAR,
 
-    PALLADIUM_BOOTS(     "Palladium Boots",      Material.IRON_BOOTS,       ItemRarity.RARE, PalladiumBoots.class),
-    PALLADIUM_LEGGINGS(  "Palladium Leggings",   Material.IRON_LEGGINGS,    ItemRarity.RARE, PalladiumLeggings.class),
-    PALLADIUM_CHESTPLATE("Palladium Chestplate", Material.IRON_CHESTPLATE,  ItemRarity.RARE, PalladiumChestplate.class),
-    PALLADIUM_HELMET(    "Palladium Helmet",     Material.IRON_HELMET,      ItemRarity.RARE, PalladiumHelmet.class),
+    PALLADIUM_BOOTS,
+    PALLADIUM_LEGGINGS,
+    PALLADIUM_CHESTPLATE,
+    PALLADIUM_HELMET,
 
     // PLATINUM
     RAW_PLATINUM("Raw Platinum", Material.NETHER_BRICK, ItemRarity.RARE, CraftEngineBlueprint.class),
@@ -1679,43 +1667,43 @@ public enum CustomItemType {
     ENCHANTED_PLATINUM_BLOCK("Enchanted Block of Platinum",   Material.NETHER_BRICK,        ItemRarity.MYTHIC, true, PlatinumFamilyBlueprint.class),
     PLATINUM_SINGULARITY("Platinum Singularity",              Material.NETHER_BRICK,        ItemRarity.DIVINE, true, PlatinumFamilyBlueprint.class),
 
-    // PLATINUM_DRILL_HEAD("Platinum Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, PlatinummDrillHead.class),
-    // PLATINUM_DRILL_BASE("Platinum Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, PlatinummDrillBase.class),
+    // PLATINUM_DRILL_HEAD("Platinum Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // PLATINUM_DRILL_BASE("Platinum Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    PLATINUM_PICKAXE("Platinum Pickaxe",  Material.IRON_PICKAXE, ItemRarity.RARE, PlatinumPickaxe.class),
-    PLATINUM_AXE(    "Platinum Axe",      Material.IRON_AXE,     ItemRarity.RARE, PlatinumAxe.class),
-    PLATINUM_HOE(    "Platinum Hoe",      Material.IRON_HOE,     ItemRarity.RARE, PlatinumHoe.class),
-    PLATINUM_SHOVEL( "Platinum Shovel",   Material.IRON_SHOVEL,  ItemRarity.RARE, PlatinumShovel.class),
-    PLATINUM_SWORD(  "Platinum Sword",    Material.IRON_SWORD,   ItemRarity.RARE, PlatinumSword.class),
-    PLATINUM_HATCHET("Platinum Hatchet",  Material.IRON_AXE,     ItemRarity.RARE, PlatinumHatchet.class),
-    PLATINUM_BOW(    "Platinum Bow",      Material.BOW,             ItemRarity.RARE, PlatinumBow.class),
-    PLATINUM_SPEAR(  "Platinum Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, PlatinumSpear.class),
+    PLATINUM_PICKAXE,
+    PLATINUM_AXE,
+    PLATINUM_HOE,
+    PLATINUM_SHOVEL,
+    PLATINUM_SWORD,
+    PLATINUM_HATCHET,
+    PLATINUM_BOW,
+    PLATINUM_SPEAR,
 
-    PLATINUM_BOOTS(     "Platinum Boots",      Material.IRON_BOOTS,      ItemRarity.RARE, PlatinumBoots.class),
-    PLATINUM_LEGGINGS(  "Platinum Leggings",   Material.IRON_LEGGINGS,   ItemRarity.RARE, PlatinumLeggings.class),
-    PLATINUM_CHESTPLATE("Platinum Chestplate", Material.IRON_CHESTPLATE, ItemRarity.RARE, PlatinumChestplate.class),
-    PLATINUM_HELMET(    "Platinum Helmet",     Material.IRON_HELMET,     ItemRarity.RARE, PlatinumHelmet.class),
+    PLATINUM_BOOTS,
+    PLATINUM_LEGGINGS,
+    PLATINUM_CHESTPLATE,
+    PLATINUM_HELMET,
 
     // AETHERIUM
     GRAVITITE_SHARDS("Gravitite Shards", Material.NETHER_BRICK, ItemRarity.RARE, CraftEngineBlueprint.class),
     AETHERIUM_INGOT("Aetherium Ingot", Material.IRON_INGOT, ItemRarity.EPIC, AetheriumIngot.class),
 
-    // AETHERIUM_DRILL_HEAD("Aetherium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, AetheriumDrillHead.class),
-    // AETHERIUM_DRILL_BASE("Aetherium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, AetheriumDrillBase.class),
+    // AETHERIUM_DRILL_HEAD("Aetherium Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillHead.class),
+    // AETHERIUM_DRILL_BASE("Aetherium Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, DrillBase.class),
 
-    AETHERIUM_PICKAXE("Aetherium Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.EPIC, AetheriumPickaxe.class),
-    AETHERIUM_AXE(    "Aetherium Axe",      Material.DIAMOND_AXE,     ItemRarity.EPIC, AetheriumAxe.class),
-    AETHERIUM_HOE(    "Aetherium Hoe",      Material.DIAMOND_HOE,     ItemRarity.EPIC, AetheriumHoe.class),
-    AETHERIUM_SHOVEL( "Aetherium Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.EPIC, AetheriumShovel.class),
-    AETHERIUM_SWORD(  "Aetherium Sword",    Material.DIAMOND_SWORD,   ItemRarity.EPIC, AetheriumSword.class),
-    AETHERIUM_HATCHET("Aetherium Hatchet",  Material.DIAMOND_AXE,     ItemRarity.EPIC, AetheriumHatchet.class),
-    AETHERIUM_BOW(    "Aetherium Bow",      Material.BOW,             ItemRarity.EPIC, AetheriumBow.class),
-    AETHERIUM_SPEAR(  "Aetherium Spear",    Material.IRON_SPEAR,      ItemRarity.EPIC, AetheriumSpear.class),
+    AETHERIUM_PICKAXE,
+    AETHERIUM_AXE,
+    AETHERIUM_HOE,
+    AETHERIUM_SHOVEL,
+    AETHERIUM_SWORD,
+    AETHERIUM_HATCHET,
+    AETHERIUM_BOW,
+    AETHERIUM_SPEAR,
 
-    AETHERIUM_BOOTS(     "Aetherium Boots",      Material.IRON_BOOTS,      ItemRarity.EPIC, AetheriumBoots.class),
-    AETHERIUM_LEGGINGS(  "Aetherium Leggings",   Material.IRON_LEGGINGS,   ItemRarity.EPIC, AetheriumLeggings.class),
-    AETHERIUM_CHESTPLATE("Aetherium Chestplate", Material.IRON_CHESTPLATE, ItemRarity.EPIC, AetheriumChestplate.class),
-    AETHERIUM_HELMET(    "Aetherium Helmet",     Material.IRON_HELMET,     ItemRarity.EPIC, AetheriumHelmet.class),
+    AETHERIUM_BOOTS,
+    AETHERIUM_LEGGINGS,
+    AETHERIUM_CHESTPLATE,
+    AETHERIUM_HELMET,
 
     SKYROOT_BUTTON("Skyroot Button", Material.NETHER_BRICK, ItemRarity.COMMON, CraftEngineBlueprint.class),
     SKYROOT_DOOR("Skyroot Door", Material.NETHER_BRICK, ItemRarity.COMMON, CraftEngineBlueprint.class),

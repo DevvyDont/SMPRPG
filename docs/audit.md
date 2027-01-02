@@ -56,9 +56,6 @@ still accepts a drill head in the base slot. Both are for M4, which brings drill
 | Loot chests never include loot added in code | `services/LootService.kt:189` | Checked | M5 |
 | Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
-| Tin and titanium hatchets list woodcutting fortune twice and randomly keep one. The first should be mining speed | `TinHatchet.kt`, `TitaniumHatchet.kt` | Checked | M4 |
-| The silver shovel counts as a generic tool instead of a shovel, which changes what enchantments and reforges fit | `SilverShovel.kt` | Checked | M4 |
-| The tin bow only works in the main hand, unlike every other bow | `TinBow.kt` | Checked | M4 |
 | Infinity armor lists knockback resistance twice and randomly keeps one | `sets/infinity` | Checked | M4 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |

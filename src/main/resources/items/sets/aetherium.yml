@@ -1,0 +1,156 @@
+defaults:
+  rarity: epic
+  power_rating: 40
+  durability: 1536
+  repair_with: smprpg:aetherium_ingot
+
+items:
+  aetherium_pickaxe:
+    name: Aetherium Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    model: smprpg:material_sets/aetherium/aetherium_pickaxe
+    requirements: { mining: 35 }
+    stats:
+      mining_power: 8
+      strength: 24
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 2400
+      mining_fortune: 80
+
+  aetherium_axe:
+    name: Aetherium Axe
+    type: axe
+    material: diamond_axe
+    model: smprpg:material_sets/aetherium/aetherium_axe
+    requirements: { woodcutting: 35 }
+    stats:
+      mining_power: 8
+      strength: 90
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 2400
+      woodcutting_fortune: 80
+      lumbering: 2
+
+  aetherium_hoe:
+    name: Aetherium Hoe
+    type: hoe
+    material: diamond_hoe
+    model: smprpg:material_sets/aetherium/aetherium_hoe
+    requirements: { farming: 35 }
+    stats:
+      strength: 20
+      mining_speed: 2400
+      farming_fortune: 80
+
+  aetherium_shovel:
+    name: Aetherium Shovel
+    type: shovel
+    material: diamond_shovel
+    model: smprpg:material_sets/aetherium/aetherium_shovel
+    requirements: { mining: 35 }
+    stats:
+      mining_power: 8
+      strength: 29
+      mining_speed: 2400
+      attack_speed: { multiply: -0.75 }
+
+  aetherium_sword:
+    name: Aetherium Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:material_sets/aetherium/aetherium_sword
+    requirements: { combat: 35 }
+    stats:
+      strength: 70
+      attack_speed: { multiply: -0.6 }
+
+  aetherium_hatchet:
+    name: Aetherium Hatchet
+    type: hatchet
+    material: diamond_axe
+    model: smprpg:material_sets/aetherium/aetherium_hatchet
+    requirements: { woodcutting: 35, farming: 35 }
+    stats:
+      mining_power: 8
+      strength: 65
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1920
+      woodcutting_fortune: 64
+      farming_fortune: 64
+
+  aetherium_bow:
+    name: Aetherium Bow
+    type: bow
+    material: bow
+    requirements: { combat: 35 }
+    stats:
+      strength: 70
+
+  aetherium_spear:
+    name: Aetherium Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:material_sets/aetherium/aetherium_spear
+    requirements: { combat: 35 }
+    stats:
+      strength: 35
+      attack_speed: { multiply: -0.85 }
+    spear:
+      delay: 15
+      damage_multiplier: 0.85
+      dismount_ticks: 100
+      dismount_speed: 14
+      knockback_ticks: 200
+      damage_ticks: 300
+
+  aetherium_helmet:
+    name: Aetherium Helmet
+    type: helmet
+    material: iron_helmet
+    model: smprpg:material_sets/aetherium/aetherium_helmet
+    worn_model: smprpg:aetherium
+    durability: 960
+    requirements: { combat: 35 }
+    stats:
+      defense: 150
+      gravity: { scale: -0.1 }
+      safe_fall: 1
+
+  aetherium_chestplate:
+    name: Aetherium Chestplate
+    type: chestplate
+    material: iron_chestplate
+    model: smprpg:material_sets/aetherium/aetherium_chestplate
+    worn_model: smprpg:aetherium
+    requirements: { combat: 35 }
+    stats:
+      defense: 260
+      gravity: { scale: -0.1 }
+      safe_fall: 1
+
+  aetherium_leggings:
+    name: Aetherium Leggings
+    type: leggings
+    material: iron_leggings
+    model: smprpg:material_sets/aetherium/aetherium_leggings
+    worn_model: smprpg:aetherium
+    durability: 1344
+    requirements: { combat: 35 }
+    stats:
+      defense: 205
+      gravity: { scale: -0.1 }
+      safe_fall: 1
+
+  aetherium_boots:
+    name: Aetherium Boots
+    type: boots
+    material: iron_boots
+    model: smprpg:material_sets/aetherium/aetherium_boots
+    worn_model: smprpg:aetherium
+    durability: 768
+    requirements: { combat: 35 }
+    stats:
+      defense: 110
+      gravity: { scale: -0.1 }
+      safe_fall: 1

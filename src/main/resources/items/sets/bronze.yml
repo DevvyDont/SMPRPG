@@ -1,0 +1,146 @@
+defaults:
+  rarity: common
+  power_rating: 6
+  durability: 256
+  repair_with: smprpg:bronze_ingot
+
+items:
+  bronze_pickaxe:
+    name: Bronze Pickaxe
+    type: pickaxe
+    material: wooden_pickaxe
+    requirements: { mining: 6 }
+    stats:
+      mining_power: 3
+      strength: 7
+      attack_speed: { multiply: -0.35 }
+      mining_speed: 400
+      mining_fortune: 50
+
+  bronze_axe:
+    name: Bronze Axe
+    type: axe
+    material: wooden_axe
+    requirements: { woodcutting: 6 }
+    stats:
+      mining_power: 3
+      strength: 35
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 400
+      woodcutting_fortune: 50
+
+  bronze_hoe:
+    name: Bronze Hoe
+    type: hoe
+    material: wooden_hoe
+    requirements: { farming: 6 }
+    stats:
+      strength: 10
+      attack_speed: { multiply: -0.2 }
+      mining_speed: 400
+      farming_fortune: 50
+
+  bronze_shovel:
+    name: Bronze Shovel
+    type: shovel
+    material: wooden_shovel
+    requirements: { mining: 6 }
+    stats:
+      mining_power: 3
+      strength: 18
+      mining_speed: 400
+      attack_speed: { multiply: -0.75 }
+
+  bronze_sword:
+    name: Bronze Sword
+    type: sword
+    material: wooden_sword
+    requirements: { combat: 6 }
+    stats:
+      strength: 30
+      attack_speed: { multiply: -0.6 }
+
+  bronze_hatchet:
+    name: Bronze Hatchet
+    type: hatchet
+    material: wooden_axe
+    requirements: { woodcutting: 6, farming: 6 }
+    stats:
+      mining_power: 3
+      strength: 25
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 320
+      woodcutting_fortune: 40
+      farming_fortune: 40
+
+  bronze_bow:
+    name: Bronze Bow
+    type: bow
+    material: bow
+    requirements: { combat: 6 }
+    stats:
+      strength: 30
+
+  bronze_spear:
+    name: Bronze Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:bronze_spear
+    requirements: { combat: 6 }
+    stats:
+      strength: 15
+      attack_speed: { multiply: -0.7 }
+    spear:
+      delay: 10
+      damage_multiplier: 0.9
+      dismount_ticks: 70
+      dismount_speed: 11
+      knockback_ticks: 170
+      damage_ticks: 200
+
+  bronze_helmet:
+    name: Bronze Helmet
+    type: helmet
+    material: leather_helmet
+    worn_model: minecraft:bronze
+    durability: 160
+    requirements: { combat: 6 }
+    stats:
+      defense: 30
+      mining_speed: 35
+      knockback_resistance: 0.05
+
+  bronze_chestplate:
+    name: Bronze Chestplate
+    type: chestplate
+    material: leather_chestplate
+    worn_model: minecraft:bronze
+    requirements: { combat: 6 }
+    stats:
+      defense: 50
+      mining_speed: 35
+      knockback_resistance: 0.05
+
+  bronze_leggings:
+    name: Bronze Leggings
+    type: leggings
+    material: leather_leggings
+    worn_model: minecraft:bronze
+    durability: 224
+    requirements: { combat: 6 }
+    stats:
+      defense: 40
+      mining_speed: 35
+      knockback_resistance: 0.05
+
+  bronze_boots:
+    name: Bronze Boots
+    type: boots
+    material: leather_boots
+    worn_model: minecraft:bronze
+    durability: 128
+    requirements: { combat: 6 }
+    stats:
+      defense: 20
+      mining_speed: 35
+      knockback_resistance: 0.05

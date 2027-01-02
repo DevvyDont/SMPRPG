@@ -92,7 +92,7 @@ class WaterRod(itemService: ItemService, type: CustomItemType) : CustomAttribute
         get() = when (customItemType) {
             CustomItemType.IRON_ROD -> getSwordDamage(Material.IRON_SWORD) / 2
             CustomItemType.GOLD_ROD -> getSwordDamage(Material.GOLDEN_SWORD) / 2
-            CustomItemType.MITHRIL_ROD -> getSwordDamage(CustomItemType.TITANIUM_SWORD) / 2
+            CustomItemType.MITHRIL_ROD -> 25
             CustomItemType.PRISMARINE_ROD -> getSwordDamage(Material.DIAMOND_SWORD) / 2 + 10
             else -> 0
         }.toInt()

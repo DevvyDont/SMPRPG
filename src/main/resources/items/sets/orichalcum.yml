@@ -1,0 +1,152 @@
+defaults:
+  rarity: rare
+  power_rating: 30
+  durability: 1280
+  repair_with: smprpg:orichalcum_ingot
+
+items:
+  orichalcum_pickaxe:
+    name: Orichalcum Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    model: smprpg:orichalcum_pickaxe
+    requirements: { mining: 30 }
+    stats:
+      mining_power: 7
+      strength: 24
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 1000
+      mining_fortune: 80
+
+  orichalcum_axe:
+    name: Orichalcum Axe
+    type: axe
+    material: diamond_axe
+    model: smprpg:orichalcum_axe
+    requirements: { woodcutting: 30 }
+    stats:
+      mining_power: 7
+      strength: 90
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1000
+      woodcutting_fortune: 80
+      lumbering: 1
+
+  orichalcum_hoe:
+    name: Orichalcum Hoe
+    type: hoe
+    material: diamond_hoe
+    model: smprpg:orichalcum_hoe
+    requirements: { farming: 30 }
+    stats:
+      strength: 20
+      mining_speed: 1000
+      farming_fortune: 80
+
+  orichalcum_shovel:
+    name: Orichalcum Shovel
+    type: shovel
+    material: diamond_shovel
+    model: smprpg:orichalcum_shovel
+    requirements: { mining: 30 }
+    stats:
+      mining_power: 7
+      strength: 29
+      mining_speed: 1000
+      attack_speed: { multiply: -0.75 }
+
+  orichalcum_sword:
+    name: Orichalcum Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:orichalcum_sword
+    requirements: { combat: 30 }
+    stats:
+      strength: 70
+      attack_speed: { multiply: -0.6 }
+
+  orichalcum_hatchet:
+    name: Orichalcum Hatchet
+    type: hatchet
+    material: diamond_axe
+    model: smprpg:orichalcum_hatchet
+    requirements: { woodcutting: 30, farming: 30 }
+    stats:
+      mining_power: 7
+      strength: 65
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 800
+      woodcutting_fortune: 64
+      farming_fortune: 64
+
+  orichalcum_bow:
+    name: Orichalcum Bow
+    type: bow
+    material: bow
+    requirements: { combat: 30 }
+    stats:
+      strength: 70
+
+  orichalcum_spear:
+    name: Orichalcum Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:orichalcum_spear
+    requirements: { combat: 30 }
+    stats:
+      strength: 35
+      attack_speed: { multiply: -0.85 }
+    spear:
+      delay: 11
+      damage_multiplier: 1.1
+      dismount_ticks: 80
+      dismount_speed: 12
+      knockback_ticks: 190
+      damage_ticks: 270
+
+  orichalcum_helmet:
+    name: Orichalcum Helmet
+    type: helmet
+    material: diamond_helmet
+    model: smprpg:orichalcum_helmet
+    worn_model: smprpg:orichalcum
+    durability: 800
+    requirements: { combat: 30 }
+    stats:
+      defense: 100
+      strength: { scale: 0.25 }
+
+  orichalcum_chestplate:
+    name: Orichalcum Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    model: smprpg:orichalcum_chestplate
+    worn_model: smprpg:orichalcum
+    requirements: { combat: 30 }
+    stats:
+      defense: 170
+      strength: { scale: 0.25 }
+
+  orichalcum_leggings:
+    name: Orichalcum Leggings
+    type: leggings
+    material: diamond_leggings
+    model: smprpg:orichalcum_leggings
+    worn_model: smprpg:orichalcum
+    durability: 1120
+    requirements: { combat: 30 }
+    stats:
+      defense: 130
+      strength: { scale: 0.25 }
+
+  orichalcum_boots:
+    name: Orichalcum Boots
+    type: boots
+    material: diamond_boots
+    model: smprpg:orichalcum_boots
+    worn_model: smprpg:orichalcum
+    durability: 640
+    requirements: { combat: 30 }
+    stats:
+      defense: 70
+      strength: { scale: 0.25 }

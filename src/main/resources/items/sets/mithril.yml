@@ -1,0 +1,142 @@
+defaults:
+  rarity: uncommon
+  power_rating: 13
+  durability: 448
+  repair_with: smprpg:mithril_ingot
+
+items:
+  mithril_pickaxe:
+    name: Mithril Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    requirements: { mining: 13 }
+    stats:
+      mining_power: 4
+      strength: 12
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 900
+      mining_fortune: 15
+
+  mithril_axe:
+    name: Mithril Axe
+    type: axe
+    material: diamond_axe
+    requirements: { woodcutting: 13 }
+    stats:
+      mining_power: 4
+      strength: 55
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 900
+      woodcutting_fortune: 15
+
+  mithril_hoe:
+    name: Mithril Hoe
+    type: hoe
+    material: diamond_hoe
+    requirements: { farming: 13 }
+    stats:
+      strength: 14
+      attack_speed: { multiply: -0.25 }
+      mining_speed: 900
+      farming_fortune: 15
+
+  mithril_shovel:
+    name: Mithril Shovel
+    type: shovel
+    material: diamond_shovel
+    requirements: { mining: 13 }
+    stats:
+      mining_power: 4
+      strength: 22
+      mining_speed: 900
+      attack_speed: { multiply: -0.75 }
+
+  mithril_sword:
+    name: Mithril Sword
+    type: sword
+    material: diamond_sword
+    requirements: { combat: 13 }
+    stats:
+      strength: 40
+      attack_speed: { multiply: -0.6 }
+
+  mithril_hatchet:
+    name: Mithril Hatchet
+    type: hatchet
+    material: diamond_axe
+    requirements: { woodcutting: 13, farming: 13 }
+    stats:
+      mining_power: 4
+      strength: 35
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 720
+      woodcutting_fortune: 12
+      farming_fortune: 12
+
+  mithril_bow:
+    name: Mithril Bow
+    type: bow
+    material: bow
+    requirements: { combat: 13 }
+    stats:
+      strength: 40
+
+  mithril_spear:
+    name: Mithril Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:mithril_spear
+    requirements: { combat: 13 }
+    stats:
+      strength: 20
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 10
+      damage_multiplier: 0.95
+      dismount_ticks: 60
+      dismount_speed: 9
+      knockback_ticks: 140
+      damage_ticks: 200
+
+  mithril_helmet:
+    name: Mithril Helmet
+    type: helmet
+    material: diamond_helmet
+    worn_model: minecraft:mithril
+    durability: 280
+    requirements: { combat: 13 }
+    stats:
+      defense: 45
+      intelligence: 20
+
+  mithril_chestplate:
+    name: Mithril Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    worn_model: minecraft:mithril
+    requirements: { combat: 13 }
+    stats:
+      defense: 75
+      intelligence: 20
+
+  mithril_leggings:
+    name: Mithril Leggings
+    type: leggings
+    material: diamond_leggings
+    worn_model: minecraft:mithril
+    durability: 392
+    requirements: { combat: 13 }
+    stats:
+      defense: 60
+      intelligence: 20
+
+  mithril_boots:
+    name: Mithril Boots
+    type: boots
+    material: diamond_boots
+    worn_model: minecraft:mithril
+    durability: 224
+    requirements: { combat: 13 }
+    stats:
+      defense: 30
+      intelligence: 20
