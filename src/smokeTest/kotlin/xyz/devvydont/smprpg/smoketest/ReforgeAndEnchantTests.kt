@@ -10,6 +10,7 @@ import xyz.devvydont.smprpg.enchantments.table.RuneType
 import xyz.devvydont.smprpg.enchantments.table.TableSurroundings
 import xyz.devvydont.smprpg.gui.enchantments.MenuEnchantingTable
 import xyz.devvydont.smprpg.gui.items.MenuReforge
+import xyz.devvydont.smprpg.items.ItemRarity
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.services.EconomyService
 import xyz.devvydont.smprpg.services.EnchantmentService
@@ -36,13 +37,15 @@ class ReforgeAndEnchantTests {
         val player = TestPlayer.fresh()
         openReforge(player, balance = 100_000.0)
         yield(MENU_TICKS)
+        val sword = player.menu.getItem(REFORGE_ITEM_SLOT)!!
+        expectEquals(ItemRarity.COMMON, ItemService.blueprint(sword).getRarity(sword), "the sword's rarity")
         for (round in 1..2) {
             val before = economy.getMoney(player.bukkit)
             val reforge = reforgeOf(player)
             player.leftClick(REFORGE_BUTTON_SLOT)
             yield(MENU_TICKS)
             val cost = before - economy.getMoney(player.bukkit)
-            expect(cost in 250L..50_000L) { "reforge $round cost $cost" }
+            expectEquals(COMMON_REFORGE_COST, cost, "the cost of reforge $round")
             expect(reforgeOf(player) != null && reforgeOf(player) != reforge) { "reforge $round didn't change the sword" }
             val lore = loreOf(player.menu.getItem(REFORGE_BUTTON_SLOT))
             expect("Previous reforge will be overwritten" in lore) { "the button wasn't updated after reforge $round" }
@@ -173,6 +176,7 @@ class ReforgeAndEnchantTests {
     private companion object {
         const val REFORGE_ITEM_SLOT = 13
         const val REFORGE_BUTTON_SLOT = 15
+        const val COMMON_REFORGE_COST = 250L
         const val SCROLL_SLOT = 10
         const val ENCHANTED_ITEM_SLOT = 13
         const val ENCHANT_BUTTON_SLOT = 16
