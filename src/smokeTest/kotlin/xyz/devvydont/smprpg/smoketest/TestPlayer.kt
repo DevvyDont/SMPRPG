@@ -7,6 +7,7 @@ import net.minecraft.network.Connection
 import net.minecraft.network.HashedStack
 import net.minecraft.network.protocol.PacketFlow
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket
 import net.minecraft.server.level.ClientInformation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.CommonListenerCookie
@@ -62,6 +63,9 @@ class TestPlayer private constructor(private val handle: ServerPlayer) {
         bukkit.setItemOnCursor(null)
         bukkit.inventory.clear()
     }
+
+    /** The server protects players from damage until their client reports that it has loaded the world. */
+    fun finishLoading() = handle.connection.handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket())
 
     private fun click(slot: Int, button: Int, input: ContainerInput) {
         val container = handle.containerMenu
