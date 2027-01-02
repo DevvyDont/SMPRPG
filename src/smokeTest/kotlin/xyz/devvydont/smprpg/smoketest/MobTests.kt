@@ -25,6 +25,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.MobType
+import xyz.devvydont.smprpg.entity.base.VanillaEntity
 import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationBrutal
 import xyz.devvydont.smprpg.entity.spawning.SpawnableEntity
 import xyz.devvydont.smprpg.items.CustomItemType
@@ -99,6 +100,7 @@ class MobTests {
             val mob = wrapper.entity as LivingEntity
             return when {
                 !service.isTracking(mob) -> "is not tracked"
+                wrapper.javaClass == VanillaEntity::class.java && mob.type !in WITHOUT_CLASS -> "does not use its own class"
                 percentageOf(mob) != FULL_PERCENTAGE -> "has ${percentageOf(mob)}% health"
                 wrapper.mobTypes.toSet().size != wrapper.mobTypes.size -> "has duplicate types ${wrapper.mobTypes}"
                 else -> null
@@ -320,6 +322,9 @@ class MobTests {
         fun maxHealthOf(mob: LivingEntity): AttributeInstance = mob.getAttribute(Attribute.MAX_HEALTH)!!
 
         fun percentageOf(mob: LivingEntity) = Math.round(mob.health / maxHealthOf(mob).value * FULL_PERCENTAGE).toInt()
+
+        /** Nobody has made a class for these yet, so they have no mob types or drops of ours. */
+        val WITHOUT_CLASS = setOf(EntityType.FROSTBITE, EntityType.GIANT, EntityType.SHULKER, EntityType.SULFUR_CUBE)
 
         const val UNUSUAL_LEVEL = 27
         const val FULL_PERCENTAGE = 100
