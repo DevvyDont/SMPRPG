@@ -73,6 +73,7 @@ Data & assets:
 - **`run/plugins/CraftEngine/cache/custom_block_states.json`** — tracked on purpose. Structure `.nbt` files store custom
   blocks as `craftengine:custom_<number>`, and CraftEngine assigns those numbers from this file. Never delete or regenerate
   it: every structure would silently generate with the wrong blocks. Save new structures on a server that uses this file.
+- **`docs/adding-content.md`** — how to add an item, block, mob or recipe.
 - **`docs/playtest-checklist.md`** — what still needs checking by a real player.
 - **`docs/roadmap.md`** and **`docs/audit.md`** — the plan for refactoring, and the known problems behind it. Update both as
   work lands.

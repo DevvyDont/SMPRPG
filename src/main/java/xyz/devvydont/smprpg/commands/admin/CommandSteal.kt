@@ -21,7 +21,7 @@ class CommandSteal : ICommand {
 
     override fun getRoot() : LiteralCommandNode<CommandSourceStack> {
         val root = Commands.literal("steal")
-            .requires { ctx -> ctx.sender.hasPermission("smprpg.commands.steal") }
+            .requires { ctx -> ctx.sender.hasPermission("smprpg.command.steal") }
             .then(
                 Commands.argument("player", ArgumentTypes.player())
                     .executes(this::executeSteal)

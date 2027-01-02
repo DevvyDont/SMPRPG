@@ -1,37 +1,42 @@
-﻿# Permissions
+# Permissions
 
-This document contains the various permissions that can be utilized in a permission plugin
-like LuckPerms. Server operators implicitly inherit any permissions that are checked against
-in the plugin.
+Use these with a permission plugin such as LuckPerms. Operators have all of them, except the ones under
+[Must be granted](#must-be-granted-even-to-operators). Commands that aren't listed are open to everyone, including `/peek` and
+`/wardrobe <player>`.
 
-### General
+## Commands
 
-`smprpg.receiveopmessages` - Having this permission means the player will receive messages regarding critical plugin information intended for server operators to see.
+| Permission | Allows |
+|---|---|
+| `smprpg.command.admin` | `/smprpg recipes reload` and `export` |
+| `smprpg.command.attribute` | `/attribute`: change custom attributes |
+| `smprpg.command.bazaar.reload` | `/bz reload`: load the bazaar item list again |
+| `smprpg.command.eco` | `/eco`: manage the economy |
+| `smprpg.command.enchant` | `/enchant` |
+| `smprpg.command.give` | `/give` with custom items |
+| `smprpg.command.market` | `/market`: turn the auction house or bazaar on and off |
+| `smprpg.command.reforge` | `/reforge` anywhere |
+| `smprpg.command.reforge.admin` | `/reforge <reforge>`: apply any reforge |
+| `smprpg.command.simulatefishing` | `/simulatefishing` |
+| `smprpg.command.skill.admin` | Change skill levels and experience with `/skill` |
+| `smprpg.command.steal` | `/steal`: **replaces** your inventory and ender chest with another player's, and empties theirs |
+| `smprpg.command.summon` | `/summon` with custom mobs |
 
-### Commands
+## Other
 
-`smprpg.command.reforge` - Allows usage of `/reforge` anywhere.
+| Permission | Allows |
+|---|---|
+| `smprpg.difficulty.ignorerestrictions` | Change difficulty at any time |
+| `smprpg.items.itemsweep` | Use the item that pulls in all nearby drops |
+| `smprpg.items.spawneditor.view` | Open the Spawner Editor Wand's menus |
+| `smprpg.items.spawneditor.modify` | Change spawners with it |
+| `smprpg.market.bypass` | Use the market while it is closed |
+| `smprpg.market.debug` | See demand numbers in the bazaar |
+| `smprpg.receiveopmessages` | Get plugin warnings meant for operators |
 
-`smprpg.command.reforge.admin` - Allows `/reforge` to take an argument to force apply a reforge to an item.
+## Must be granted, even to operators
 
-`smprpg.command.give` - Allows the usage of `/give`, which mimics vanilla's counterpart with the benefit of getting custom items.
-
-`smprpg.command.summon` - Allows the usage of `/summon`, which mimics vanilla's counterpart with the benefit of summoning custom entities.
-
-`smprpg.command.attribute` - Allows the usage of `/attribute`, which mimics vanilla's counterpart with the benefit of tweaking custom attributes.
-
-`smprpg.command.eco` - Allows the usage of `/eco`, where the server economy can be managed.
-
-`smprpg.command.skill.admin` - Allows manually modifying skill level/experience values using `/skill`.
-
-`smprpg.command.simulatefishing` - Allows the ability to simulate fishing rolls. This is considered an admin command.
-
-### GUIs
-
-`smprpg.difficulty.ignorerestrictions` - Allows difficulty to be changed with no restrictions.
-
-### Items
-
-`smprpg.items.spawneditor.view` - Allows a player to view GUIs related to spawner entities when using the "Spawner Editor Wand".
-
-`smprpg.items.spawneditor.modify` - Allows a player to make modifications to spawner entities.
+| Permission | Allows |
+|---|---|
+| `smprpg.storage.stackbypass` | Move storage items that are stuck inside a backpack |
+| `smprpg.wardrobe.admin` | Permanently wipe a player's wardrobe |

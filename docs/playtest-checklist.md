@@ -34,6 +34,10 @@ Fixing these changed how strong things are, or couldn't be checked by the smoke 
 - [ ] **Magic XP** from enchanting is higher for high levels and rare enchantments.
 - [ ] **Sounds** of custom wood and rune blocks can be heard.
 - [ ] **Enchanting table:** sneak and right-click with empty hands. Our menu should open.
+- [ ] **Loot chests** fill with loot, and a Luck bonus still helps.
+- [ ] **Slimes** hit you at a normal pace when you stand in them.
+- [ ] **Cutting board:** items show on it and can be cut and taken off.
+- [ ] **Illager Warlock** can't be hurt while it revives, then fights on.
 - [ ] **Explosions** in a WorldGuard region drop nothing. Lumbering doesn't chop logs inside one.
 
 ## World generation

@@ -45,7 +45,8 @@ Large refactors without tests would be guesswork.
       check is in the [playtest checklist](playtest-checklist.md).
 - [x] Delete unused code and files, `pom.xml`, and broken resource pack entries. What looks unused but stays is in the audit.
 - [x] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
-- [ ] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe".
+- [x] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe": see
+      [`adding-content.md`](adding-content.md).
 
 **Done when:** no M1 rows remain in the audit and only the `DamageModifier` warnings are left.
 
