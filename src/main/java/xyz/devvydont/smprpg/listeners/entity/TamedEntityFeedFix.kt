@@ -35,7 +35,7 @@ class TamedEntityFeedFix : Listener {
         val halfHeart = SMPRPG.getService(EntityService::class.java).getEntityInstance(living).halfHeartValue
         var healingAmount: Double = halfHeart * FOOD_HEALING_MULTIPLIER
         if (regen != null)
-            healingAmount *= (regen.getValue() / 100)
+            healingAmount *= (regen.value / 100)
         event.amount = healingAmount
     }
 

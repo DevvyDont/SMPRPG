@@ -131,7 +131,6 @@ class GameplayTests {
     private fun setLumbering(player: Player, extraLogs: Int) {
         val attribute = AttributeService.instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING)
         attribute.baseValue = extraLogs.toDouble()
-        attribute.save(player, AttributeWrapper.LUMBERING)
     }
 
     /** The test server starts with the recipe file of an older version, like a server that was updated. */

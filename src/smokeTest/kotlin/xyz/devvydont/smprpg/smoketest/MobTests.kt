@@ -1,5 +1,7 @@
 package xyz.devvydont.smprpg.smoketest
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.NamespacedKey
@@ -22,6 +24,7 @@ import org.bukkit.event.entity.EntityTargetLivingEntityEvent
 import org.bukkit.event.server.ServerCommandEvent
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.MobType
@@ -29,6 +32,7 @@ import xyz.devvydont.smprpg.entity.base.VanillaEntity
 import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationBrutal
 import xyz.devvydont.smprpg.entity.spawning.SpawnableEntity
 import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import java.util.UUID
@@ -49,12 +53,15 @@ class MobTests {
                 it.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
                 yield(SETTLING_TICKS)
                 expect(maxHealthOf(it).value > maxHealthOf(it).baseValue) { "the armor adds no health" }
+                expect((defenseOf(it) ?: 0.0) > 0.0) { "the armor adds no defense" }
             }
         },
         staysTheSame("a boss", level = null) { spawn(CustomEntityType.SHAMBLING_ABOMINATION_1, it) },
         staysTheSame("a pet whose owner is offline") { location ->
             spawn(EntityType.WOLF, location).also { (it as Wolf).owner = Bukkit.getOfflinePlayer(UUID.randomUUID()) }
         },
+        gearCountsAfterAChunkWasInactive(),
+        removedMobsHaveNoStats(),
         castleDwellersKeepTheirLooks(),
         moreMobsDoNotMeanMoreListeners(),
         mobsReactToTheirOwnEvents(),
@@ -158,6 +165,36 @@ class MobTests {
             reloaded.remove()
             expectEquals(before, after, "the mob")
         }
+
+    /** Minecraft only announces the gear of a mob when it is new or was loaded again. */
+    private fun gearCountsAfterAChunkWasInactive() = SmokeTest("armor still counts after a chunk was inactive") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        val bare = defenseOf(mob) ?: 0.0
+        mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
+        yield(SETTLING_TICKS)
+        val armored = defenseOf(mob) ?: 0.0
+        EntityRemoveFromWorldEvent(mob, mob.world).callEvent()
+        EntityAddToWorldEvent(mob, mob.world).callEvent()
+        val returned = defenseOf(mob)
+        mob.equipment!!.setChestplate(null)
+        yield(SETTLING_TICKS)
+        val bareAgain = defenseOf(mob)
+        mob.remove()
+        expect(armored > bare) { "the armor adds no defense" }
+        expectEquals(armored, returned, "the defense with armor")
+        expectEquals(bare, bareAgain, "the defense without armor")
+    }
+
+    private fun removedMobsHaveNoStats() = SmokeTest("stats of mobs are forgotten when they are removed") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
+        yield(SETTLING_TICKS)
+        val before = defenseOf(mob)
+        mob.remove()
+        yield(SETTLING_TICKS)
+        expect(before != null) { "the mob has no defense" }
+        expectEquals(null, defenseOf(mob), "the defense")
+    }
 
     private fun castleDwellersKeepTheirLooks() = SmokeTest("castle dwellers keep their profession and gear") {
         val dwellers = List(DWELLERS) { spawn(CustomEntityType.CASTLE_DWELLER, arena(RELOADING_CHUNK)) as ZombieVillager }
@@ -300,6 +337,7 @@ class MobTests {
         val healthPercentage: Int,
         val maxHealth: Double,
         val strength: Double?,
+        val defense: Double?,
     ) {
         companion object {
             fun of(mob: LivingEntity): Condition {
@@ -311,6 +349,7 @@ class MobTests {
                     percentageOf(mob),
                     maxHealthOf(mob).value,
                     mob.getAttribute(Attribute.ATTACK_DAMAGE)?.value,
+                    defenseOf(mob),
                 )
             }
         }
@@ -318,6 +357,8 @@ class MobTests {
 
     private companion object {
         val service: EntityService get() = SMPRPG.getService(EntityService::class.java)
+
+        fun defenseOf(mob: LivingEntity): Double? = AttributeService.instance.getAttribute(mob, AttributeWrapper.DEFENSE)?.value
 
         fun maxHealthOf(mob: LivingEntity): AttributeInstance = mob.getAttribute(Attribute.MAX_HEALTH)!!
 

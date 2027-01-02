@@ -150,12 +150,12 @@ class BlockDamage {
                 if (isEyesInWater(player)) tickInc *= instance.getOrCreateAttribute(
                     player,
                     AttributeWrapper.UNDERWATER_MINING
-                ).getValue()
+                ).value
 
                 if (!player.isSupportedByBlock) tickInc *= instance.getOrCreateAttribute(
                     player,
                     AttributeWrapper.AIRBORNE_MINING
-                ).getValue()
+                ).value
 
                 currentTicks = currentTicks + tickInc
             }
@@ -266,7 +266,6 @@ class BlockDamage {
         if (!item.containsEnchantment(EnchantmentService.MINERS_FERVOR.enchantment)) {
             val miningSpeedInst = instance.getOrCreateAttribute(player, AttributeWrapper.MINING_SPEED)
             miningSpeedInst.removeModifier(MinersFervorArtificeEnchantment.MODIFIER_KEY)
-            miningSpeedInst.save(player, AttributeWrapper.MINING_SPEED)
         }
 
         // Instant breaking if this block is flagged to instabreak with this tool classification
@@ -289,7 +288,7 @@ class BlockDamage {
         {
             if (correctTool) {
                 speedMultiplier -= 100.0 // Subtract our implicit 100 speed given for unarmed/non-tool options
-                speedMultiplier += instance.getOrCreateAttribute(player, AttributeWrapper.MINING_SPEED).getValue()
+                speedMultiplier += instance.getOrCreateAttribute(player, AttributeWrapper.MINING_SPEED).value
             }
         }
 
@@ -303,7 +302,7 @@ class BlockDamage {
         val hardness: Float
 
         // Failsafe, block is unbreakable if not properly defined.
-        val playerBp = instance.getOrCreateAttribute(player, AttributeWrapper.MINING_POWER).getValue()
+        val playerBp = instance.getOrCreateAttribute(player, AttributeWrapper.MINING_POWER).value
         if (playerBp >= entry.breakingPower && (correctTool || entry.softRequirement)) {
             hardness = entry.hardness
             if (hardness <= -1) return -1.0

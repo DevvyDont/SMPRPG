@@ -59,7 +59,7 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
 | Warlock spells aim using map position, and mix up degrees and radians | `IllagerWarlockSpellGoal.kt:306` | Traced | M6 |
-| Mana may reset when changing dimension | `LeveledPlayer.java` | Suspected | M2 |
+| Changing dimension resets mana to a fifth, because the player is set up again | `LeveledPlayer.java` | Checked | M2 |
 
 ## Access, crashes and cost
 
@@ -69,7 +69,6 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Renaming a mob breaks saved spawners that use it | `SpawnableEntity:77` | Traced | M6 |
 | Furnaces and campfires search every recipe each tick | `listeners/crafting/CustomFurnaceController.kt` | Traced | M5 |
 | Item data is fully rebuilt on every click, block break and hit | `services/ItemService.kt:1366` | Checked | M4 |
-| Every custom attribute read decodes the entity's whole attribute store | `services/AttributeService.kt:122` | Checked | M2 |
 | Mob deaths build every possible drop before rolling any | `services/DropsService.kt:576` | Checked | M5 |
 
 The cost of the slow paths hasn't been measured. Profile with spark before optimising beyond the fixes above.

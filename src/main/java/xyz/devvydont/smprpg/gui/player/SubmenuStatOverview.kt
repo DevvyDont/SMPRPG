@@ -55,7 +55,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
         var index = -1
         for (attribute in AttributeWrapper.entries) {
             if (attribute.Category == category) {
-                val attributeInstance = instance.getAttribute<LivingEntity>(this.target, attribute) ?: continue
+                val attributeInstance = instance.getAttribute(this.target, attribute) ?: continue
 
                 index = findNextEmpty(index)
                 if (index == -1) return
@@ -72,7 +72,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
 
     private fun generateItemDisplay(attribute: AttributeWrapper): ItemStack {
         val item = resolveAttributeDisplay(attribute)
-        val attributeInstance = instance.getAttribute<LivingEntity>(this.target, attribute)
+        val attributeInstance = instance.getAttribute(this.target, attribute)
 
         item.editMeta(Consumer editMeta@{ meta: ItemMeta ->
             val displayName = ComponentUtils.merge(
@@ -113,7 +113,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
                 )
             }
             lore.add(ComponentUtils.EMPTY)
-            val finalValue = attributeInstance.getValue()
+            val finalValue = attributeInstance.value
             // Breaking Power is colored by its tier so it matches how it's shown in item lore and popups.
             val finalColor = if (attribute == AttributeWrapper.MINING_POWER)
                 BreakingPowerFormatting.color(finalValue)
@@ -128,8 +128,8 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
 
             // Append Defense/EHP if def stat
             if (attribute == AttributeWrapper.DEFENSE) {
-                val hpAttr = instance.getAttribute<LivingEntity>(this.target, AttributeWrapper.HEALTH)
-                val hp = hpAttr?.getValue() ?: 0.0
+                val hpAttr = instance.getAttribute(this.target, AttributeWrapper.HEALTH)
+                val hp = hpAttr?.value ?: 0.0
                 val def = SMPRPG.getService(EntityService::class.java).getEntityInstance(this.target)
                     .defense
                 val ehp = calculateEffectiveHealth(hp, def.toDouble())
@@ -434,7 +434,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
         }
     }
 
-    private fun sortModifiers(modifiers: MutableCollection<AttributeModifier>): MutableCollection<AttributeModifier> {
+    private fun sortModifiers(modifiers: Collection<AttributeModifier>): MutableCollection<AttributeModifier> {
         val result = ArrayList<AttributeModifier>()
         result.addAll(
             modifiers.stream()

@@ -15,9 +15,9 @@ import io.papermc.paper.command.brigadier.argument.resolvers.selector.EntitySele
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.NamespacedKey
-import org.bukkit.attribute.Attributable
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.Entity
+import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.EquipmentSlotGroup
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.commands.ICommand
@@ -131,7 +131,7 @@ class CommandAttribute : ICommand {
 
         for (entity in entities) {
 
-            if (entity !is Attributable)
+            if (entity !is LivingEntity)
                 continue
 
             val wrapper = AttributeService.instance.getAttribute(entity, attribute)
@@ -154,7 +154,7 @@ class CommandAttribute : ICommand {
         var notPresent = 0
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -207,7 +207,7 @@ class CommandAttribute : ICommand {
 
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -219,7 +219,6 @@ class CommandAttribute : ICommand {
             }
 
             attribute.baseValue = value
-            attribute.save(entity, attributeType)
             success += 1
         }
 
@@ -251,7 +250,7 @@ class CommandAttribute : ICommand {
         var notPresent = 0
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -303,7 +302,7 @@ class CommandAttribute : ICommand {
 
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -315,7 +314,6 @@ class CommandAttribute : ICommand {
             }
 
             attribute.clearModifiers()
-            attribute.save(entity, attributeType)
             success += 1
         }
 
@@ -359,7 +357,7 @@ class CommandAttribute : ICommand {
         val modifier = AttributeModifier(key, amount, operation, EquipmentSlotGroup.ANY)
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -371,7 +369,6 @@ class CommandAttribute : ICommand {
             }
 
             attribute.addModifier(modifier)
-            attribute.save(entity, attributeType)
             success += 1
         }
 
@@ -412,7 +409,7 @@ class CommandAttribute : ICommand {
         val key =ctx.getArg<NamespacedKey>("key")
         for (entity in resolveEntitiesFromArgument(ctx)) {
 
-            if (entity !is Attributable) {
+            if (entity !is LivingEntity) {
                 invalidEntities += 1
                 continue
             }
@@ -424,7 +421,6 @@ class CommandAttribute : ICommand {
             }
 
             attribute.removeModifier(key)
-            attribute.save(entity, attributeType)
             success += 1
         }
 

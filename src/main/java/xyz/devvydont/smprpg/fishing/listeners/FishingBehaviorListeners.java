@@ -190,7 +190,6 @@ public class FishingBehaviorListeners implements Listener {
             if (event.getState().equals(PlayerFishEvent.State.CAUGHT_FISH))
                 event.setCancelled(true);
         }
-        rating.save(event.getPlayer(), AttributeWrapper.FISHING_RATING);
     }
 
     /**

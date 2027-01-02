@@ -395,12 +395,12 @@ class DropsService : IService, Listener {
     @EventHandler
     @Suppress("unused")
     private fun onConsiderLuckRollForGear(event: CustomItemDropRollEvent) {
-        val luck = instance.getAttribute<Player>(event.player, AttributeWrapper.LUCK)
+        val luck = instance.getAttribute(event.player, AttributeWrapper.LUCK)
 
         if (luck == null) return
 
         // Divide the luck in such a way that 100 luck means there's no effect.
-        val multiplier = luck.getValue() / 100.0
+        val multiplier = luck.value / 100.0
         event.chance = event.chance * multiplier
     }
 

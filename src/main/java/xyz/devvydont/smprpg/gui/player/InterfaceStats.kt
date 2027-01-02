@@ -158,8 +158,8 @@ class InterfaceStats : MenuBase {
             lore.add(ComponentUtils.EMPTY)
 
             val hpAttr =
-                instance.getAttribute<LivingEntity>(this.target, AttributeWrapper.HEALTH)
-            val hp = hpAttr?.getValue() ?: 0.0
+                instance.getAttribute(this.target, AttributeWrapper.HEALTH)
+            val hp = hpAttr?.value ?: 0.0
             val def = entity.defense
             val ehp = calculateEffectiveHealth(hp, def.toDouble())
 
@@ -167,13 +167,13 @@ class InterfaceStats : MenuBase {
                 // We can skip attributes we don't have
 
                 val attribute =
-                    instance.getAttribute<LivingEntity>(this.target, wrapper)
+                    instance.getAttribute(this.target, wrapper)
                 if (attribute == null) continue
 
                 // Skip an attribute if it isn't whitelisted to show up
                 if (!ATTRIBUTES_TO_SHOW.contains(wrapper)) continue
 
-                val attributeValue = attribute.getValue()
+                val attributeValue = attribute.value
 
                 var numberColor = NamedTextColor.DARK_GRAY
                 val baseAttributeValue = attribute.baseValue

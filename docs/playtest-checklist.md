@@ -75,6 +75,12 @@ Normal hits deal the same damage as before. These are different on purpose:
       no longer matters: a pet in the Nether used to be at least as strong as the mobs there.
 - [ ] **Changing a mob's level**, such as by taming it, keeps its share of health instead of healing it.
 
+## Changed by stats living in memory
+
+- [ ] **Stats after a reload:** note your stats in the stats menu, then die, go to the Nether and rejoin. After each one they
+      are the same with the same gear on, and taking gear off removes exactly its bonuses.
+- [ ] **Mana** starts at a fifth of your maximum when you join.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.
