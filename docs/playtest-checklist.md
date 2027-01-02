@@ -109,6 +109,12 @@ Try normal clicks, shift-clicks, right-clicks and dragging in each of these, the
 - [ ] **Selling and trash:** enchanted or reforged items still ask you to drag them in by hand.
 - [ ] **Enchant twice in a row** without closing the table. The button should update after each one.
 
+## Changed by moving reforging and enchanting out of their menus
+
+- [ ] **Reforge twice in a row.** The button should show your new balance each time. Items without stats say they can't be reforged.
+- [ ] **Enchant with the reagents missing,** then pick them up with the table still open. The button should unlock.
+- [ ] **Runes:** place some under the table and check that they show in the menu with the right effect.
+
 ## Changed by shared paging
 
 - [ ] **Page buttons** are now arrows with a page number in every list: the item browser, enchantments, reforges, fishing loot,

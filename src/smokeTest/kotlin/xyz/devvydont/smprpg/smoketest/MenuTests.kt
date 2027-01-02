@@ -208,8 +208,6 @@ class MenuTests {
         }
     }
 
-    private fun plainName(item: ItemStack): String = PlainTextComponentSerializer.plainText().serialize(item.effectiveName())
-
     private companion object {
         const val FIRST_CONTENT_SLOT = 10
         const val PREVIOUS_PAGE_SLOT = 45
@@ -232,3 +230,7 @@ const val MENU_TICKS = 5L
 
 /** An item as it looks once the plugin has processed it, so that it stacks with items from players. */
 fun item(material: Material, amount: Int = 1): ItemStack = ItemService.generate(material).asQuantity(amount)
+
+fun plainName(item: ItemStack): String = PlainTextComponentSerializer.plainText().serialize(item.effectiveName())
+
+fun loreOf(item: ItemStack?): String = item?.lore().orEmpty().joinToString(" | ") { PlainTextComponentSerializer.plainText().serialize(it) }

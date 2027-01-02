@@ -84,13 +84,14 @@ class EconomyService : IService {
      * As a consequence of this, an online player is required so that we can send them a message.
      *
      *
-     * This method also assumes that the player already has enough money, and this method may behave unexpectedly if
-     * the process of checking for sufficient funds is skipped.
      * @param player The player to take money from.
      * @param cost The amount of money to take from the player.
+     * @return true if successful. Otherwise, the balance doesn't change and no message is sent.
      */
-    fun spendMoney(player: Player, cost: Long) {
-        this.takeMoney(player, cost.toDouble())
+    fun spendMoney(player: Player, cost: Long): Boolean {
+        if (!this.takeMoney(player, cost.toDouble()))
+            return false
+
         player.sendMessage(
             ComponentUtils.merge(
                 ComponentUtils.create(formatMoney(cost), NamedTextColor.GOLD),
@@ -98,6 +99,7 @@ class EconomyService : IService {
                 ComponentUtils.create(formatMoney(getMoney(player)), NamedTextColor.GOLD)
             )
         )
+        return true
     }
 
     /**
