@@ -56,6 +56,7 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | The cutting board ignores a recipe's required tool | `block/entity` | Traced | M3 |
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
+| Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
 | Warlock spells aim using map position, and mix up degrees and radians | `IllagerWarlockSpellGoal.kt:306` | Traced | M6 |
 | Mana may reset when changing dimension | `LeveledPlayer.java` | Suspected | M2 |

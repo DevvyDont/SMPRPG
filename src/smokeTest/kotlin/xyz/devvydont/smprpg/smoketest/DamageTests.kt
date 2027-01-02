@@ -224,10 +224,9 @@ class DamageTests {
         return attacker
     }
 
+    /** Without vanilla's random extras. Taking a weapon away later leaves its strength behind until the next tick. */
     private fun zombie(): Zombie {
-        val zombie = Bukkit.getWorlds().first().spawn(spawnPoint(), Zombie::class.java)
-        zombie.setAdult()
-        zombie.equipment.clear()
+        val zombie = Bukkit.getWorlds().first().spawn(spawnPoint(), Zombie::class.java, false) {}
         Bukkit.getScheduler().runTask(SMPRPG.plugin, Runnable { zombie.remove() })
         return zombie
     }

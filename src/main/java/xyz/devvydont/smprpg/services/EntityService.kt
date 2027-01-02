@@ -270,7 +270,7 @@ class EntityService : IService, Listener {
         try {
             return handler.getConstructor(entityClass).newInstance(entity)
         } catch (exception: ReflectiveOperationException) {
-            plugin.logger.log(Level.SEVERE, "${handler.name} needs a working constructor that takes a $entityClass", exception)
+            plugin.logger.log(Level.SEVERE, "${handler.name} needs a working constructor that takes a ${entityClass?.name}", exception)
             return VanillaEntity(entity)
         }
     }
