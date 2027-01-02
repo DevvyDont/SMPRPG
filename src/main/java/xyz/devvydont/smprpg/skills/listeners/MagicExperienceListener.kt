@@ -7,7 +7,6 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.enchantment.EnchantItemEvent
 import org.bukkit.event.inventory.BrewEvent
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
@@ -20,7 +19,6 @@ import org.bukkit.inventory.meta.PotionMeta
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.potion.PotionType
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.events.CustomEnchantItemEvent
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent.ExperienceSource
@@ -30,14 +28,9 @@ import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import java.util.function.Consumer
-import kotlin.math.max
 
 class MagicExperienceListener : Listener {
     private val experienceStowKey = NamespacedKey("smprpg", "stowed_exp")
-
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
 
     private fun isBrewingOutputSlot(slot: Int): Boolean {
         return slot <= BREWING_OUTPUT_RIGHT && slot >= BREWING_OUTPUT_LEFT
@@ -241,7 +234,6 @@ class MagicExperienceListener : Listener {
         val player = SMPRPG.getService(EntityService::class.java).getPlayerInstance(event.getPlayer())
         player.magicSkill.addExperience(1, ExperienceSource.XP)
     }
-
 
     companion object {
         const val BREWING_OUTPUT_LEFT: Int = 0

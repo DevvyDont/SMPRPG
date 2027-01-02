@@ -20,6 +20,7 @@ import xyz.devvydont.smprpg.attribute.*
 import xyz.devvydont.smprpg.attribute.listeners.AttributeApplyListener
 import xyz.devvydont.smprpg.events.CustomAttributeContainerUpdatedEvent
 import java.util.function.Consumer
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
 /**
  * Used as an internal API in order to manage and unify vanilla minecraft attributes and our custom defined attributes.
@@ -29,13 +30,9 @@ import java.util.function.Consumer
  * - Assist with showing attribute information to players
  */
 class AttributeService : IService, Listener {
-    @Throws(RuntimeException::class)
-    override fun setup() {
+    override fun setup(lifecycle: Lifecycle) {
         // Listener to apply/remove custom attributes.
-        plugin.server.pluginManager.registerEvents(AttributeApplyListener(), plugin)
-    }
-
-    override fun cleanup() {
+        lifecycle.listen(AttributeApplyListener())
     }
 
     /**

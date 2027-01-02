@@ -66,6 +66,7 @@ import xyz.devvydont.smprpg.items.blueprints.vanilla.*
 import xyz.devvydont.smprpg.items.interfaces.*
 import xyz.devvydont.smprpg.items.listeners.*
 import xyz.devvydont.smprpg.items.tools.drills.FuelTankBlueprint
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.listeners.crafting.CustomItemFurnacePreventions
 import xyz.devvydont.smprpg.reforge.ReforgeBase
 import xyz.devvydont.smprpg.reforge.ReforgeType
@@ -77,11 +78,9 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import xyz.devvydont.smprpg.util.items.AbilityUtil
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.lang.reflect.InvocationTargetException
 import java.util.*
-import kotlin.collections.iterator
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -91,33 +90,19 @@ class ItemService : IService, Listener {
     val itemTypeKey: NamespacedKey = NamespacedKey("smprpg", "item-type")
     val reforgeTypeKey: NamespacedKey = NamespacedKey("smprpg", "reforge")
 
-    private val vanillaBlueprintResolver: MutableMap<Material, VanillaItemBlueprint> = HashMap<Material, VanillaItemBlueprint>()
+    private val vanillaBlueprintResolver: MutableMap<Material, VanillaItemBlueprint> = LinkedHashMap()
 
-    private val blueprints: MutableMap<CustomItemType, SMPItemBlueprint> = HashMap<CustomItemType, SMPItemBlueprint>()
+    private val blueprints: MutableMap<CustomItemType, SMPItemBlueprint> = LinkedHashMap()
     private val keyMappings: MutableMap<String, CustomItemType> = HashMap<String, CustomItemType>()
     private val reforges: MutableMap<String, ReforgeBase> = HashMap<String, ReforgeBase>()
     private val registeredRecipes: MutableList<Recipe> = ArrayList<Recipe>()
-    private val listeners = ArrayList<ToggleableListener>()
     private val materialToRecipeUnlocks: MutableMap<Material, MutableList<NamespacedKey>> =
         HashMap<Material, MutableList<NamespacedKey>>()
     private val customItemToRecipeUnlocks: MutableMap<CustomItemType, MutableList<NamespacedKey>> =
         HashMap<CustomItemType, MutableList<NamespacedKey>>()
 
-    init {
-        listeners.add(ShieldBlockingListener())
-        listeners.add(ExperienceBottleListener())
-        listeners.add(BackpackInteractionListener())
-        listeners.add(AbilityCastingListener())
-        listeners.add(CustomItemFurnacePreventions())
-        listeners.add(VelocitySensitiveItemListener())
-        listeners.add(TomeInteractionListener())
-        listeners.add(WalletListener())
-        listeners.add(PocketCompressorListener())
-    }
-
-    @Throws(RuntimeException::class)
-    override fun setup() {
-        registerReforges()
+    override fun setup(lifecycle: Lifecycle) {
+        registerReforges(lifecycle)
 
         val plugin = SMPRPG.plugin
         plugin.logger.info(String.format("Successfully registered %d reforges", reforges.size))
@@ -134,22 +119,27 @@ class ItemService : IService, Listener {
         // Crafting and compression recipes are registered from the data-driven registry by RecipeService.
         Bukkit.updateRecipes()
 
-        // Make the listeners start working.
-        for (listener in listeners) listener.start()
+        vanillaBlueprintResolver.values.forEach(lifecycle::listenIfNeeded)
+        blueprints.values.forEach(lifecycle::listenIfNeeded)
+        lifecycle.listen(
+            ShieldBlockingListener(),
+            ExperienceBottleListener(),
+            BackpackInteractionListener(),
+            AbilityCastingListener(),
+            CustomItemFurnacePreventions(),
+            VelocitySensitiveItemListener(),
+            TomeInteractionListener(),
+            WalletListener(),
+            PocketCompressorListener(),
+        )
+        lifecycle.onClose { unregisterRecipes() }
     }
 
-    override fun cleanup() {
-        val plugin = SMPRPG.plugin
-        plugin.logger.info("Cleaning up ItemService")
-
-        // Unregister all recipes that were registered during setup (craftable, compression, netherite, etc.).
+    private fun unregisterRecipes() {
         for (recipe in registeredRecipes) {
             val key = (recipe as? Keyed)?.key()?.asString()?.let(NamespacedKey::fromString) ?: continue
-            plugin.server.removeRecipe(key)
+            SMPRPG.plugin.server.removeRecipe(key)
         }
-
-        // Make the listeners stop functioning.
-        for (listener in listeners) listener.stop()
     }
 
     /**
@@ -394,11 +384,10 @@ class ItemService : IService, Listener {
         }, 1L)
     }
 
-    private fun registerReforges() {
-        val plugin = SMPRPG.plugin
+    private fun registerReforges(lifecycle: Lifecycle) {
         for (reforgeType in ReforgeType.entries) {
             val handler: ReforgeBase = reforgeType.createHandler()
-            if (handler is Listener) plugin.server.pluginManager.registerEvents(handler as Listener, plugin)
+            lifecycle.listenIfNeeded(handler)
             reforges.put(reforgeType.key(), handler)
         }
     }
@@ -430,7 +419,6 @@ class ItemService : IService, Listener {
         }
 
         vanillaBlueprintResolver.put(material, instance)
-        if (instance is Listener) plugin.server.pluginManager.registerEvents(instance, plugin)
         return instance
     }
 
@@ -603,9 +591,6 @@ class ItemService : IService, Listener {
 
         blueprints[blueprint.customItemType] = blueprint
         keyMappings[blueprint.customItemType.key] = blueprint.customItemType
-
-        // If this blueprint needs to hook into events register them.
-        if (blueprint is Listener) plugin.server.pluginManager.registerEvents(blueprint, plugin)
     }
 
     /**
@@ -946,7 +931,6 @@ class ItemService : IService, Listener {
 
         // The lore that we are going to return at the end.
         val lore: MutableList<Component?> = ArrayList<Component?>()
-
 
         // Check for stats that the item will apply if equipped.
         if (blueprint is IAttributeItem) {
@@ -1757,7 +1741,6 @@ class ItemService : IService, Listener {
         discoverRecipesForItem(event.whoClicked as Player, event.getCurrentItem()!!)
     }
 
-
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     @Suppress("unused")
     private fun onPickupItem(event: PlayerAttemptPickupItemEvent) {
@@ -1995,5 +1978,4 @@ class ItemService : IService, Listener {
         }
     }
 }
-
 

@@ -12,11 +12,11 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.Trident
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityShootBowEvent
 import org.bukkit.event.entity.ProjectileLaunchEvent
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 private val PROJECTILE_DAMAGE_KEY = NamespacedKey("smprpg", "projectile_damage")
 private const val DEFAULT_PROJECTILE_DAMAGE = 5.0
@@ -27,7 +27,7 @@ var Entity.projectileDamage: Double
     set(damage) = persistentDataContainer.set(PROJECTILE_DAMAGE_KEY, PersistentDataType.DOUBLE, damage)
 
 /** Gives projectiles the strength their shooter had when they shot them. */
-class ProjectileDamageListener : ToggleableListener() {
+class ProjectileDamageListener : Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     @Suppress("unused")

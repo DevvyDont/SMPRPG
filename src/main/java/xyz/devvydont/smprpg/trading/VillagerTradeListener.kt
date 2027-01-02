@@ -6,12 +6,12 @@ import org.bukkit.NamespacedKey
 import org.bukkit.entity.Villager
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.VillagerAcquireTradeEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.inventory.MerchantRecipe
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.util.UUID
 
 /**
@@ -23,7 +23,7 @@ import java.util.UUID
  * Vanilla fires nothing at all when its picks turn out invalid, such as gear that failed to enchant. Villagers remember
  * the last level we rolled for, so a missed level is caught up on when a player talks to them.
  */
-class VillagerTradeListener : ToggleableListener() {
+class VillagerTradeListener : Listener {
 
     private data class LevelUp(val villager: UUID, val level: Int, val tick: Int)
 

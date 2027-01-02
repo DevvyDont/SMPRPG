@@ -52,8 +52,9 @@ Large refactors without tests would be guesswork.
 
 ## M2. Core foundations
 
-- [ ] **Lifecycle.** One owner for services, listeners and timers, with explicit dependencies and cleanup in reverse order. Replaces
-      `ToggleableListener`, self-registering listeners and most static `getService` calls.
+- [x] **Lifecycle.** Each service owns its listeners and timers through a `Lifecycle`, which stops them in reverse order. See
+      the architecture section of `AGENTS.md`. About 440 static `getService` calls remain, mostly in items, mobs and menus. They
+      go away as M3, M4 and M6 rebuild that content, so they aren't worth converting on their own.
 - [x] **Damage pipeline.** One pure calculation with named stages, connected to Bukkit in one place. See
       [`adding-content.md`](adding-content.md#damage). The power rating stage arrives with the rebalance, as one more `DamageStage`.
 - [ ] **Power rating numbers.** Confirm the numbers in [`power-rating.md`](power-rating.md) with the calculator. The

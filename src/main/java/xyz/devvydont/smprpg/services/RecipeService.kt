@@ -20,7 +20,6 @@ import org.bukkit.inventory.FurnaceRecipe
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.Recipe
 import org.bukkit.inventory.RecipeChoice
-import org.bukkit.inventory.RecipeChoice.ExactChoice
 import org.bukkit.inventory.RecipeChoice.MaterialChoice
 import org.bukkit.inventory.ShapedRecipe
 import org.bukkit.inventory.ShapelessRecipe
@@ -32,9 +31,9 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.IRecipeDependentMenu
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.gui.items.search.ItemBrowserCache
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemRarity
 import xyz.devvydont.smprpg.items.blueprints.fishing.FishBlueprint
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.listeners.crafting.CustomCampfireController
 import xyz.devvydont.smprpg.listeners.crafting.CustomFurnaceController
 import net.momirealms.craftengine.core.util.Key
@@ -62,18 +61,14 @@ import xyz.devvydont.smprpg.recipe.core.ShapelessRecipe as CoreShapelessRecipe
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.io.File
 import java.util.jar.JarFile
 import kotlin.math.min
-
 
 /**
  * Handles all recipe logic on the server. This includes crafting, smelting, etc.
  */
 class RecipeService : IService, Listener {
-    private val listeners: MutableList<ToggleableListener> = ArrayList()
-
     /**
      * The unified, data-driven recipe registry built from the recipe YAML files. Rebuilt and swapped
      * atomically on [reload]. Nothing consumes this yet — station drivers are migrated onto it incrementally.
@@ -102,20 +97,15 @@ class RecipeService : IService, Listener {
     /** Whether a batched reload is currently running. */
     fun isReloading(): Boolean = reloadTask != null
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
-
+    override fun setup(lifecycle: Lifecycle) {
         saveDefaultRecipes()
         registry = RecipeLoader.load()
         registerCompressionRecipes()
         registerCraftingRecipes()
         Bukkit.updateRecipes()
 
-        // Start listeners.
-        listeners.add(CustomFurnaceController())
-        listeners.add(CustomCampfireController())
-        for (listener in listeners)
-            listener.start()
+        lifecycle.listen(CustomFurnaceController(), CustomCampfireController())
+        lifecycle.onClose { cancelReload() }
     }
 
     /**
@@ -398,12 +388,10 @@ class RecipeService : IService, Listener {
     private fun hash(contents: ByteArray): String =
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(contents))
 
-    override fun cleanup() {
+    private fun cancelReload() {
         reloadTask?.cancel()
         reloadTask = null
         reloadQueue.clear()
-        for (listener in listeners)
-            listener.stop()
     }
 
     /**
@@ -736,6 +724,5 @@ class RecipeService : IService, Listener {
             return display
         }
     }
-
 
 }

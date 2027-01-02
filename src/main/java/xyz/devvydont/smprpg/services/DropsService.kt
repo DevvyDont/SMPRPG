@@ -23,7 +23,6 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.persistence.PersistentDataHolder
 import org.bukkit.persistence.PersistentDataType
-import org.bukkit.scheduler.BukkitRunnable
 import org.bukkit.scoreboard.Team
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
@@ -34,6 +33,7 @@ import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.events.CustomChancedItemDropSuccessEvent
 import xyz.devvydont.smprpg.events.CustomItemDropRollEvent
 import xyz.devvydont.smprpg.items.ItemRarity
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.util.crafting.ItemUtil
@@ -69,7 +69,6 @@ class DropsService : IService, Listener {
 
     // A list of drop announcements. We don't want to announce all drops at once.
     private val dropAnnouncementQueue: MutableList<Runnable> = ArrayList<Runnable>()
-    private var dropAnnouncementTask: BukkitRunnable? = null
 
     // The owner tag for a drop, drops cannot be picked up by players unless they own it
     val itemOwnerKey: NamespacedKey
@@ -82,12 +81,6 @@ class DropsService : IService, Listener {
     private val dropExpireKey: NamespacedKey
 
     private val itemsToUpdateQueue = ArrayDeque<Item>()
-
-    // A task that cleans up items.
-    private var itemCleanupTask: BukkitRunnable? = null
-
-    // A task that runs every second to check if an item should expire or not.
-    private var itemTimerTask: BukkitRunnable? = null
 
     init {
         val plugin = plugin
@@ -298,88 +291,58 @@ class DropsService : IService, Listener {
         return (seconds / 3600).toString() + "h"
     }
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
-        val plugin = plugin
-
+    override fun setup(lifecycle: Lifecycle) {
         // Make a task that will gradually pop off drop announcements in the drop queue.
-        dropAnnouncementTask = object : BukkitRunnable() {
-            override fun run() {
-                // Is there an announcement in queue?
-                if (dropAnnouncementQueue.isEmpty())
-                    return
-
-                // Pop off the next item and run it.
-                val task: Runnable = dropAnnouncementQueue.first()
-                task.run()
-                dropAnnouncementQueue.removeFirst()
-            }
-        }
-        dropAnnouncementTask!!.runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, TickTime.HALF_SECOND)
+        lifecycle.every(TickTime.HALF_SECOND) { announceNextDrop() }
 
         // Updates the nametags of items that the timer below has queued, spread over several ticks.
-        itemCleanupTask = object : BukkitRunnable() {
-            override fun run() {
-                repeat(min(itemsToUpdateQueue.size, MAX_ITEM_UPDATES_PER_TICK)) {
-                    val item = itemsToUpdateQueue.removeFirst()
-
-                    // Common items don't display a tag.
-                    if (blueprint(item.itemStack).getRarity(item.itemStack) == ItemRarity.COMMON) {
-                        item.isCustomNameVisible = false
-                        return@repeat
-                    }
-
-                    val itemName = generateItemName(item)
-                    item.customName(itemName)
-                }
-            }
-        }
-        itemCleanupTask!!.runTaskTimer(SMPRPG.plugin, 0, TickTime.TICK)
-
-        // Make a task that will slowly decrement items on the ground so they despawn eventually.
-        itemTimerTask = object : BukkitRunnable() {
-            override fun run() {
-                val now = System.currentTimeMillis()
-
-                // We are about to refresh the queue so clear it.
-                itemsToUpdateQueue.clear()
-
-                // Loop through every item loaded on the server currently.
-                for (item in allLoadedItems) {
-                    // If this item doesn't have the expiry tag, we can't do anything with it
-
-                    if (!hasExpiryTimestamp(item)) continue
-
-                    // This item has an expiry time, see if it has expired, if it has then removed it
-                    val expiresAt = getExpiryTimestamp(item)
-                    if (expiresAt < now) {
-                        item.remove()
-                        continue
-                    }
-                    itemsToUpdateQueue.add(item)
-                }
-            }
-        }
-
-        itemTimerTask!!.runTaskTimer(plugin, 0, TickTime.seconds(1))
-
-        VoidProtectionTask().runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, TickTime.TICK)
+        lifecycle.every(TickTime.TICK) { updateItemNames() }
+        lifecycle.every(TickTime.seconds(1)) { removeExpiredItems() }
+        lifecycle.every(TickTime.TICK, action = VoidProtectionTask())
     }
 
-    override fun cleanup() {
+    private fun announceNextDrop() {
+        val announcement = dropAnnouncementQueue.firstOrNull()
+            ?: return
+        announcement.run()
+        dropAnnouncementQueue.removeFirst()
+    }
 
-        if (itemTimerTask != null)
-            itemTimerTask!!.cancel()
+    private fun updateItemNames() {
+        repeat(min(itemsToUpdateQueue.size, MAX_ITEM_UPDATES_PER_TICK)) {
+            val item = itemsToUpdateQueue.removeFirst()
 
-        if (dropAnnouncementTask != null)
-            dropAnnouncementTask!!.cancel()
+            // Common items don't display a tag.
+            if (blueprint(item.itemStack).getRarity(item.itemStack) == ItemRarity.COMMON) {
+                item.isCustomNameVisible = false
+                return@repeat
+            }
 
-        if (itemCleanupTask != null)
-            itemCleanupTask!!.cancel()
+            val itemName = generateItemName(item)
+            item.customName(itemName)
+        }
+    }
 
-        itemTimerTask = null
-        dropAnnouncementTask = null
-        itemCleanupTask = null
+    private fun removeExpiredItems() {
+        val now = System.currentTimeMillis()
+
+        // We are about to refresh the queue so clear it.
+        itemsToUpdateQueue.clear()
+
+        // Loop through every item loaded on the server currently.
+        for (item in allLoadedItems) {
+            // If this item doesn't have the expiry tag, we can't do anything with it
+
+            if (!hasExpiryTimestamp(item)) continue
+
+            // This item has an expiry time, see if it has expired, if it has then removed it
+            val expiresAt = getExpiryTimestamp(item)
+            if (expiresAt < now) {
+                item.remove()
+                continue
+            }
+            itemsToUpdateQueue.add(item)
+        }
     }
 
     /**

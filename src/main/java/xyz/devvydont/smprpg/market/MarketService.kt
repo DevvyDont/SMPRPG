@@ -7,8 +7,8 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
-import org.bukkit.scheduler.BukkitRunnable
 import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.market.auction.AuctionManager
 import xyz.devvydont.smprpg.market.bazaar.BazaarManager
 import xyz.devvydont.smprpg.market.storage.MarketDataStore
@@ -25,51 +25,25 @@ class MarketService : IService, Listener {
         private set
 
     private lateinit var dataStore: MarketDataStore
-    private var autoSaveTask: BukkitRunnable? = null
-    private var expiryCheckTask: BukkitRunnable? = null
 
-    override fun setup() {
-        val plugin = SMPRPG.plugin
-
-        dataStore = MarketDataStore(plugin.dataFolder)
+    override fun setup(lifecycle: Lifecycle) {
+        dataStore = MarketDataStore(SMPRPG.plugin.dataFolder)
         dataStore.load()
 
         auctionManager = AuctionManager(dataStore)
         bazaarManager = BazaarManager(dataStore)
         bazaarManager.initializeDefaults()
 
-        autoSaveTask = object : BukkitRunnable() {
-            override fun run() {
-                bazaarManager.persistStock()
-                dataStore.save()
-            }
-        }
-        autoSaveTask!!.runTaskTimer(
-            plugin,
-            TickTime.minutes(MarketConstants.AUTO_SAVE_INTERVAL_MINUTES),
-            TickTime.minutes(MarketConstants.AUTO_SAVE_INTERVAL_MINUTES)
-        )
-
-        expiryCheckTask = object : BukkitRunnable() {
-            override fun run() {
-                auctionManager.processExpiredAuctions()
-            }
-        }
-        expiryCheckTask!!.runTaskTimer(
-            plugin,
-            TickTime.minutes(MarketConstants.AUCTION_EXPIRY_CHECK_INTERVAL_MINUTES),
-            TickTime.minutes(MarketConstants.AUCTION_EXPIRY_CHECK_INTERVAL_MINUTES)
-        )
-
-        plugin.logger.info("Market service initialized")
+        lifecycle.onClose { save() }
+        val saveInterval = TickTime.minutes(MarketConstants.AUTO_SAVE_INTERVAL_MINUTES)
+        lifecycle.every(saveInterval, saveInterval) { save() }
+        val expiryInterval = TickTime.minutes(MarketConstants.AUCTION_EXPIRY_CHECK_INTERVAL_MINUTES)
+        lifecycle.every(expiryInterval, expiryInterval) { auctionManager.processExpiredAuctions() }
     }
 
-    override fun cleanup() {
-        autoSaveTask?.cancel()
-        expiryCheckTask?.cancel()
+    private fun save() {
         bazaarManager.persistStock()
         dataStore.save()
-        SMPRPG.plugin.logger.info("Market service cleaned up")
     }
 
     // ── Admin enable/disable toggles ────────────────────────────────────

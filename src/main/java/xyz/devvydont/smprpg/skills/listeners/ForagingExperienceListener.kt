@@ -1,7 +1,6 @@
 package xyz.devvydont.smprpg.skills.listeners
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
-import net.momirealms.craftengine.core.util.Key
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.event.EventHandler
@@ -10,7 +9,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.services.EntityService
@@ -18,10 +16,6 @@ import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 
 class ForagingExperienceListener : Listener {
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
-
     /**
      * When a player places a block, we need to mark that block as unable to be farmed for experience
      */

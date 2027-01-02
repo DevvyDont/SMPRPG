@@ -9,6 +9,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
@@ -20,7 +21,6 @@ import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.services.AttributeService;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 import xyz.devvydont.smprpg.util.time.TickTime;
 
@@ -39,7 +39,7 @@ import java.util.UUID;
  * {@link org.bukkit.event.player.PlayerFishEvent} events manually. Doing it this way will make sure our plugin
  * (and any other ones in fact!) will react to fishing events as if vanilla Minecraft supported lava fishing.
  */
-public class FishingBehaviorListeners extends ToggleableListener {
+public class FishingBehaviorListeners implements Listener {
 
     /**
      * Maps fishing hook entity UUIDs to fishing hook behavior tasks. Used so we can track fishing hook events.

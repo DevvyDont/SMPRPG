@@ -33,8 +33,8 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 2. **Menus allow normal clicks unless told otherwise.** Double-clicks, drags and offhand swaps are now blocked for every menu,
    but each one must still remember to block clicks on its own buttons and to return items.
 3. **Damage had no single path.** Fixed in M2: see [`adding-content.md`](adding-content.md#damage).
-4. **Nothing owns startup and cleanup.** There are at least five ways to register a listener. Some listeners are never
-   removed.
+4. **Nothing owned startup and cleanup.** Fixed in M2 with `Lifecycle`. Mobs still register a listener each, which the
+   entity work in M2 replaces.
 5. **Loading a mob is treated like spawning it.** Every chunk load heals it, and resets custom mobs to their default level.
 
 ## Item and money bugs

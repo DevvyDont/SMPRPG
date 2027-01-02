@@ -3,12 +3,12 @@ package xyz.devvydont.smprpg.listeners.debug
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.events.skills.SkillExperiencePostGainEvent
 import xyz.devvydont.smprpg.skills.SkillGlobals.getCumulativeExperienceForLevel
 import xyz.devvydont.smprpg.skills.SkillGlobals.maxSkillLevel
 import xyz.devvydont.smprpg.skills.SkillGlobals.totalExperienceCap
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.text.DecimalFormat
 import kotlin.math.min
 
@@ -16,7 +16,7 @@ import kotlin.math.min
  * Listeners intended to be used for debugging. Very useful to make sure certain game functions
  * are working correctly.
  */
-class DebuggingListeners : ToggleableListener() {
+class DebuggingListeners : Listener {
     /**
      * A useful chat function that tells you how much experience you earned, the source, how many
      * more of that exact instance you need to level up, and how many you need to max. This is meant

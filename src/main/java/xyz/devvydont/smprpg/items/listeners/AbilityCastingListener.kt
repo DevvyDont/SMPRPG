@@ -7,6 +7,7 @@ import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerInteractEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.AbilityContext
@@ -19,12 +20,11 @@ import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Implements the logic that lets items cast abilities.
  */
-class AbilityCastingListener : ToggleableListener() {
+class AbilityCastingListener : Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     private fun __onInteractWithItem(event: PlayerInteractEvent) {
         // Retrieve the item involved with the interaction. Do nothing if it doesn't exist.

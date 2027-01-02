@@ -9,6 +9,7 @@ import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Item
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockDropItemEvent
 import org.bukkit.event.entity.EntityExplodeEvent
 import xyz.devvydont.smprpg.SMPRPG
@@ -20,12 +21,11 @@ import xyz.devvydont.smprpg.services.DropsService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.skills.listeners.FarmingExperienceListener
 import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 import java.util.function.Consumer
 import kotlin.math.floor
 
-class BlockLootOverrideListener : ToggleableListener() {
+class BlockLootOverrideListener : Listener {
     /**
      * Using an item type, try to guess which fortune stat is desired to be use when an override isn't set.
      * For example, if we are using a pickaxe it's safe to assume we want to use mining fortune.

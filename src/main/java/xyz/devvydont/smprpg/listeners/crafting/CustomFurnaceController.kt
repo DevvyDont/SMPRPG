@@ -16,12 +16,13 @@ import org.bukkit.event.world.ChunkLoadEvent
 import org.bukkit.event.world.ChunkUnloadEvent
 import org.bukkit.inventory.FurnaceInventory
 import org.bukkit.inventory.ItemStack
-import org.bukkit.scheduler.BukkitTask
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket
 import org.bukkit.craftbukkit.entity.CraftPlayer
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.items.blueprints.craftengine.CraftEngineBlueprint
 import xyz.devvydont.smprpg.items.interfaces.IFurnaceFuel
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.recipe.core.RecipeStationType
 import xyz.devvydont.smprpg.recipe.core.SmeltingCookType
 import xyz.devvydont.smprpg.recipe.core.SmeltingRecipe
@@ -30,7 +31,6 @@ import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.services.RecipeService
 import xyz.devvydont.smprpg.util.extensions.transfer
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import kotlin.math.min
 
 /**
@@ -46,7 +46,7 @@ import kotlin.math.min
  * its burn time (vanilla counts it down for us, so the flame animates), while tracking cook progress
  * ourselves. CraftEngine items are left alone — CraftEngine runs its own furnace recipes for those.
  */
-class CustomFurnaceController : ToggleableListener() {
+class CustomFurnaceController : LifecycleListener {
 
     /**
      * Cook progress, in ticks, for every furnace we are actively driving, keyed by block location.
@@ -54,19 +54,8 @@ class CustomFurnaceController : ToggleableListener() {
      */
     private val cookProgress: MutableMap<Location, Int> = HashMap()
 
-    private var task: BukkitTask? = null
-
-    override fun start() {
-        super.start()
-        if (task == null)
-            task = Bukkit.getScheduler().runTaskTimer(SMPRPG.plugin, Runnable { tick() }, TICK_PERIOD, TICK_PERIOD)
-    }
-
-    override fun stop() {
-        task?.cancel()
-        task = null
-        cookProgress.clear()
-        super.stop()
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TICK_PERIOD, TICK_PERIOD) { tick() }
     }
 
     private fun tick() {

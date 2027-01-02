@@ -4,43 +4,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitRunnable;
-import xyz.devvydont.smprpg.SMPRPG;
-import xyz.devvydont.smprpg.util.time.TickTime;
 
 /**
  * A simple task that increments all players' playtime by 1 minute every minute.
  */
-public class PlaytimeTracker extends BukkitRunnable {
+public class PlaytimeTracker implements Runnable {
 
     public static final NamespacedKey PLAYTIME_KEY = new NamespacedKey("smprpg", "playtime");
     public static final NamespacedKey FIRST_SEEN_KEY = new NamespacedKey("smprpg", "first_seen");
-
-    // We never want more than one of these instantiated ever. Keep track of the sole instance.
-    private static PlaytimeTracker task = null;
-
-    /**
-     * Starts a new playtime tracking task. The task is returned, but it does not need to be managed since it is global.
-     * @return A PlaytimeTracker instance. If you want to cancel it, you can either call cancel() on the returned task
-     * or simply call PlaytimeTracker.stop()
-     */
-    public static PlaytimeTracker start() {
-        stop();
-        task = new PlaytimeTracker();
-        task.runTaskTimer(SMPRPG.getPlugin(), TickTime.INSTANTANEOUSLY, TickTime.minutes(1));
-        return task;
-    }
-
-    /**
-     * Stops the globally running playtime tracking task if it is running.
-     */
-    public static void stop() {
-        if (task == null)
-            return;
-
-        task.cancel();
-        task = null;
-    }
 
     /**
      * Gets the play time of a player in minutes.

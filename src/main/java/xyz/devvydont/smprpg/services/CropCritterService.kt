@@ -11,7 +11,6 @@ import org.bukkit.block.BlockType
 import org.bukkit.block.data.Ageable
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.entity.EntityInteractEvent
@@ -25,6 +24,7 @@ import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.farming.CropCritter
 import xyz.devvydont.smprpg.items.blueprints.block.SuperSoil
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.skills.listeners.FarmingExperienceListener
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.time.TickTime
@@ -37,12 +37,7 @@ class CropCritterService: IService, Listener {
     val activeCritters = mutableMapOf<UUID, CropCritter<*>>()
     val spawningCritters = mutableListOf<UUID>()
 
-    override fun setup() {
-    }
-
-    override fun cleanup() {
-        HandlerList.unregisterAll(this)
-    }
+    override fun setup(lifecycle: Lifecycle) = Unit
 
     /**
      * Spawns Crop Critters based on Player's uprooting stat

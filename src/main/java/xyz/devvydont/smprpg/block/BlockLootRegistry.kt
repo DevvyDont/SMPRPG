@@ -1,12 +1,9 @@
 package xyz.devvydont.smprpg.block
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
-import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent
 import net.momirealms.craftengine.core.util.Key
 import org.bukkit.Material
 import org.bukkit.block.BlockState
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.block.BlockLoot.Companion.of
@@ -27,7 +24,7 @@ import java.util.*
  * - Breaking a block with auto smelt.
  * - Breaking a block with incorrect tool. (fist and stone, or axe and stone)
  */
-object BlockLootRegistry : Listener {
+object BlockLootRegistry {
     private val entries: MutableMap<Material?, BlockLootEntry?> =
         EnumMap<Material?, BlockLootEntry?>(Material::class.java)
     private val specialEntries: MutableMap<Key?, BlockLootEntry?> = mutableMapOf()
@@ -36,7 +33,6 @@ object BlockLootRegistry : Listener {
     // is fine, then you can omit it :)
     // Just keep in mind, vanilla drops will NOT be affected by any fortune stats, so you do need to add all ores etc.
     init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
         registerBlockLoot()
     }
 
@@ -1360,10 +1356,5 @@ object BlockLootRegistry : Listener {
         }
         else
             return entries[block.type]
-    }
-
-    @EventHandler
-    fun onCraftEngineReload(event: CraftEngineReloadEvent?) {
-        registerBlockLoot()
     }
 }

@@ -8,7 +8,6 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.interfaces.IDamageTrackable
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.events.slayer.SlayerQuestEarnExperienceEvent
-import xyz.devvydont.smprpg.items.interfaces.IMageBeam
 import xyz.devvydont.smprpg.items.interfaces.IMagicWeapon
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
@@ -17,10 +16,6 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 class CombatExperienceListener() : Listener {
-
-    init {
-        SMPRPG.plugin.server.pluginManager.registerEvents(this, SMPRPG.plugin)
-    }
 
     @EventHandler
     @Suppress("unused")

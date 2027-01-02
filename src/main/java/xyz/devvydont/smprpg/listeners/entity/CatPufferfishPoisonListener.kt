@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.listeners.entity
 
 import org.bukkit.entity.Cat
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
@@ -10,7 +11,6 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.base.CustomItemBlueprint
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
 /**
@@ -18,7 +18,7 @@ import xyz.devvydont.smprpg.util.time.TickTime
  * poisoned rather than pleased. The normal feeding/taming still happens (pufferfish is a tropical fish and lives
  * in the cat_food tag); this simply adds a nasty surprise on top.
  */
-class CatPufferfishPoisonListener : ToggleableListener() {
+class CatPufferfishPoisonListener : Listener {
 
     @EventHandler
     @Suppress("unused")

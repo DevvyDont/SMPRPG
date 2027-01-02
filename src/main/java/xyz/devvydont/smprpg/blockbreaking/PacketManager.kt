@@ -3,27 +3,25 @@ package xyz.devvydont.smprpg.blockbreaking
 import com.comphenix.protocol.ProtocolLibrary
 import com.comphenix.protocol.ProtocolManager
 import io.papermc.paper.event.player.PlayerArmSwingEvent
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
-import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockDamageEvent
 import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.UUID
 
-class PacketManager : Listener {
+class PacketManager : LifecycleListener {
     val plugin: SMPRPG = SMPRPG.plugin
 
     val manager: ProtocolManager = ProtocolLibrary.getProtocolManager()
 
-    val damage: BlockDamage
+    val damage = BlockDamage()
 
-    init {
-        Bukkit.getPluginManager().registerEvents(this, plugin)
-        damage = BlockDamage()
-        checkArmAnimation()
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TickTime.TICK) { checkArmAnimation() }
     }
 
     /**
@@ -52,21 +50,18 @@ class PacketManager : Listener {
      * Checks that an arm swing packet was delivered in the last tick (0.15 seconds)
      */
     private fun checkArmAnimation() {
-        Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, {
-            // Clone our keyset so that we can avoid concurrent modification.
-            val keySet: MutableSet<UUID> = armSwinging.keys.toMutableSet()
-            val currentTime = System.currentTimeMillis()
-            for (uuid in keySet) {
-                if (armSwinging.get(uuid)!! + 150 < currentTime) {
-                    armSwinging.remove(uuid)
-                }
+        // Clone our keyset so that we can avoid concurrent modification.
+        val keySet: MutableSet<UUID> = armSwinging.keys.toMutableSet()
+        val currentTime = System.currentTimeMillis()
+        for (uuid in keySet) {
+            if (armSwinging.get(uuid)!! + 150 < currentTime) {
+                armSwinging.remove(uuid)
             }
-        }, TickTime.INSTANTANEOUSLY, TickTime.TICK)
+        }
     }
 
     companion object {
         @JvmField
 		var armSwinging: HashMap<UUID, Long> = HashMap()
-        val blockPropertiesRegistry = BlockPropertiesRegistry()  // Hacky, but this initializes the class for static references.
     }
 }

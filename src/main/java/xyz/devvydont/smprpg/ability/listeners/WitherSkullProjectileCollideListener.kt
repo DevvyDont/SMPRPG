@@ -9,15 +9,15 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityExplodeEvent
 import xyz.devvydont.smprpg.ability.handlers.WitherSkullAbilityHandler
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * When fireballs from Hot Shot collide with something, we need to override the damage.
  */
-class WitherSkullProjectileCollideListener : ToggleableListener() {
+class WitherSkullProjectileCollideListener : Listener {
     /*
      * When the wither skull explodes, we need to ensure that it does not damage terrain,
      * it applies wither, and also damage nearby entities at a penalty (for missing)

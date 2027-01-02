@@ -21,7 +21,6 @@ import org.bukkit.event.player.PlayerItemHeldEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.scheduler.BukkitRunnable
-import org.bukkit.scheduler.BukkitTask
 import org.bukkit.scoreboard.Criteria
 import org.bukkit.scoreboard.DisplaySlot
 import xyz.devvydont.smprpg.SMPRPG
@@ -41,11 +40,11 @@ import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.entity.vanilla.*
 import xyz.devvydont.smprpg.events.LeveledEntitySpawnEvent
 import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.listeners.damage.ShulkerDefenseModeFix
 import xyz.devvydont.smprpg.listeners.entity.EntityTamingAttributeFix
 import xyz.devvydont.smprpg.listeners.entity.TamedEntityFeedFix
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.tasks.PlaytimeTracker
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
@@ -64,15 +63,11 @@ class EntityService : IService, Listener {
     private val entityResolver: MutableMap<String, CustomEntityType> = HashMap<String, CustomEntityType>()
     private val vanillaEntityHandlers: MutableMap<EntityType, Class<out LeveledEntity<*>>> = HashMap<EntityType, Class<out LeveledEntity<*>>>()
 
-    private val listeners: MutableList<ToggleableListener> = ArrayList<ToggleableListener>()
-
-    private var wellnessCheckTask: BukkitTask? = null
-
-    @Throws(RuntimeException::class)
-    override fun setup() {
-
-        // Start tracking playtime.
-        PlaytimeTracker.start()
+    override fun setup(lifecycle: Lifecycle) {
+        lifecycle.every(TickTime.minutes(1), action = PlaytimeTracker())
+        // Entities stay in the map until all of them are cleaned up, because their cleanup can look up other entities.
+        lifecycle.onClose { entityInstances.clear() }
+        lifecycle.onCloseForEach({ entityInstances.values }, ::stopEntity)
 
         for (customEntityType in CustomEntityType.entries)
             entityResolver.put(customEntityType.key(), customEntityType)
@@ -228,33 +223,25 @@ class EntityService : IService, Listener {
             trackEntity(leveled)
         }
 
-        wellnessCheckTask = object : BukkitRunnable() {
-            override fun run() {
-                val invalid = ArrayList<UUID>()
-                for (entry in entityInstances.entries)
-                    if (!entry.value.getEntity().isValid)
-                        invalid.add(entry.key)
-                for (id in invalid)
-                    removeEntity(id)
-            }
-        }.runTaskTimer(plugin, TickTime.minutes(5), TickTime.minutes(5))
-
-        listeners.add(EntityTamingAttributeFix()) // Scales entities to owner levels.
-        listeners.add(TamedEntityFeedFix()) // Allows tamed entities to heal more efficiently.
-        listeners.add(EnderDragonSpawnContributionListener()) // Adds boss contribution weight for boss spawning.
-        listeners.add(ShulkerDefenseModeFix()) // Fixes shulkers so they take reduced damage when not peeking.
-        listeners.add(SeaCreatureBurnPrevention())  // Sea creatures will not burn in lava.
-        for (listener in listeners)
-            listener.start()
+        lifecycle.every(TickTime.minutes(5), TickTime.minutes(5)) { stopTrackingInvalidEntities() }
+        lifecycle.listen(
+            EntityTamingAttributeFix(), // Scales entities to owner levels.
+            TamedEntityFeedFix(), // Allows tamed entities to heal more efficiently.
+            EnderDragonSpawnContributionListener(), // Adds boss contribution weight for boss spawning.
+            ShulkerDefenseModeFix(), // Fixes shulkers so they take reduced damage when not peeking.
+            SeaCreatureBurnPrevention(), // Sea creatures will not burn in lava.
+        )
     }
 
-    override fun cleanup() {
-        for (entity in entityInstances.values)
-            entity.cleanup()
-        entityInstances.clear()
-        wellnessCheckTask!!.cancel()
-        for (listener in listeners)
-            listener.stop()
+    private fun stopTrackingInvalidEntities() {
+        val invalid = entityInstances.filterValues { !it.getEntity().isValid }.keys.toList()
+        invalid.forEach(::removeEntity)
+    }
+
+    private fun stopEntity(entity: LeveledEntity<*>) {
+        entity.cleanup()
+        if (entity is Listener)
+            HandlerList.unregisterAll(entity)
     }
 
     fun <T : LeveledEntity<*>> getEntitiesOfClass(clazz: Class<T>): ArrayList<T> {
@@ -416,9 +403,7 @@ class EntityService : IService, Listener {
         if (removed == null)
             return
 
-        removed.cleanup()
-        if (removed is Listener)
-            HandlerList.unregisterAll(removed)
+        stopEntity(removed)
     }
 
     /**

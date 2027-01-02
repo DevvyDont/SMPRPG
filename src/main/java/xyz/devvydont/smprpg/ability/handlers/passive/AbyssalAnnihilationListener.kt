@@ -4,6 +4,7 @@ import org.bukkit.Material
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Trident
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.inventory.EntityEquipment
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.Passive
@@ -13,12 +14,11 @@ import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.interfaces.IPassiveProvider
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Provides the functionality for ABYSSAL_ANNIHILATION to work as intended.
  */
-class AbyssalAnnihilationListener : ToggleableListener() {
+class AbyssalAnnihilationListener : Listener {
     /**
      * When a sea creature takes damage from an item with abyssal annihilation.
      */

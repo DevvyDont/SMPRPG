@@ -2,17 +2,17 @@
 
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.inventory.EntityEquipment
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.base.SMPItemBlueprint
 import xyz.devvydont.smprpg.items.interfaces.IMace
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import kotlin.math.abs
 import kotlin.math.pow
 import xyz.devvydont.smprpg.damage.DamageStage
 
-class VelocitySensitiveItemListener : ToggleableListener() {
+class VelocitySensitiveItemListener : Listener {
 
     /**
      * Maces have the special property of dealing increased damage based on how fast the person is falling.

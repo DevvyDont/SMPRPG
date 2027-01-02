@@ -2,15 +2,15 @@ package xyz.devvydont.smprpg.ability.listeners
 
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.ProjectileHitEvent
 import xyz.devvydont.smprpg.ability.handlers.HealingAuraAbilityHandler
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.world.LocationUtil
 
 /**
  * When fireballs from Hot Shot collide with something, we need to override the damage.
  */
-class HealingAuraCollideListener : ToggleableListener() {
+class HealingAuraCollideListener : Listener {
     /*
      * When a aura projectile collides, spawn a damage aura, then cleanup
      */

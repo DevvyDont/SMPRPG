@@ -36,7 +36,7 @@ import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.events.ContainerLootGeneratedEvent
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
-import xyz.devvydont.smprpg.listeners.advancement.AdvancementTriggerListener
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import java.util.*
 
@@ -56,20 +56,7 @@ class LootService : IService, Listener {
     val rng = Random()
     val lootContainerViewers = HashMap<UUID, LootInventoryContext>()
 
-    /**
-     * Set up the service. When this method executes, all other services will be instantiated, making SMPRPG.getService()
-     * calls safe to run. Run any initialization code that wasn't fit at construction time.
-     * @exception RuntimeException Thrown when the service was unable to startup.
-     */
-    override fun setup() {
-    }
-
-    /**
-     * Clean up the service. Run any code that this required for graceful cleanup of this service.
-     */
-    override fun cleanup() {
-        HandlerList.unregisterAll(this)
-    }
+    override fun setup(lifecycle: Lifecycle) = Unit
 
     /**
      * Formats the message meant for the title of the loot inventory.

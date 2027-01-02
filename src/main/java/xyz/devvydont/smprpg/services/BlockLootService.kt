@@ -1,31 +1,18 @@
 package xyz.devvydont.smprpg.services
 
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.block.BlockLootOverrideListener
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
+import xyz.devvydont.smprpg.block.BlockLootRegistry
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
-class BlockLootService : IService {
+class BlockLootService : IService, Listener {
 
-    private val listeners: MutableList<ToggleableListener> = ArrayList()
+    override fun setup(lifecycle: Lifecycle) = lifecycle.listen(BlockLootOverrideListener())
 
-    /**
-     * Set up the service. When this method executes, all other services will be instantiated, making SMPRPG.getService()
-     * calls safe to run. Run any initialization code that wasn't fit at construction time.
-     *
-     * @throws RuntimeException Thrown when the service was unable to startup.
-     */
-    @Throws(RuntimeException::class)
-    override fun setup() {
-        listeners.add(BlockLootOverrideListener()) // Hooks into block break events to override loot.
-
-        for (listener in listeners)
-            listener.start()
-    }
-
-    /**
-     * Clean up the service. Run any code that this required for graceful cleanup of this service.
-     */
-    override fun cleanup() {
-        for (listener in listeners)
-            listener.stop()
-    }
+    /** Custom blocks only exist once CraftEngine has loaded them. */
+    @EventHandler
+    @Suppress("unused")
+    private fun onCraftEngineReload(event: CraftEngineReloadEvent) = BlockLootRegistry.registerBlockLoot()
 }

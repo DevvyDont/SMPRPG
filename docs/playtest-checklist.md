@@ -61,6 +61,12 @@ Normal hits deal the same damage as before. These are different on purpose:
 - [ ] **Shields** block attacks, but not falling, fire or poison.
 - [ ] **Fishing** in water, lava and the void still catches the right things.
 
+## Changed by the new startup and shutdown
+
+- [ ] **Restarting with an effect active** (such as Hollowed or Disintegrating) gives you back your normal health and speed.
+- [ ] **Zero gravity blocks:** you can move in every direction, jump and sneak inside one.
+- [ ] **Restart the server** with items on the market and money changing hands just before. Everything is still there.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.

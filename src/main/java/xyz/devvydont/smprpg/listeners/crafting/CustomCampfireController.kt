@@ -18,13 +18,14 @@ import org.bukkit.event.world.ChunkLoadEvent
 import org.bukkit.event.world.ChunkUnloadEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
-import org.bukkit.scheduler.BukkitTask
 import org.bukkit.util.Vector
 import java.util.UUID
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.items.blueprints.craftengine.CraftEngineBlueprint
 import xyz.devvydont.smprpg.items.blueprints.fishing.FishBlueprint
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.recipe.campfire.FishTeardown
 import xyz.devvydont.smprpg.recipe.core.RecipeRewards
 import xyz.devvydont.smprpg.recipe.core.RecipeStationType
@@ -34,7 +35,6 @@ import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.services.RecipeService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Drives custom-item cooking on real campfire / soul campfire blocks.
@@ -49,7 +49,7 @@ import xyz.devvydont.smprpg.util.listeners.ToggleableListener
  * we own completion. None of the current custom inputs collide with a vanilla campfire recipe, but as a
  * safeguard the vanilla cook event is cancelled for custom sources. CraftEngine items are left alone.
  */
-class CustomCampfireController : ToggleableListener() {
+class CustomCampfireController : LifecycleListener {
 
     /** Per-slot cook progress (ticks) for every campfire we are driving, keyed by block location. */
     private val cookProgress: MutableMap<Location, IntArray> = HashMap()
@@ -57,22 +57,10 @@ class CustomCampfireController : ToggleableListener() {
     /** Per-slot UUID of the player who placed each cooking item, so completion rewards reach them. */
     private val placers: MutableMap<Location, Array<UUID?>> = HashMap()
 
-    private var task: BukkitTask? = null
-
     private data class CampfireResult(val result: ItemStack, val cookTime: Int, val rewards: RecipeRewards)
 
-    override fun start() {
-        super.start()
-        if (task == null)
-            task = Bukkit.getScheduler().runTaskTimer(SMPRPG.plugin, Runnable { tick() }, TICK_PERIOD, TICK_PERIOD)
-    }
-
-    override fun stop() {
-        task?.cancel()
-        task = null
-        cookProgress.clear()
-        placers.clear()
-        super.stop()
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TICK_PERIOD, TICK_PERIOD) { tick() }
     }
 
     private fun tick() {

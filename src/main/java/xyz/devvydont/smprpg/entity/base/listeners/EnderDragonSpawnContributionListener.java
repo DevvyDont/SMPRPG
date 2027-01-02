@@ -17,6 +17,7 @@ import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +33,6 @@ import xyz.devvydont.smprpg.services.ChatService;
 import xyz.devvydont.smprpg.services.DropsService;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 import xyz.devvydont.smprpg.util.time.TickTime;
 
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ import java.util.UUID;
  * Bosses are pretty tough to track spawn conditions for if we aren't in charge of it, so this class is responsible
  * for all the gross logic that comes with it.
  */
-public class EnderDragonSpawnContributionListener extends ToggleableListener {
+public class EnderDragonSpawnContributionListener implements Listener {
 
     /**
      * How far should we broadcast messages?

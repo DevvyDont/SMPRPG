@@ -5,6 +5,7 @@ import org.bukkit.entity.EnderPearl
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
@@ -12,7 +13,6 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.base.BossInstance
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.EntityService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import kotlin.math.max
 
 /**
@@ -70,7 +70,7 @@ internal object EnvironmentalDamage {
 }
 
 /** The exceptions to environmental damage. */
-class EnvironmentalDamageListener : ToggleableListener() {
+class EnvironmentalDamageListener : Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     @Suppress("unused")

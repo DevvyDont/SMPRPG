@@ -4,15 +4,15 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.damage.DamageStage
 
 /*
  * Listener in charge of managing PVP events. Since this is mostly a PVE plugin, we should restrict PVP in certain
  * scenarios.
  */
-class PvPListener : ToggleableListener() {
+class PvPListener : Listener {
     /**
      * Checks the structures in an entity's chunk and checks if any of them are overlapping with the entity.
      *

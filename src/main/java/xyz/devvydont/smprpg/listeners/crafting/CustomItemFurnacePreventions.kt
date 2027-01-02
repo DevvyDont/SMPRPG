@@ -3,17 +3,17 @@ package xyz.devvydont.smprpg.listeners.crafting
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.inventory.FurnaceBurnEvent
 import xyz.devvydont.smprpg.items.interfaces.IFurnaceFuel
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Implements various listeners that prevent annoying interactions with custom items and furnaces.
  * One of the most important things this listener does is prevent custom items to be used as fuel in a furnace,
  * like preventing healing wands from being burned.
  */
-class CustomItemFurnacePreventions : ToggleableListener() {
+class CustomItemFurnacePreventions : Listener {
     /**
      * Never under any circumstances allow a custom item to burn unless it is explicitly meant for it.
      */

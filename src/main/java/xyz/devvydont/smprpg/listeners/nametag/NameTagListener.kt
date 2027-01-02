@@ -9,6 +9,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -20,7 +21,6 @@ import xyz.devvydont.smprpg.entity.base.BossInstance
 import xyz.devvydont.smprpg.gui.nametag.DialogRenameNameTag
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 
 /**
@@ -33,7 +33,7 @@ import xyz.devvydont.smprpg.util.persistence.KeyStore
  *
  * Right-clicking a mob with a blank (unnamed) tag opens the dialog instead, so the whole flow is reachable from a mob.
  */
-class NameTagListener : ToggleableListener() {
+class NameTagListener : Listener {
 
     /**
      * Right-clicking air with a name tag opens the rename dialog. We deliberately ignore block clicks so that holding

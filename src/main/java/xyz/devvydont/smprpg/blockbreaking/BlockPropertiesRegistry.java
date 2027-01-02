@@ -8,7 +8,6 @@ import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.Nullable;
-import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.block.BlockSound;
 import xyz.devvydont.smprpg.items.ItemClassification;
 import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers;
@@ -31,8 +30,6 @@ public class BlockPropertiesRegistry implements Listener {
     private static final Map<Key, BlockPropertiesEntry> specialEntries = new HashMap<>();
 
     public BlockPropertiesRegistry() {
-        SMPRPG.getPlugin().getServer().getPluginManager().registerEvents(this, SMPRPG.getPlugin());
-
         registerVanillaMaterials();
         registerCraftEngineMaterials();
     }

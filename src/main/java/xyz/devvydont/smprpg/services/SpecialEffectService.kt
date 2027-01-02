@@ -6,9 +6,9 @@ import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.effects.listeners.ShroudedEffectListener
 import xyz.devvydont.smprpg.effects.tasks.SpecialEffectTask
-import java.util.ArrayList
 import java.util.HashMap
 import java.util.UUID
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
 /*
  * Used across the plugin to give/remove/interact with special effects to apply on players.
@@ -16,25 +16,11 @@ import java.util.UUID
 class SpecialEffectService : IService {
 
     private val currentTasks: MutableMap<UUID, SpecialEffectTask> = HashMap<UUID, SpecialEffectTask>()
-    private val listeners: MutableList<Listener> = ArrayList<Listener>()
 
-    private fun registerListeners() {
-        listeners.add(ShroudedEffectListener(this))
-
-        val plugin = SMPRPG.Companion.plugin
-        for (listener in listeners) plugin.server.pluginManager.registerEvents(listener, plugin)
-    }
-
-    @Throws(RuntimeException::class)
-    override fun setup() {
-        registerListeners()
-    }
-
-    override fun cleanup() {
-        for (listener in listeners)
-            HandlerList.unregisterAll(listener)
-
-        listeners.clear()
+    override fun setup(lifecycle: Lifecycle) {
+        lifecycle.listen(ShroudedEffectListener(this))
+        // Some effects change the player, which would stay that way after a restart.
+        lifecycle.onCloseForEach({ currentTasks.keys }, ::removeEffect)
     }
 
     /**

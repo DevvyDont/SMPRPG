@@ -1,6 +1,7 @@
 package xyz.devvydont.smprpg.listeners.block
 
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockExpEvent
 import org.bukkit.event.entity.EntityBreedEvent
@@ -8,9 +9,8 @@ import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.inventory.FurnaceExtractEvent
 import org.bukkit.event.inventory.PrepareGrindstoneEvent
 import org.bukkit.event.player.PlayerFishEvent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class XPOrbDisablerListener : ToggleableListener() {
+class XPOrbDisablerListener : Listener {
     /**
      * Prevents xp orbs from spawning in most conditions.
      */

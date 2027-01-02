@@ -6,13 +6,13 @@ import org.bukkit.Location
 import org.bukkit.Particle
 import org.bukkit.block.BlockFace
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.block.NotePlayEvent
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import kotlin.math.pow
 
-class CustomNoteblockSoundListener : ToggleableListener() {
+class CustomNoteblockSoundListener : Listener {
 
     @EventHandler
     private fun onCustomNoteblockPlay(event: NotePlayEvent) {

@@ -7,7 +7,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.fishing.events.FishingLootGenerateEvent
 import xyz.devvydont.smprpg.fishing.utils.FishingGallery
@@ -20,10 +19,6 @@ import xyz.devvydont.smprpg.util.persistence.PDCAdapters
  * Responsible for awarding fishing experience for general fishing events.
  */
 class FishingExperienceListener : Listener {
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
-
     /**
      * Simply listen for when a fish loot event happens. Fishing EXP is on the reward itself.
      * We should also give a bonus for fishing higher quality fish.

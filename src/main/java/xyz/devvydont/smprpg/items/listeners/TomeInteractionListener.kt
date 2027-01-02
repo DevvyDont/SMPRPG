@@ -6,6 +6,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.event.player.PlayerSwapHandItemsEvent
@@ -20,9 +21,8 @@ import xyz.devvydont.smprpg.items.blueprints.tomes.TomeBlueprint.Companion.ACTIV
 import xyz.devvydont.smprpg.services.ActionBarService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class TomeInteractionListener: ToggleableListener() {
+class TomeInteractionListener: Listener {
     @EventHandler
     fun swapSpell(event: PlayerSwapHandItemsEvent) {
         val itemService = SMPRPG.getService(ItemService::class.java)

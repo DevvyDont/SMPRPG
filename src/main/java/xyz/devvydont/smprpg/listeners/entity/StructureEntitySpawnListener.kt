@@ -4,40 +4,36 @@ import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
+import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.generator.structure.GeneratedStructure
 import org.bukkit.generator.structure.Structure
-import org.bukkit.scheduler.BukkitRunnable
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.entity.player.settings.StructureWarningMode
 import xyz.devvydont.smprpg.events.LeveledEntitySpawnEvent
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.services.ActionBarService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.persistence.CustomStructures
 import kotlin.math.max
+import xyz.devvydont.smprpg.util.time.TickTime
 
 /**
  * When entities are spawned inside of structures, we want to make them certain levels based on the structure.
  */
-class StructureEntitySpawnListener : ToggleableListener() {
-    override fun start() {
-        super.start()
+class StructureEntitySpawnListener : LifecycleListener {
 
-        // Create a task that checks if any players are in a structure. If they are, alert them.
-        val plugin = plugin
-        object : BukkitRunnable() {
-            override fun run() {
-                for (player in plugin.server.onlinePlayers)
-                    doPlayerLocationCheck(player)
-            }
-        }.runTaskTimer(plugin, 1, (2 * 50).toLong())
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TickTime.seconds(5)) {
+            for (player in Bukkit.getOnlinePlayers())
+                doPlayerLocationCheck(player)
+        }
     }
 
     private fun getStructureComponent(structure: GeneratedStructure, power: Int, underleveled: Boolean): Component {
@@ -60,7 +56,6 @@ class StructureEntitySpawnListener : ToggleableListener() {
 
         return send
     }
-
 
     private fun doPlayerLocationCheck(player: Player) {
         val location = player.location
@@ -129,7 +124,6 @@ class StructureEntitySpawnListener : ToggleableListener() {
         // After resolving the highest level based on current entity level and structures the entity was in, set it.
         event.entity.setLevel(structureLevel)
     }
-
 
     companion object {
         var minimumStructureLevels: MutableMap<Structure?, Int?> = HashMap<Structure?, Int?>()

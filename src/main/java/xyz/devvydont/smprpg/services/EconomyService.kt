@@ -8,6 +8,7 @@ import org.bukkit.plugin.ServicePriority
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.economy.BalanceStore
 import xyz.devvydont.smprpg.economy.VaultEconomyProvider
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import java.io.File
@@ -24,16 +25,12 @@ import kotlin.math.roundToLong
 class EconomyService : IService {
     private lateinit var balances: BalanceStore
 
-    @Throws(SQLException::class)
-    override fun setup() {
+    override fun setup(lifecycle: Lifecycle) {
         plugin.dataFolder.mkdirs()
         balances = BalanceStore(File(plugin.dataFolder, DATABASE_FILE_NAME))
+        lifecycle.onClose { balances.close() }
         plugin.server.servicesManager.register(Economy::class.java, VaultEconomyProvider(this), plugin, ServicePriority.Normal)
-    }
-
-    override fun cleanup() {
-        plugin.server.servicesManager.unregister(Economy::class.java)
-        balances.close()
+        lifecycle.onClose { plugin.server.servicesManager.unregister(Economy::class.java) }
     }
 
     /**

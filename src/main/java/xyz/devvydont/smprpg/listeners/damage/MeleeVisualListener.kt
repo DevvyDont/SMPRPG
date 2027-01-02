@@ -2,14 +2,14 @@ package xyz.devvydont.smprpg.listeners.damage
 
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerInteractEvent
 import xyz.devvydont.smprpg.events.MeleeAttackEvent
 import xyz.devvydont.smprpg.items.interfaces.IMageBeam
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.particles.ParticleUtil
 
-class MeleeVisualListener : ToggleableListener() {
+class MeleeVisualListener : Listener {
     @EventHandler()
     private fun onMeleeAttackHit(event: MeleeAttackEvent) {
         val entity = event.entity.entity;

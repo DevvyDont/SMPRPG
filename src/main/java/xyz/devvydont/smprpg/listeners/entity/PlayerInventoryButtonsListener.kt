@@ -12,9 +12,8 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.player.InterfaceStats
 import xyz.devvydont.smprpg.gui.player.InterfaceWardrobe
 import xyz.devvydont.smprpg.gui.player.MenuStatsRoot
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class PlayerInventoryButtonsListener: ToggleableListener() {
+class PlayerInventoryButtonsListener: Listener {
 
     @EventHandler
     private fun onPlayerClickCraftButton(event: InventoryClickEvent) {

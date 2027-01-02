@@ -5,15 +5,15 @@ import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.player.PlayerAdvancementDoneEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.events.ContainerLootGeneratedEvent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 
-class AdvancementTriggerListener : ToggleableListener() {
+class AdvancementTriggerListener : Listener {
     /**
      * Listens to plugin-driven events to grant advancement criterion
      * The vanilla system is robust, but does not have enough

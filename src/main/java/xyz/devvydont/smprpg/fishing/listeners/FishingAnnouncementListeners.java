@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.entity.fishing.SeaCreature;
 import xyz.devvydont.smprpg.fishing.events.FishingLootGenerateEvent;
@@ -17,7 +18,6 @@ import xyz.devvydont.smprpg.items.blueprints.fishing.FishBlueprint;
 import xyz.devvydont.smprpg.services.ChatService;
 import xyz.devvydont.smprpg.services.EntityService;
 import xyz.devvydont.smprpg.services.ItemService;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 import static xyz.devvydont.smprpg.util.formatting.ComponentUtils.*;
@@ -27,7 +27,7 @@ import static xyz.devvydont.smprpg.util.formatting.ComponentUtils.*;
  * The reason this is separated from normal rare drop events, is due to the fact that fishing works much more differently
  * and EVERY drop in fishing has a "low drop rate" due to the item pool nature being so complex.
  */
-public class FishingAnnouncementListeners extends ToggleableListener {
+public class FishingAnnouncementListeners implements Listener {
 
     /**
      * Default announcement message generation behavior. This only applies to events where no succeeding events after

@@ -7,6 +7,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Projectile
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
@@ -17,7 +18,6 @@ import xyz.devvydont.smprpg.events.damage.AbsorptionDamageDealtEvent
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.services.EntityService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.util.WeakHashMap
 
 /**
@@ -28,7 +28,7 @@ import java.util.WeakHashMap
  * 2. At `HIGHEST`, after every other listener had a chance to cancel the hit, [DamageCalculationEvent] works out the damage.
  * 3. At `MONITOR`, the hit is certain. Absorption takes it if there is any, and [DamageDealtEvent] tells everyone else.
  */
-class DamageListener : ToggleableListener() {
+class DamageListener : Listener {
 
     private class PendingHit(val calculation: DamageCalculationEvent, val hitsAbsorption: Boolean)
 

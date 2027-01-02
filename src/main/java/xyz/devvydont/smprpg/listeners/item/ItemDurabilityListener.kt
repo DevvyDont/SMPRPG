@@ -7,16 +7,16 @@ import org.bukkit.Particle
 import org.bukkit.block.data.Ageable
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.player.PlayerHarvestBlockEvent
 import org.bukkit.event.player.PlayerItemDamageEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.items.interfaces.IDamageFromCrops
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
-class ItemDurabilityListener : ToggleableListener() {
+class ItemDurabilityListener : Listener {
     /**
      * Listens for item damage events, and locks item durability at 1 so that vanilla breaking does not occur.
      */

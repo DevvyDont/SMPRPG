@@ -8,7 +8,6 @@ import org.bukkit.Sound;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
-import org.bukkit.scheduler.BukkitRunnable;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
 import xyz.devvydont.smprpg.attribute.CustomAttributeInstance;
 import xyz.devvydont.smprpg.fishing.FishingConstants;
@@ -32,7 +31,7 @@ import xyz.devvydont.smprpg.util.persistence.KeyStore;
  * Because weather and a player's location both change over time, this task polls once per second and applies/removes the
  * modifiers as players move in and out of the rain.
  */
-public class FishingWeatherBonusTask extends BukkitRunnable {
+public class FishingWeatherBonusTask implements Runnable {
 
     /**
      * Volume used for the personal weather notification sounds. Kept low so it reads as a subtle stat cue rather than an
