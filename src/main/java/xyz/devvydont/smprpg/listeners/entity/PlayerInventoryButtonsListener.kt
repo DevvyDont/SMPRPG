@@ -12,6 +12,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.player.InterfaceStats
 import xyz.devvydont.smprpg.gui.player.InterfaceWardrobe
 import xyz.devvydont.smprpg.gui.player.MenuStatsRoot
+import xyz.devvydont.smprpg.snapshot.EntitySnapshot
 
 class PlayerInventoryButtonsListener: Listener {
 
@@ -41,7 +42,7 @@ class PlayerInventoryButtonsListener: Listener {
                         }, 1L)
                     }
                     3 -> InterfaceStats(player, player, null).openMenu()
-                    4 -> MenuStatsRoot(player, player, null).openMenu()
+                    4 -> MenuStatsRoot(player, EntitySnapshot.of(player), null).openMenu()
                     -999 -> return@Runnable
                     else -> event.isCancelled = true
                 }

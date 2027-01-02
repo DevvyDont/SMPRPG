@@ -1,44 +1,32 @@
 package xyz.devvydont.smprpg.gui.player
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import xyz.devvydont.smprpg.attribute.AttributeCategory
-import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.items.CustomItemType
-import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.ItemService
+import xyz.devvydont.smprpg.snapshot.EntitySnapshot
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import xyz.devvydont.smprpg.util.formatting.TooltipStyle
 import java.text.DecimalFormat
 import java.util.function.Consumer
 
-class MenuStatsRoot(player: Player, private val target: LivingEntity, parentMenu: MenuBase?) :
+class MenuStatsRoot(player: Player, private val target: EntitySnapshot, parentMenu: MenuBase?) :
     MenuBase(player, 3, parentMenu) {
     private val df = DecimalFormat("#.##")
 
     init {
         render()
-    }
-
-    private fun findNextEmpty(start: Int): Int {
-        val current = start + 1
-
-        if (current >= this.inventorySize) return -1
-
-        if (this.getItem(current) == null) return current
-        return findNextEmpty(current)
     }
 
     fun render() {
@@ -75,19 +63,13 @@ class MenuStatsRoot(player: Player, private val target: LivingEntity, parentMenu
             lore.add(ComponentUtils.create(category.Description))
             lore.add(ComponentUtils.EMPTY)
 
-            for (wrapper in AttributeWrapper.entries) {
-                if (wrapper.Category == category) {
-                    val attributeInstance = instance.getAttribute(this.target, wrapper)
-                    if (attributeInstance != null) {
-                        lore.add(
-                            ComponentUtils.merge(
-                                ComponentUtils.create("${wrapper.DisplayName}: "),
-                                ComponentUtils.create(df.format(attributeInstance.value), NamedTextColor.GREEN)
-                            )
-                        )
-                    }
-                }
-            }
+            for ((attribute, stat) in target.stats.filterKeys { it.Category == category })
+                lore.add(
+                    ComponentUtils.merge(
+                        ComponentUtils.create("${attribute.DisplayName}: "),
+                        ComponentUtils.create(df.format(stat.value), NamedTextColor.GREEN)
+                    )
+                )
             meta.lore(ComponentUtils.cleanItalics(lore))
         })
 
@@ -236,8 +218,8 @@ class MenuStatsRoot(player: Player, private val target: LivingEntity, parentMenu
             return paper
         }
 
-    private fun handleClick(category: AttributeCategory?) {
-        openSubMenu(SubmenuStatOverview(player, target, category!!, this))
+    private fun handleClick(category: AttributeCategory) {
+        openSubMenu(SubmenuStatOverview(player, target, category, this))
     }
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {

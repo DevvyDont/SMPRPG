@@ -81,6 +81,11 @@ Normal hits deal the same damage as before. These are different on purpose:
       are the same with the same gear on, and taking gear off removes exactly its bonuses.
 - [ ] **Mana** starts at a fifth of your maximum when you join or respawn, and stays the same when you change dimension.
 
+## Changed by the stats menus using snapshots
+
+- [ ] **Stats menus** show the right numbers, gear and skin for you, another player and a mob. They show the moment you opened
+      them, and going back to the first one refreshes it.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.

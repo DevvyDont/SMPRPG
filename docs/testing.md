@@ -44,5 +44,5 @@ results, and one dragged over a single slot, which the server treats as a normal
 
 ## What it can't check
 
-The simulated player has no client and skips the login, so saved player data never loads for it. Anything visual, and anything about
-logging back in, still needs a person. See [`playtest-checklist.md`](playtest-checklist.md).
+The simulated player has no client and skips the login. `TestPlayer.join` does load the data saved when a player with that name last
+left. Anything visual, and the login itself, still needs a person. See [`playtest-checklist.md`](playtest-checklist.md).

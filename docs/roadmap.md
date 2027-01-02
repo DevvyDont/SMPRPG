@@ -63,8 +63,8 @@ Large refactors without tests would be guesswork.
 - [x] **Attributes.** Custom attributes only live in memory. Mobs, skills, difficulty, food and gear add theirs again when needed.
 - [x] **Entities.** Loading a mob keeps its level, health and random gear, and only spawning sets them. One event dispatcher
       replaces the listener per mob. See [`adding-content.md`](adding-content.md#mob).
-- [ ] **Player snapshot.** A read-only copy of stats, skills, gear, inventory and balance, built on the main thread. The stats
-      menus use it first, and the website later.
+- [x] **Player snapshot.** `PlayerSnapshot` is a read-only copy of stats, skills, gear, inventory and balance, taken on the main
+      thread. The stats menus use it, and the website will later. Mobs have the smaller `EntitySnapshot`.
 
 **Done when:** damage is covered by tests, a mob keeps its level and health across a chunk reload, and stats menus read snapshots.
 
