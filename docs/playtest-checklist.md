@@ -79,7 +79,7 @@ Normal hits deal the same damage as before. These are different on purpose:
 
 - [ ] **Stats after a reload:** note your stats in the stats menu, then die, go to the Nether and rejoin. After each one they
       are the same with the same gear on, and taking gear off removes exactly its bonuses.
-- [ ] **Mana** starts at a fifth of your maximum when you join.
+- [ ] **Mana** starts at a fifth of your maximum when you join or respawn, and stays the same when you change dimension.
 
 ## World generation
 

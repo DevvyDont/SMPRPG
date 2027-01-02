@@ -24,7 +24,7 @@ class StatTests {
     fun all() = listOf(
         everySourceCounts(),
         keepsStats("changing worlds") { player ->
-            player.bukkit.teleport(Bukkit.getWorlds().first { it.environment == World.Environment.NETHER }.spawnLocation)
+            visitNether(player)
             player
         },
         keepsStats("dying") { player ->
@@ -39,6 +39,8 @@ class StatTests {
         },
         temporaryBonusesEnd(),
         playersStartWithSomeMana(),
+        changingWorldsKeepsMana(),
+        dyingCostsMana(),
     )
 
     private fun everySourceCounts() = SmokeTest("skills, difficulty, food and gear all add stats") {
@@ -99,7 +101,7 @@ class StatTests {
         wearGear(player)
         player.quit()
         val rejoined = TestPlayer.join(player.bukkit.name)
-        val leveled = SMPRPG.getService(EntityService::class.java).getPlayerInstance(rejoined.bukkit)
+        val leveled = leveled(rejoined)
         val mana = leveled.mana
         rejoined.tick()
         val maxMana = leveled.maxMana
@@ -107,11 +109,42 @@ class StatTests {
         expectEquals(maxMana / 5, mana, "the mana")
     }
 
+    private fun changingWorldsKeepsMana() = SmokeTest("changing worlds doesn't change a player's mana") {
+        val player = join("StatManaWorlds")
+        wearGear(player)
+        leveled(player).refillMana()
+        leveled(player).useMana(1)
+        val mana = leveled(player).mana
+        visitNether(player)
+        val manaInNether = leveled(player).mana
+        player.quit()
+        expectEquals(mana, manaInNether, "the mana")
+    }
+
+    private fun dyingCostsMana() = SmokeTest("players respawn with a fifth of their mana") {
+        val player = join("StatManaDeath")
+        leveled(player).refillMana()
+        player.bukkit.health = 0.0
+        player.tick()
+        player.respawn()
+        val mana = leveled(player).mana
+        val maxMana = leveled(player).maxMana
+        player.quit()
+        expectEquals(maxMana / 5, mana, "the mana")
+    }
+
+    private fun visitNether(player: TestPlayer) {
+        val nether = Bukkit.getWorlds().first { it.environment == World.Environment.NETHER }
+        expect(player.bukkit.teleport(nether.spawnLocation)) { "the player can't go to the Nether" }
+    }
+
+    private fun leveled(player: TestPlayer) = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player.bukkit)
+
     private fun join(name: String) = TestPlayer.join(name).also { it.reset(); it.tick() }
 
     private fun gainStats(player: TestPlayer) {
         SMPRPG.getService(DifficultyService::class.java).setDifficulty(player.bukkit, ProfileDifficulty.HARD)
-        val leveled = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player.bukkit)
+        val leveled = leveled(player)
         for (skill in leveled.skills)
             skill.experience = SkillGlobals.getCumulativeExperienceForLevel(SkillGlobals.maxSkillLevel)
         SMPRPG.getService(SkillService::class.java).syncSkillAttributes(leveled)
