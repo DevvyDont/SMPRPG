@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.slayer.quest
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
-import org.bukkit.event.Listener
 import org.bukkit.scheduler.BukkitRunnable
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
@@ -11,10 +10,10 @@ import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.time.TickTime
 
-class SlayerQuest(val owner: LeveledPlayer,  val classification: SlayerClassification) : Listener
+/** A slayer quest in progress. Creating one shows its boss bar, so only [xyz.devvydont.smprpg.services.SlayerService] should. */
+class SlayerQuest(val owner: LeveledPlayer, val classification: SlayerClassification)
 {
     enum class SlayerQuestState {
-        PREQUEST,  // Used in confirmation state
         XP_COLLECTION,
         BOSS_SPAWNING,
         BOSS_ACTIVE,
@@ -30,7 +29,7 @@ class SlayerQuest(val owner: LeveledPlayer,  val classification: SlayerClassific
     var bossEntity : SlayerBossInstance<*>? = null
 
     var xpEarned : Int = 0
-    var questState : SlayerQuestState = SlayerQuestState.PREQUEST
+    var questState : SlayerQuestState = SlayerQuestState.XP_COLLECTION
 
     var progressBar : BossBar = BossBar.bossBar(ComponentUtils.EMPTY,
         0f,
@@ -47,11 +46,8 @@ class SlayerQuest(val owner: LeveledPlayer,  val classification: SlayerClassific
                     else -> {
                         progressBar.removeViewer(owner.player)
                         this.cancel()
-                        return
                     }
                 }
-
-                heartbeat()
             }
         }.runTaskTimer(SMPRPG.plugin, TickTime.INSTANTANEOUSLY, TickTime.INSTANTANEOUSLY)
     }

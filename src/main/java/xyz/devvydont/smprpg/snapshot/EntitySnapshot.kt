@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.attribute.LiveAttribute
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.services.EntityService
 
@@ -28,6 +29,12 @@ class EntitySnapshot private constructor(
 ) {
 
     val health: Double get() = stats[AttributeWrapper.HEALTH]?.value ?: 0.0
+
+    /** How much damage it takes to kill this entity from full health, counting its defense. */
+    val effectiveHealth: Double get() = DamageFormulas.calculateEffectiveHealth(health, defense.toDouble())
+
+    /** The share of incoming damage that [defense] blocks, from 0 to 1. */
+    val resistance: Double get() = DamageFormulas.calculateResistancePercentage(defense.toDouble())
 
     companion object {
 

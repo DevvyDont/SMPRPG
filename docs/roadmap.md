@@ -75,7 +75,7 @@ Large refactors without tests would be guesswork.
 - [x] Built-in paging. One tested `Pager` replaces 12 versions of it.
 - [x] Close menus safely on server stop, death and disconnect.
 - [x] Move game logic out of the reforge and enchanting menus, into `Reforging` and `Enchanter`.
-- [ ] Move game logic out of the slayer and stats menus.
+- [x] Move game logic out of the slayer and stats menus. `SlayerService.startQuest` is the only way to start a quest.
 - [ ] One shared base for the cooking pot, freezer, cutting board and reforge table, running on the main thread.
 
 **Done when:** the simulated player can't duplicate or lose an item in any menu with double-click, drag, swap, death or restart.

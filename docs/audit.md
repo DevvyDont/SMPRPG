@@ -59,7 +59,8 @@ still accepts a drill head in the base slot. Both are for M4, which brings drill
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |
-| Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
+| Slayer quests get stuck if the boss disappears | `services/SlayerService.kt` | Traced | M6 |
+| Dying during a slayer quest leaves its timer running, and dying in the countdown still spawns the boss | `services/SlayerService.kt` | Traced | M6 |
 | Warlock spells aim using map position, and mix up degrees and radians | `IllagerWarlockSpellGoal.kt:306` | Traced | M6 |
 
 ## Access, crashes and cost
