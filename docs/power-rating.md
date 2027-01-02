@@ -1,7 +1,7 @@
 # Power Rating Rebalance
 
-Status: **Accepted in principle (January 2027), with the changes in section 0. The curve is checked by formula; fights aren't simulated yet.** Phase 0 comes with roadmap M2, and the
-rebalance after items become data in M4, so gear isn't rebalanced twice. Supersedes the stat model recorded in `tools/statcalculator/REBALANCE_TARGETS.md` once implemented.
+Status: **Accepted in principle (January 2027), with the changes in section 0. The numbers are checked with simulated fights.** The
+rebalance comes after items become data in M4, so gear isn't rebalanced twice. Results: [`POWER_RATING.md`](../tools/statcalculator/POWER_RATING.md).
 
 ## 0. Changes to the original design
 
@@ -22,6 +22,17 @@ included.
 | 10 vs 20 | 6.3x | 22.7x | 5.7x |
 | 50 vs 60 | 6.3x | 3.4x | 3.9x |
 | 100 vs 110 | 6.3x | 2.4x | 2.6x |
+
+**Combat skill gives less damage (4.4).** Each level gives 2% strength and 1% critical chance, instead of 5% and 3%. Today it deals 51x
+damage at level 100, mostly from critical hits, which the original design didn't count. That left almost nothing for weapons:
+
+| | Today's combat skill | Planned |
+|---|---|---|
+| Sword damage at levels 2, 7 and 10 | 18, 19, 19 | 20, 25, 29 |
+| Damage from combat skill at level 100 | 51x | 10.5x |
+| Level 100 skills with a starter sword, against level 100 gear without skills | 8x the damage | a third of the damage |
+
+Mobs still take the same number of hits, because weapons make up the difference.
 
 Two things had to give:
 
@@ -180,15 +191,18 @@ The June rebalance's defense curve gives too much defense for the new one, so de
 | Constant | Old | New | Effect |
 |---|---|---|---|
 | `MOB_HITS_TO_KILL_PLAYER` | 9 | 18 (band 15 to 20) | On-level mob damage = EHP(L) / 18 |
-| `PLAYER_HITS_TO_KILL_MOB` | 3.75 | 4 | Expected on-level player hit = EHP(L) / 4 |
+| `PLAYER_HITS_TO_KILL_MOB` | 3.75 | 4 | Average on-level player hit = EHP(L) / 4, critical hits included |
+
+These are for swords. Slower weapons hit harder, for the same damage per second. Jump attacks always crit, so they need 2 to 3.5 hits.
 
 Lower mob DPS is paid for by per-attacker invulnerability (4.6): one mob is forgiving, five are not.
 
 ### 4.4 Damage formula
 
 ```
-dealt = weaponBase
-      * (1 + strength / 100)
+dealt = (5 + weaponBase)
+      * (1 + armorStrength)
+      * (1 + 0.02 * combatLevel)
       * ratingMultiplier(attackerRating)
       * gapModifier(playerGapRating, mobRating)
       * crit * enchantments * reforges * abilities
@@ -198,6 +212,10 @@ dealt = weaponBase
 
 - `ratingMultiplier(r) = 1 + r / RATING_DAMAGE_DIVISOR`, divisor 1000. A 2000 player deals 3x a 0 player before any other factor. This is the knob that makes skill levels, reforges, and enchantments all give a small, visible damage increase through rating alone.
 - `weaponBase` per potency is derived by the calculator so that an on-level player with intended strength and rating lands on the hit budget. It is an output, not an input.
+- Combat skill gives 2% strength and 1% critical chance per level (`STR_PER_LEVEL`, `CRITICAL_CHANCE_PER_LEVEL`). Critical damage
+  doesn't change. Critical hits are common from level 50 and certain at level 100.
+- Strength and critical damage on armor come on top of the hit budget. Some of today's sets add up to 290% strength, so the gear budget
+  (5.3) has to trade them for defense or health.
 - Where it goes: a new `DamageStage` between `CRITICAL` and `DEFENSE`, filled in by `AttackModifiers`. The formulas belong in `DamageFormulas`, with unit tests.
 
 ### 4.5 Gap modifier
@@ -280,7 +298,8 @@ A single `GearBudget` function turns `(slot, potency)` into clean stats and rati
 
 - Defense share: `D(potency)` from 4.2, x 85%, split by existing piece weights (helmet 21, chest 36, legs 28, boots 15).
 - HP: `20 * max(0, potency - 50)` split by the same weights.
-- Weapon base: `EHP(potency) / PLAYER_HITS_TO_KILL_MOB / (1 + intendedStrength(potency)/100) / ratingMultiplier(20 * potency)`.
+- Weapon base: `EHP(potency) / PLAYER_HITS_TO_KILL_MOB / combatSkillDamage(potency) / ratingMultiplier(20 * potency) - 5`, where combat skill
+  damage is strength times average critical hits. Implemented in `PowerRatingSimulation.java`.
 - All outputs pass through a soft-rounding step (reuse `EntityGlobals.softRoundHealth`-style tiers) so lore shows round numbers.
 
 Blueprints keep the ability to override individual stats for flavour, but the default is the budget.
@@ -299,14 +318,16 @@ When a new section unlocks, the previous section's standard set becomes obtainab
 
 ### Phase 0: Calculator and number validation (no plugin changes)
 
-Rework `tools/statcalculator` to model everything above. Outputs are tables committed under `tools/statcalculator/`.
+Done in January 2027. `PowerRatingCurve.java` checks the curve and the gap, and `PowerRatingSimulation.java` checks weapons and fights:
 
-- EHP curve and gap tables: done in `PowerRatingCurve.java`. Still to do: rating budgets, gear budget function.
-- Weapon damage: strength and rating alone cover almost all damage growth up to level 10, so new weapons would barely improve. Tune
-  `RATING_DAMAGE_DIVISOR` until each early weapon is a clear upgrade.
-- Simulations at levels 1, 5, 10, 25, 50, 75, 100, 110, 120: on-level time-to-kill both directions, player survivability vs 1, 3, and 5 mobs with per-attacker i-frames, under-rated raid at gap 5 / 10 / 15, and a skills-only vs gear-only player at each level.
-- Verify the intended-skill-average assumption against `SkillGlobals` XP curves: at each content level, how many hours of each skill reach the intended average.
-- Exit criteria: on-level hits land inside the bands; L110 raid at gap 10 is beatable by the simulated group inside the enrage timer; no level where a skills-only player out-damages a gear-only player.
+- **Weapons:** every sword up to level 45 adds at least 2.5% damage per level. Neighbouring early metals are only one level apart, so
+  each one adds about 4%. Going from wood to iron adds about 20%.
+- **Groups of mobs:** standing still and without healing, a player beats one on-level mob easily, three most of the time, and never five.
+- **Raids:** four level 100 players defeat a level 110 boss in about 5:40, which is during the enrage. Level 115 is just out of reach.
+- **Skills:** reaching combat level 50 takes about 24,000 on-level kills, and level 100 about 180,000. Whether other skills keep up
+  with that depends on how fast people really play, so the playtest has to answer it.
+
+Armor stats per piece come with the gear budget in phase 3.
 
 ### Phase 1: Rating model and display
 
@@ -322,6 +343,7 @@ Rework `tools/statcalculator` to model everything above. Outputs are tables comm
 
 ### Phase 3: Curve flattening and rebalance
 
+- Lower the combat skill's strength and critical chance (4.4), together with the new weapon damage.
 - Swap `EntityGlobals` curve and hit constants; `EntityConfiguration.scale` follows automatically.
 - Regenerate the 56 `CustomEntityType` HP/damage values and boss HP from the calculator (they are stored as absolutes and would otherwise inherit the wrong multiplier).
 - Regenerate armor and weapon stats through `GearBudget`; review flavour overrides.

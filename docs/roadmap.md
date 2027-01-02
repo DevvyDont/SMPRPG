@@ -57,8 +57,8 @@ Large refactors without tests would be guesswork.
       go away as M3, M4 and M6 rebuild that content, so they aren't worth converting on their own.
 - [x] **Damage pipeline.** One pure calculation with named stages, connected to Bukkit in one place. See
       [`adding-content.md`](adding-content.md#damage). The power rating stage arrives with the rebalance, as one more `DamageStage`.
-- [ ] **Power rating numbers.** Confirm the numbers in [`power-rating.md`](power-rating.md) with the calculator. The
-      rating stage has no effect until the rebalance after M4.
+- [x] **Power rating numbers.** Checked with simulated fights. Combat skill will give less damage, so that weapons matter. See
+      [`power-rating.md`](power-rating.md). Nothing changes in the game until the rebalance after M4.
 - [x] **Warnings.** Any compiler warning in Kotlin, or use of something deprecated in Java, fails the build.
 - [x] **Attributes.** Custom attributes only live in memory. Mobs, skills, difficulty, food and gear add theirs again when needed.
 - [x] **Entities.** Loading a mob keeps its level, health and random gear, and only spawning sets them. One event dispatcher
