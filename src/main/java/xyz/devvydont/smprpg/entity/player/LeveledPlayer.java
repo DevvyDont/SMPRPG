@@ -466,8 +466,7 @@ public class LeveledPlayer extends LeveledEntity<Player> implements Listener {
         getPlayer().setHealthScale(getHealthScale());
         getPlayer().setHealthScaled(true);
 
-        // Make them only start with a fraction of their mana, to prevent abusing mana restoration from re-logging.
-        this._mana = getMaxMana() / 5;
+        resetMana();
     }
 
     private Team getNametagTeam() {
@@ -776,6 +775,11 @@ public class LeveledPlayer extends LeveledEntity<Player> implements Listener {
             event.getEntity().setFoodLevel(20);  // Force food level to be maxed out at all times.
             event.getEntity().setSaturation(20);
         }
+    }
+
+    /** Players start with a fraction of their mana, to prevent abusing mana restoration from re-logging. */
+    public void resetMana() {
+        _mana = getMaxMana() / 5;
     }
 
     public void refillMana() {

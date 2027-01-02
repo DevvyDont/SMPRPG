@@ -110,7 +110,6 @@ class HeartConsumableBlueprint(itemService: ItemService, type: CustomItemType) :
                 )
             )
         }
-        healthInstance.save(player, AttributeWrapper.HEALTH)
     }
 
     @EventHandler

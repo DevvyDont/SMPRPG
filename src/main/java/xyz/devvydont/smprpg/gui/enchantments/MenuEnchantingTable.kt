@@ -429,7 +429,6 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
                     AttributeModifier.Operation.ADD_NUMBER
                 )
             )
-            profInst.save(player, AttributeWrapper.MAGIC_PROFICIENCY)
             val random = Math.random()
 
             val customEnch = SMPRPG.getService(EnchantmentService::class.java).getEnchantment(enchant)!!
@@ -456,7 +455,6 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
             player.playSound(player.location, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1f)
             ItemService.blueprint(enchantItem).updateItemData(enchantItem)
             profInst.removeModifier(runeProfKey)
-            profInst.save(player, AttributeWrapper.MAGIC_PROFICIENCY)
             generateEnchantButton()
             return true
         }

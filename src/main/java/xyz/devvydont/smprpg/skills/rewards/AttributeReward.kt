@@ -81,7 +81,6 @@ class AttributeReward @JvmOverloads constructor(
         if (attributeInstance == null) return
 
         attributeInstance.removeModifier(getModifierKey(skill))
-        attributeInstance.save(player, attribute)
     }
 
     /**
@@ -103,6 +102,5 @@ class AttributeReward @JvmOverloads constructor(
         val attributeInstance = instance.getOrCreateAttribute(player, attribute)
         val modifier = AttributeModifier(getModifierKey(skill), adjustedAmount, operation, EquipmentSlotGroup.ANY)
         attributeInstance.addModifier(modifier)
-        attributeInstance.save(player, attribute)
     }
 }

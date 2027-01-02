@@ -1,7 +1,10 @@
 package xyz.devvydont.smprpg.smoketest
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeInstance
@@ -22,6 +25,7 @@ import org.bukkit.event.entity.EntityTargetLivingEntityEvent
 import org.bukkit.event.server.ServerCommandEvent
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.MobType
@@ -29,6 +33,7 @@ import xyz.devvydont.smprpg.entity.base.VanillaEntity
 import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationBrutal
 import xyz.devvydont.smprpg.entity.spawning.SpawnableEntity
 import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import java.util.UUID
@@ -42,19 +47,30 @@ class MobTests {
         levelsKeepTheShareOfHealth(),
         mobsAreOnlySetUpOnce(),
         staysTheSame("a vanilla mob") { spawn(EntityType.ZOMBIE, it) },
+        staysTheSame("an armed mob") { location ->
+            spawn(EntityType.ZOMBIE, location).also {
+                it.equipment!!.setItemInMainHand(ItemService.generate(Material.IRON_SHOVEL))
+                letTick(it)
+                val strength = it.getAttribute(Attribute.ATTACK_DAMAGE)!!
+                expect(strength.value > strength.baseValue) { "the shovel adds no strength" }
+            }
+        },
         staysTheSame("a skeleton") { spawn(EntityType.SKELETON, it) },
         staysTheSame("a custom mob") { spawn(CustomEntityType.UNDEAD_ARCHER, it) },
         staysTheSame("a mob in armor that adds health", healthPercentage = FULL_PERCENTAGE) { location ->
             spawn(EntityType.ZOMBIE, location).also {
                 it.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
-                yield(SETTLING_TICKS)
+                letTick(it)
                 expect(maxHealthOf(it).value > maxHealthOf(it).baseValue) { "the armor adds no health" }
+                expect((defenseOf(it) ?: 0.0) > 0.0) { "the armor adds no defense" }
             }
         },
         staysTheSame("a boss", level = null) { spawn(CustomEntityType.SHAMBLING_ABOMINATION_1, it) },
         staysTheSame("a pet whose owner is offline") { location ->
             spawn(EntityType.WOLF, location).also { (it as Wolf).owner = Bukkit.getOfflinePlayer(UUID.randomUUID()) }
         },
+        gearCountsAfterAChunkWasInactive(),
+        removedMobsHaveNoStats(),
         castleDwellersKeepTheirLooks(),
         moreMobsDoNotMeanMoreListeners(),
         mobsReactToTheirOwnEvents(),
@@ -150,7 +166,7 @@ class MobTests {
             val mob = spawn(arena(RELOADING_CHUNK))
             if (level != null)
                 service.getEntityInstance(mob).level = level
-            yield(SETTLING_TICKS)
+            letTick(mob)
             hurt(mob, healthPercentage)
             val before = Condition.of(mob)
             val reloaded = reload(mob)
@@ -159,9 +175,39 @@ class MobTests {
             expectEquals(before, after, "the mob")
         }
 
+    /** Minecraft only announces the gear of a mob when it is new or was loaded again. */
+    private fun gearCountsAfterAChunkWasInactive() = SmokeTest("armor still counts after a chunk was inactive") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        val bare = defenseOf(mob) ?: 0.0
+        mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
+        letTick(mob)
+        val armored = defenseOf(mob) ?: 0.0
+        EntityRemoveFromWorldEvent(mob, mob.world).callEvent()
+        EntityAddToWorldEvent(mob, mob.world).callEvent()
+        val returned = defenseOf(mob)
+        mob.equipment!!.setChestplate(null)
+        letTick(mob)
+        val bareAgain = defenseOf(mob)
+        mob.remove()
+        expect(armored > bare) { "the armor adds no defense" }
+        expectEquals(armored, returned, "the defense with armor")
+        expectEquals(bare, bareAgain, "the defense without armor")
+    }
+
+    private fun removedMobsHaveNoStats() = SmokeTest("stats of mobs are forgotten when they are removed") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
+        letTick(mob)
+        val before = defenseOf(mob)
+        mob.remove()
+        yield(SETTLING_TICKS)
+        expect(before != null) { "the mob has no defense" }
+        expectEquals(null, defenseOf(mob), "the defense")
+    }
+
     private fun castleDwellersKeepTheirLooks() = SmokeTest("castle dwellers keep their profession and gear") {
         val dwellers = List(DWELLERS) { spawn(CustomEntityType.CASTLE_DWELLER, arena(RELOADING_CHUNK)) as ZombieVillager }
-        yield(SETTLING_TICKS)
+        letTick(dwellers.last())
         val before = dwellers.map(::looksOf)
         reload(dwellers.first())
         val reloaded = dwellers.map { Bukkit.getEntity(it.uniqueId) as ZombieVillager }
@@ -254,8 +300,13 @@ class MobTests {
         waitUntil("the mob unloads") { Bukkit.getEntity(id) == null }
         chunk.world.addPluginChunkTicket(chunk.x, chunk.z, SMPRPG.plugin)
         waitUntil("the mob loads") { Bukkit.getEntity(id) != null }
-        yield(SETTLING_TICKS)
-        return Bukkit.getEntity(id) as LivingEntity
+        return (Bukkit.getEntity(id) as LivingEntity).also { letTick(it) }
+    }
+
+    /** Mobs in a chunk that was just loaded only start ticking after a while, and only then does Minecraft notice their gear. */
+    private suspend fun SequenceScope<Long>.letTick(mob: LivingEntity) {
+        val settled = mob.ticksLived + SETTLING_TICKS
+        waitUntil("the mob has settled") { mob.ticksLived >= settled }
     }
 
     private suspend fun SequenceScope<Long>.waitUntil(what: String, condition: () -> Boolean) {
@@ -300,6 +351,7 @@ class MobTests {
         val healthPercentage: Int,
         val maxHealth: Double,
         val strength: Double?,
+        val defense: Double?,
     ) {
         companion object {
             fun of(mob: LivingEntity): Condition {
@@ -311,6 +363,7 @@ class MobTests {
                     percentageOf(mob),
                     maxHealthOf(mob).value,
                     mob.getAttribute(Attribute.ATTACK_DAMAGE)?.value,
+                    defenseOf(mob),
                 )
             }
         }
@@ -318,6 +371,8 @@ class MobTests {
 
     private companion object {
         val service: EntityService get() = SMPRPG.getService(EntityService::class.java)
+
+        fun defenseOf(mob: LivingEntity): Double? = AttributeService.instance.getAttribute(mob, AttributeWrapper.DEFENSE)?.value
 
         fun maxHealthOf(mob: LivingEntity): AttributeInstance = mob.getAttribute(Attribute.MAX_HEALTH)!!
 

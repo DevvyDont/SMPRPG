@@ -71,10 +71,8 @@ class DifficultyService : IService, Listener {
 
         // If we don't have a multiplier to give, no reason to add a modifier.
         val boost: Int = getAdditiveDropRateFor(difficulty)
-        if (boost == 0) {
-            luck.save(player, AttributeWrapper.LUCK)
+        if (boost == 0)
             return
-        }
 
         // Apply a luck modifier based on the difficulty.
         luck.addModifier(
@@ -85,7 +83,6 @@ class DifficultyService : IService, Listener {
                 EquipmentSlotGroup.ANY
             )
         )
-        luck.save(player, AttributeWrapper.LUCK)
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

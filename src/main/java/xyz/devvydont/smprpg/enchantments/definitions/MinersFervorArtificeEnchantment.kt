@@ -107,7 +107,6 @@ class MinersFervorArtificeEnchantment(id: String) : CustomEnchantment(id), Liste
                 AttributeModifier.Operation.MULTIPLY_SCALAR_1
             )
         )
-        miningSpeedAttr.save(player, AttributeWrapper.MINING_SPEED)
     }
 
     companion object {

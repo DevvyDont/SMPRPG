@@ -8,9 +8,12 @@ import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.attribute.AttributeModifier
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerItemConsumeEvent
+import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.persistence.PersistentDataType
@@ -96,20 +99,26 @@ class UndigestedBrains(itemService: ItemService, type: CustomItemType) : CustomI
             player.playSound(player, Sound.ENTITY_ZOMBIE_VILLAGER_CONVERTED, 1f, 2f)
             numTimesEaten++
             playerPdc.set(conumableTrackerKey, PersistentDataType.INTEGER, numTimesEaten)
-            val intInst = instance.getOrCreateAttribute(player, AttributeWrapper.INTELLIGENCE)
-            intInst.addModifier(
-                AttributeModifier(
-                    BRAIN_ATTRIBUTE_BONUS,
-                    INTELLIGENCE_BONUS * numTimesEaten,
-                    AttributeModifier.Operation.ADD_NUMBER
-                )
-            )
-            intInst.save(player, AttributeWrapper.INTELLIGENCE)
+            applyBonus(player)
         } else {
             player.sendMessage(ComponentUtils.error("You have already eaten $maxUses lumps of undigested brains!"))
             player.playSound(player, Sound.ENTITY_ZOMBIE_AMBIENT, 1f, 0.5f)
             event.isCancelled = true
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    @Suppress("unused")
+    private fun onPlayerJoin(event: PlayerJoinEvent) = applyBonus(event.player)
+
+    private fun applyBonus(player: Player) {
+        val timesEaten = player.persistentDataContainer.getOrDefault(TRACKER_KEY, PersistentDataType.INTEGER, 0)
+        if (timesEaten == 0)
+            return
+
+        instance.getOrCreateAttribute(player, AttributeWrapper.INTELLIGENCE).addModifier(
+            AttributeModifier(BRAIN_ATTRIBUTE_BONUS, INTELLIGENCE_BONUS * timesEaten, AttributeModifier.Operation.ADD_NUMBER)
+        )
     }
 
     override fun getDisplayKey(): Key? { return IModelOverridden.ofItemTypeInDirectory(customItemType, "consumables") }

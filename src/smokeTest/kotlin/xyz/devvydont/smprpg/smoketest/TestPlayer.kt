@@ -11,7 +11,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket
 import net.minecraft.server.level.ClientInformation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.CommonListenerCookie
+import net.minecraft.server.players.NameAndId
+import net.minecraft.util.ProblemReporter
 import net.minecraft.world.inventory.ContainerInput
+import net.minecraft.world.level.storage.TagValueInput
 import org.bukkit.Bukkit
 import org.bukkit.craftbukkit.CraftServer
 import org.bukkit.craftbukkit.entity.CraftPlayer
@@ -28,9 +31,11 @@ import java.util.UUID
  * A player without a client. Clicks go through the same packet handler as a real player's, so the server applies its own
  * rules and fires the same events.
  */
-class TestPlayer private constructor(private val handle: ServerPlayer) {
+class TestPlayer private constructor(private val player: CraftPlayer) {
 
-    val bukkit: Player get() = handle.bukkitEntity
+    /** Respawning replaces this. */
+    private val handle: ServerPlayer get() = player.handle
+    val bukkit: Player get() = player
     val cursor: ItemStack get() = bukkit.itemOnCursor
     val menu: Inventory get() = bukkit.openInventory.topInventory
 
@@ -67,6 +72,16 @@ class TestPlayer private constructor(private val handle: ServerPlayer) {
     /** The server protects players from damage until their client reports that it has loaded the world. */
     fun finishLoading() = handle.connection.handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket())
 
+    /** Runs what the server does for a player each tick, such as noticing new gear. It normally waits for their connection. */
+    fun tick() = handle.doTick()
+
+    fun respawn() = bukkit.spigot().respawn()
+
+    /** Leaves the server, which saves the player. */
+    fun quit() {
+        playerList.remove(handle)
+    }
+
     private fun click(slot: Int, button: Int, input: ContainerInput) {
         val container = handle.containerMenu
         handle.connection.handleContainerClick(
@@ -92,16 +107,22 @@ class TestPlayer private constructor(private val handle: ServerPlayer) {
         /** The one player shared by all tests, with nothing in their inventory. */
         fun fresh(): TestPlayer = player.also { it.reset() }
 
-        private fun join(name: String): TestPlayer {
-            val server = (Bukkit.getServer() as CraftServer).server
+        private val server get() = (Bukkit.getServer() as CraftServer).server
+        private val playerList get() = server.playerList
+
+        /** Joins with the data that was saved when a player with this name last left. */
+        fun join(name: String): TestPlayer {
             val profile = GameProfile(UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray()), name)
             val handle = ServerPlayer(server, server.overworld(), profile, ClientInformation.createDefault())
             val connection = Connection(PacketFlow.SERVERBOUND)
             EmbeddedChannel(connection)
             connection.address = InetSocketAddress("127.0.0.1", 1)
+            playerList.loadPlayerData(NameAndId(profile)).ifPresent {
+                handle.load(TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), it))
+            }
             skipDifficultyMenu(handle.bukkitEntity)
-            server.playerList.placeNewPlayer(connection, handle, CommonListenerCookie.createInitial(profile, false))
-            return TestPlayer(handle)
+            playerList.placeNewPlayer(connection, handle, CommonListenerCookie.createInitial(profile, false))
+            return TestPlayer(handle.bukkitEntity)
         }
 
         /**
@@ -109,8 +130,12 @@ class TestPlayer private constructor(private val handle: ServerPlayer) {
          * Only the saved choice matters here. Applying it fails because the player hasn't joined yet.
          */
         private fun skipDifficultyMenu(player: CraftPlayer) {
+            val difficultyService = SMPRPG.getService(DifficultyService::class.java)
+            if (difficultyService.getDifficulty(player) != ProfileDifficulty.NOT_CHOSEN)
+                return
+
             try {
-                SMPRPG.getService(DifficultyService::class.java).setDifficulty(player, ProfileDifficulty.STANDARD)
+                difficultyService.setDifficulty(player, ProfileDifficulty.STANDARD)
             } catch (_: RuntimeException) {
                 SMPRPG.plugin.logger.info("Saved the test player's difficulty before they joined.")
             }

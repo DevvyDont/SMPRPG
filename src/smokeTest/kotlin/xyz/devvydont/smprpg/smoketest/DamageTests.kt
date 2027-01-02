@@ -245,7 +245,6 @@ class DamageTests {
     private fun set(entity: LivingEntity, attribute: AttributeWrapper, value: Double) {
         val instance = AttributeService.instance.getOrCreateAttribute(entity, attribute)
         instance.baseValue = value
-        instance.save(entity, attribute)
     }
 
     /** Deals one hit and returns the health it took. The plugin decides the amount, so what we pass shouldn't matter. */

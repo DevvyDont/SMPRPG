@@ -77,12 +77,12 @@ class MenuStatsRoot(player: Player, private val target: LivingEntity, parentMenu
 
             for (wrapper in AttributeWrapper.entries) {
                 if (wrapper.Category == category) {
-                    val attributeInstance = instance.getAttribute<LivingEntity>(this.target, wrapper)
+                    val attributeInstance = instance.getAttribute(this.target, wrapper)
                     if (attributeInstance != null) {
                         lore.add(
                             ComponentUtils.merge(
                                 ComponentUtils.create("${wrapper.DisplayName}: "),
-                                ComponentUtils.create(df.format(attributeInstance.getValue()), NamedTextColor.GREEN)
+                                ComponentUtils.create(df.format(attributeInstance.value), NamedTextColor.GREEN)
                             )
                         )
                     }

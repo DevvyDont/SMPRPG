@@ -62,6 +62,8 @@ Core patterns:
 - **Mobs** have a wrapper (`LeveledEntity`) that `EntityService` creates when they spawn and again whenever they load. `setup()`
   runs both times, and `onFirstSpawn()` only once. Mobs that implement `Listener` get their events from `MobEventDispatcher`, so
   never register one with Bukkit.
+- **Attributes** go through `AttributeService`. Custom ones only live in memory and changes apply immediately. A permanent bonus must
+  save what it is based on (such as a count) and be added again in a `PlayerJoinEvent`, before `MONITOR` priority.
 - **Listeners** that aren't core enough to be services are added to `listeners.listen(...)` in
   `onEnable()`. One that also needs a timer implements `LifecycleListener`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /

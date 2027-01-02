@@ -292,6 +292,8 @@ class EntityService : IService, Listener {
 
         val leveled = createInstance(entity)
         leveled.attach()
+        if (entity is LivingEntity)
+            AttributeService.instance.updateGear(entity)
         trackEntity(leveled)
         return leveled
     }
@@ -355,6 +357,8 @@ class EntityService : IService, Listener {
             return
 
         stopEntity(removed)
+        if (removed !is LeveledPlayer)
+            AttributeService.instance.forget(removed.getEntity())
     }
 
     /**
@@ -410,10 +414,8 @@ class EntityService : IService, Listener {
         leveled.updateAttributes()
 
         // If they are in a non survival mode, full heal them.
-        if (event.getPlayer().gameMode.isInvulnerable) {
+        if (event.getPlayer().gameMode.isInvulnerable)
             leveled.heal()
-            leveled.refillMana()
-        }
 
         // Fix every item in their inventory
         for (item in event.getPlayer().inventory.contents)
@@ -422,6 +424,18 @@ class EntityService : IService, Listener {
 
         // Store first joined. No checking necessary.
         PlaytimeTracker.setFirstSeenIfNotPresent(event.getPlayer())
+    }
+
+    /** Mana depends on bonuses that are only added while joining, so it comes last. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    @Suppress("unused")
+    private fun onPlayerJoined(event: PlayerJoinEvent) {
+        AttributeService.instance.updateGear(event.player)
+        val leveled = getPlayerInstance(event.player)
+        if (event.player.gameMode.isInvulnerable)
+            leveled.refillMana()
+        else
+            leveled.resetMana()
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

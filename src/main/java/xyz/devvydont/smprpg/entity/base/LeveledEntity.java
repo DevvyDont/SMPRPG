@@ -535,7 +535,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
         // Retrieve the attribute, set the value, and apply the changes.
         var attrInstance = SMPRPG.getService(AttributeService.class).getOrCreateAttribute(target, attribute);
         attrInstance.setBaseValue(value);
-        attrInstance.save(target, attribute);
     }
 
     /**

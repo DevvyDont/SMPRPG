@@ -9,7 +9,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
-import xyz.devvydont.smprpg.attribute.CustomAttributeInstance;
+import xyz.devvydont.smprpg.attribute.LiveAttribute;
 import xyz.devvydont.smprpg.fishing.FishingConstants;
 import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.services.AttributeService;
@@ -93,7 +93,7 @@ public class FishingWeatherBonusTask implements Runnable {
      * @param key The modifier key to look for.
      * @return True if a modifier with the key is present.
      */
-    private static boolean hasModifier(CustomAttributeInstance instance, NamespacedKey key) {
+    private static boolean hasModifier(LiveAttribute instance, NamespacedKey key) {
         for (var modifier : instance.getModifiers())
             if (modifier.getKey().equals(key))
                 return true;
@@ -101,23 +101,13 @@ public class FishingWeatherBonusTask implements Runnable {
     }
 
     /**
-     * Removes any weather fishing speed bonuses from a player. Used so the bonuses do not linger in persistent data when
-     * the feature is shut down.
+     * Removes any weather fishing speed bonuses from a player. Used when the feature is shut down.
      * @param player The player to strip weather bonuses from.
      */
     public static void removeBonuses(Player player) {
         var attribute = AttributeService.getInstance().getOrCreateAttribute(player, AttributeWrapper.FISHING_SPEED);
-        boolean changed = false;
-        if (hasModifier(attribute, KeyStore.FISHING_RAIN_BONUS)) {
-            attribute.removeModifier(KeyStore.FISHING_RAIN_BONUS);
-            changed = true;
-        }
-        if (hasModifier(attribute, KeyStore.FISHING_THUNDERSTORM_BONUS)) {
-            attribute.removeModifier(KeyStore.FISHING_THUNDERSTORM_BONUS);
-            changed = true;
-        }
-        if (changed)
-            attribute.save(player, AttributeWrapper.FISHING_SPEED);
+        attribute.removeModifier(KeyStore.FISHING_RAIN_BONUS);
+        attribute.removeModifier(KeyStore.FISHING_THUNDERSTORM_BONUS);
     }
 
     /**
@@ -185,32 +175,21 @@ public class FishingWeatherBonusTask implements Runnable {
         boolean hasRain = hasModifier(attribute, KeyStore.FISHING_RAIN_BONUS);
         boolean hasThunderstorm = hasModifier(attribute, KeyStore.FISHING_THUNDERSTORM_BONUS);
 
-        // Only touch (and re-save) the attribute when the desired state differs from the current state. This avoids
-        // thrashing the player's persistent data and firing redundant attribute update events every tick.
-        boolean changed = false;
-
         if (inRain && !hasRain) {
             attribute.addModifier(rainModifier());
             announceRainGained(player);
-            changed = true;
         } else if (!inRain && hasRain) {
             attribute.removeModifier(KeyStore.FISHING_RAIN_BONUS);
             announceRainLost(player);
-            changed = true;
         }
 
         if (inThunderstorm && !hasThunderstorm) {
             attribute.addModifier(thunderstormModifier());
             announceThunderstormGained(player);
-            changed = true;
         } else if (!inThunderstorm && hasThunderstorm) {
             attribute.removeModifier(KeyStore.FISHING_THUNDERSTORM_BONUS);
             announceThunderstormLost(player);
-            changed = true;
         }
-
-        if (changed)
-            attribute.save(player, AttributeWrapper.FISHING_SPEED);
     }
 
     @Override

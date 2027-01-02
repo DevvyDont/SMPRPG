@@ -74,7 +74,7 @@ class MultiBlockBreakListener : Listener {
             return
 
         val player = event.player
-        val extraLogs = instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING).getValue().toInt()
+        val extraLogs = instance.getOrCreateAttribute(player, AttributeWrapper.LUMBERING).value.toInt()
         for ((index, block) in findConnectedLogs(event.block, extraLogs, player).withIndex()) {
             Bukkit.getScheduler().runTaskLater(plugin, Runnable { chop(block, player) }, FIRST_CHOP_DELAY_TICKS + index)
         }
