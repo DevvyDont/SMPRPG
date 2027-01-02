@@ -58,7 +58,10 @@ Core patterns:
 - **Lifecycle.** `setup(lifecycle)` gives each service a `Lifecycle`. Start listeners with
   `lifecycle.listen(...)` and timers with `lifecycle.every(...)`, and use `lifecycle.onClose { }` for
   other cleanup. Everything stops in reverse order, even if one step fails. Never call `registerEvents`
-  or start a permanent timer yourself. Menus, mobs, effects and station blocks still manage their own.
+  or start a permanent timer yourself. Menus, effects and station blocks still manage their own.
+- **Mobs** have a wrapper (`LeveledEntity`) that `EntityService` creates when they spawn and again whenever they load. `setup()`
+  runs both times, and `onFirstSpawn()` only once. Mobs that implement `Listener` get their events from `MobEventDispatcher`, so
+  never register one with Bukkit.
 - **Listeners** that aren't core enough to be services are added to `listeners.listen(...)` in
   `onEnable()`. One that also needs a timer implements `LifecycleListener`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /

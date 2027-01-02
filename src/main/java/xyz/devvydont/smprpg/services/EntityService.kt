@@ -14,7 +14,6 @@ import org.bukkit.entity.*
 import org.bukkit.entity.Mannequin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
-import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.*
 import org.bukkit.event.player.PlayerItemHeldEvent
@@ -27,6 +26,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.base.CustomEntityInstance
+import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.base.LeveledEntity
 import xyz.devvydont.smprpg.entity.base.VanillaEntity
 import xyz.devvydont.smprpg.entity.base.listeners.EnderDragonSpawnContributionListener
@@ -60,12 +60,14 @@ const val CUSTOM_ENTITY_PROXIMITY_SPAWN_RADIUS = 200
 const val CUSTOM_ENTITY_PROXIMITY_SPAWN_LIMIT = 10
 
 class EntityService : IService, Listener {
+    private val eventDispatcher = MobEventDispatcher(plugin)
     private val entityInstances: MutableMap<UUID, LeveledEntity<*>> = HashMap<UUID, LeveledEntity<*>>()
     private val entityResolver: MutableMap<String, CustomEntityType> = HashMap<String, CustomEntityType>()
     private val vanillaEntityHandlers: MutableMap<EntityType, Class<out LeveledEntity<*>>> = HashMap<EntityType, Class<out LeveledEntity<*>>>()
 
     override fun setup(lifecycle: Lifecycle) {
         lifecycle.every(TickTime.minutes(1), action = PlaytimeTracker())
+        lifecycle.listen(eventDispatcher)
         // Entities stay in the map until all of them are cleaned up, because their cleanup can look up other entities.
         lifecycle.onClose { entityInstances.clear() }
         lifecycle.onCloseForEach({ entityInstances.values }, ::stopEntity)
@@ -238,7 +240,7 @@ class EntityService : IService, Listener {
     private fun stopEntity(entity: LeveledEntity<*>) {
         entity.cleanup()
         if (entity is Listener)
-            HandlerList.unregisterAll(entity)
+            eventDispatcher.remove(entity)
     }
 
     fun <T : LeveledEntity<*>> getEntitiesOfClass(clazz: Class<T>): ArrayList<T> {
@@ -340,7 +342,7 @@ class EntityService : IService, Listener {
         removeEntity(entity.getEntity().uniqueId)
         entityInstances.put(entity.getEntity().uniqueId, entity)
         if (entity is Listener)
-            plugin.server.pluginManager.registerEvents(entity, plugin)
+            eventDispatcher.add(entity)
     }
 
     /**

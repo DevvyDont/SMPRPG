@@ -10,8 +10,16 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Wolf
 import org.bukkit.entity.ZombieVillager
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.HandlerList
+import org.bukkit.event.Listener
+import org.bukkit.event.entity.EntityTargetEvent
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent
+import org.bukkit.event.server.ServerCommandEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.CustomEntityType
+import xyz.devvydont.smprpg.entity.MobEventDispatcher
 import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.services.EntityService
@@ -40,6 +48,9 @@ class MobTests {
             spawn(EntityType.WOLF, location).also { (it as Wolf).owner = Bukkit.getOfflinePlayer(UUID.randomUUID()) }
         },
         castleDwellersKeepTheirLooks(),
+        moreMobsDoNotMeanMoreListeners(),
+        mobsReactToTheirOwnEvents(),
+        brokenMobsDoNotKeepEventsFromOthers(),
     )
 
     fun preparation() = listOf(
@@ -119,6 +130,80 @@ class MobTests {
         val after = reloaded.map(::looksOf)
         reloaded.forEach(Entity::remove)
         expectEquals(before, after, "the professions and gear")
+    }
+
+    private fun moreMobsDoNotMeanMoreListeners() = SmokeTest("more mobs don't register more listeners") {
+        val location = arena(SPAWN_CHUNK)
+        val mobs = mutableListOf(spawn(CustomEntityType.PROTOCOL_SENTINEL, location))
+        val before = HandlerList.getRegisteredListeners(SMPRPG.plugin).size
+        repeat(SENTINELS) { mobs += spawn(CustomEntityType.PROTOCOL_SENTINEL, location) }
+        val after = HandlerList.getRegisteredListeners(SMPRPG.plugin).size
+        mobs.forEach(Entity::remove)
+        expectEquals(before, after, "the registered listeners")
+    }
+
+    private fun mobsReactToTheirOwnEvents() = SmokeTest("mobs react to events until they are removed") {
+        val location = arena(SPAWN_CHUNK)
+        val sentinels = List(SENTINELS) { spawn(CustomEntityType.PROTOCOL_SENTINEL, location) }
+        val zombie = spawn(EntityType.ZOMBIE, location)
+        val ignoring = sentinels.count { !canTarget(it, zombie) }
+        val zombieCanTarget = canTarget(zombie, sentinels.first())
+        sentinels.forEach(Entity::remove)
+        zombie.remove()
+        expectEquals(SENTINELS, ignoring, "the sentinels that only target players")
+        expect(zombieCanTarget) { "the sentinels also changed what a zombie targets" }
+        expectEquals(SENTINELS, sentinels.count { canTarget(it, zombie) }, "the sentinels that stopped reacting once removed")
+    }
+
+    private fun canTarget(mob: LivingEntity, target: LivingEntity) =
+        EntityTargetLivingEntityEvent(mob, target, EntityTargetEvent.TargetReason.CLOSEST_ENTITY).callEvent()
+
+    private fun brokenMobsDoNotKeepEventsFromOthers() = SmokeTest("mobs get events in order, even if one of them fails") {
+        val dispatcher = MobEventDispatcher(SMPRPG.plugin)
+        val calls = mutableListOf<String>()
+        val removed = Recorder("removed", calls)
+        val mobs = listOf(
+            BrokenRecorder(),
+            Recorder("first", calls) { dispatcher.remove(removed) },
+            Recorder("canceling", calls) { it.isCancelled = true },
+            Recorder("last", calls),
+        )
+        mobs.forEach(dispatcher::add)
+        dispatcher.add(removed)
+        val fired = ServerCommandEvent(Bukkit.getConsoleSender(), "smoke")
+        fired.callEvent()
+        val firstCalls = calls.toList()
+        calls.clear()
+        fired.isCancelled = false
+        fired.callEvent()
+        HandlerList.unregisterAll(dispatcher)
+        expectEquals(listOf("first", "canceling", "last canceled", "removed canceled"), firstCalls, "the mobs called first")
+        expectEquals(listOf("first", "canceling", "last canceled"), calls, "the mobs called after one was removed")
+    }
+
+    private class BrokenRecorder : Listener {
+        @EventHandler
+        @Suppress("unused")
+        fun onCommand(event: ServerCommandEvent): Unit = error("This failure is part of a test: ${event.command}")
+    }
+
+    private class Recorder(
+        private val name: String,
+        private val calls: MutableList<String>,
+        private val action: (ServerCommandEvent) -> Unit = {},
+    ) : Listener {
+        @EventHandler
+        @Suppress("unused")
+        private fun onCommand(event: ServerCommandEvent) {
+            calls += if (event.isCancelled) "$name canceled" else name
+            action(event)
+        }
+
+        @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+        @Suppress("unused")
+        fun onUncanceledCommand(event: ServerCommandEvent) {
+            calls += "$name got a canceled event: ${event.command}"
+        }
     }
 
     private fun looksOf(mob: ZombieVillager) =
@@ -204,6 +289,7 @@ class MobTests {
         const val FULL_PERCENTAGE = 100
         const val HURT_PERCENTAGE = 40
         const val DWELLERS = 8
+        const val SENTINELS = 3
 
         const val SPAWN_CHUNK = 200
         const val RELOADING_CHUNK = 220

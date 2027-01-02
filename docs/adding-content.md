@@ -42,7 +42,9 @@ Example to copy: `smoky_quartz_ore`.
 Example to copy: `PhantomThief`.
 
 1. **Class.** Extend `CustomEntityInstance` in `entity/`. In `setup()`, add its `mobTypes` (enchantments such as Smite use them)
-   and then its equipment. Return its loot from `getItemDrops()`.
+   and then its equipment. Return its loot from `getItemDrops()`. `setup()` also runs every time the mob loads, so anything
+   random goes in `onFirstSpawn()`. To react to events, implement `Listener` and add `@EventHandler` methods. They get events
+   about every entity, so check that the event is about this mob.
 2. **Register it** in `entity/CustomEntityType.java` with its vanilla base, name, level, health, damage and constructor.
 3. **Spawning.** Add an `EntitySpawnCondition` there, such as a structure or biome with a chance. It replaces that share of the
    vanilla mobs of the same type. Without one, the mob only appears through a command, a spawner or your own code.
