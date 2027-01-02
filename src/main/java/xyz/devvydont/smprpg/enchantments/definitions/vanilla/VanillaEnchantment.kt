@@ -6,13 +6,10 @@ import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.event.RegistryEntryAddEvent
 import io.papermc.paper.registry.event.RegistryEvents
-import net.kyori.adventure.key.Key
-import org.bukkit.NamespacedKey
 import org.bukkit.enchantments.Enchantment
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.services.EnchantmentService
-import java.util.*
 
 abstract class VanillaEnchantment(vanillaTypedKey: TypedKey<Enchantment>) : CustomEnchantment(vanillaTypedKey.key().value()) {
     val vanillaEnchantment: Enchantment get() = SMPRPG.getService(EnchantmentService::class.java).getEnchantment(typedKey)
@@ -41,12 +38,5 @@ abstract class VanillaEnchantment(vanillaTypedKey: TypedKey<Enchantment>) : Cust
         )
 
         bootstrapCompleted()
-    }
-
-    override fun getRecipeKey(level: Int): NamespacedKey {
-        return NamespacedKey(
-            Key.MINECRAFT_NAMESPACE,
-            key.value().lowercase(Locale.getDefault()) + String.format("%s-recipe", level)
-        )
     }
 }

@@ -73,6 +73,7 @@ Core patterns:
   save or use their items must do. Never cancel or allow clicks yourself. Show long lists with a `Pager` and `showPage`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /
   `LegacyCommand` instances.
+- **Reforging and enchanting rules** are in `Reforging` and `Enchanter`. Their menus only draw the result and call them.
 - **Custom enchantments** live in `EnchantmentService.CUSTOM_ENCHANTMENTS` and are
   registered via `SMPRPGBootstrapper.bootstrapEnchantments()`.
 

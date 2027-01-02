@@ -17,21 +17,18 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Color
-import org.bukkit.NamespacedKey
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.ItemType
 import org.bukkit.inventory.meta.ItemMeta
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.enchantments.recipe.EnchantmentRecipe
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.RecipeService
-import java.util.*
 import java.util.function.Consumer
 import kotlin.math.min
 
@@ -179,13 +176,6 @@ abstract class CustomEnchantment(val id: String) : Cloneable {
         return event.getOrCreateTag(this.itemTypeTag)
     }
 
-    open fun getRecipeKey(level: Int): NamespacedKey {
-        return NamespacedKey(
-            plugin,
-            this.key.value().lowercase(Locale.getDefault()) + String.format("%s-recipe", level)
-        )
-    }
-
     /**
      * The reagents + magic power to apply this enchantment at the given level. Read from the data-driven
      * recipe registry (the recipes enchanting folder); returns null when no recipe is defined (e.g. above max level).
@@ -200,7 +190,7 @@ abstract class CustomEnchantment(val id: String) : Cloneable {
                 editMeta(Consumer { meta: ItemMeta? -> meta!!.setMaxStackSize(99) })
             }
         }
-        return EnchantmentRecipe(getRecipeKey(level), core.power, *ingredients.toTypedArray())
+        return EnchantmentRecipe(core.power, ingredients)
     }
 
     /**
