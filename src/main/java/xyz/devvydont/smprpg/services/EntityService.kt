@@ -62,6 +62,8 @@ const val CUSTOM_ENTITY_PROXIMITY_SPAWN_LIMIT = 10
 class EntityService : IService, Listener {
     private val eventDispatcher = MobEventDispatcher(plugin)
     private val entityInstances: MutableMap<UUID, LeveledEntity<*>> = HashMap<UUID, LeveledEntity<*>>()
+    /** Changing worlds gives a player a new wrapper, which needs the mana of the old one. */
+    private val manaBetweenWorlds = HashMap<UUID, Double>()
     private val entityResolver: MutableMap<String, CustomEntityType> = HashMap<String, CustomEntityType>()
     private val vanillaEntityHandlers: MutableMap<EntityType, Class<out LeveledEntity<*>>> = HashMap<EntityType, Class<out LeveledEntity<*>>>()
 
@@ -235,6 +237,8 @@ class EntityService : IService, Listener {
     private fun stopTrackingInvalidEntities() {
         val invalid = entityInstances.filterValues { !it.getEntity().isValid }.keys.toList()
         invalid.forEach(::removeEntity)
+        // Players who quit leave theirs behind.
+        manaBetweenWorlds.clear()
     }
 
     private fun stopEntity(entity: LeveledEntity<*>) {
@@ -294,6 +298,8 @@ class EntityService : IService, Listener {
         leveled.attach()
         if (entity is LivingEntity)
             AttributeService.instance.updateGear(entity)
+        if (leveled is LeveledPlayer)
+            manaBetweenWorlds.remove(entity.uniqueId)?.let(leveled::restoreMana)
         trackEntity(leveled)
         return leveled
     }
@@ -441,6 +447,9 @@ class EntityService : IService, Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     @Suppress("unused")
     private fun onEntityDespawn(event: EntityRemoveFromWorldEvent) {
+        val leveled = entityInstances[event.entity.uniqueId]
+        if (leveled is LeveledPlayer && leveled.player.health > 0)
+            manaBetweenWorlds[event.entity.uniqueId] = leveled.mana
         removeEntity(event.getEntity().uniqueId)
     }
 

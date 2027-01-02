@@ -64,6 +64,8 @@ Core patterns:
   never register one with Bukkit.
 - **Attributes** go through `AttributeService`. Custom ones only live in memory and changes apply immediately. A permanent bonus must
   save what it is based on (such as a count) and be added again in a `PlayerJoinEvent`, before `MONITOR` priority.
+- **Snapshots** (`PlayerSnapshot.of(player)`, `EntitySnapshot.of(entity)`) are what anything that only shows a player or mob should
+  read, and the only player data that another thread may read. Take them on the main thread.
 - **Listeners** that aren't core enough to be services are added to `listeners.listen(...)` in
   `onEnable()`. One that also needs a timer implements `LifecycleListener`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /
@@ -113,7 +115,7 @@ package.
 Top-level packages under `xyz.devvydont.smprpg`:
 `ability`, `attribute`, `block`, `blockbreaking`, `commands`, `damage`, `economy`, `effects`, `enchantments`,
 `entity`, `events`, `extensions`, `fishing`, `functions`, `gui`, `hooks`, `items`,
-`lifecycle`, `listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`, `trading`,
+`lifecycle`, `listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`, `snapshot`, `trading`,
 `unstable`, `util`.
 
 The version-brittle surface for MC upgrades is small: ~16 files import `net.minecraft` /

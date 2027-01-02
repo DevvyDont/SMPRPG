@@ -9,6 +9,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
+import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
@@ -16,36 +17,42 @@ import org.bukkit.inventory.meta.SkullMeta
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeCategory
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.ChatService
 import xyz.devvydont.smprpg.damage.DamageFormulas.calculateEffectiveHealth
 import xyz.devvydont.smprpg.damage.DamageFormulas.calculateResistancePercentage
-import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.snapshot.EntitySnapshot
+import xyz.devvydont.smprpg.snapshot.PlayerSnapshot
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
-import xyz.devvydont.smprpg.util.tasks.PlaytimeTracker
-import java.lang.Double
 import java.util.function.Consumer
-import kotlin.Boolean
-import kotlin.Int
-import kotlin.Long
-import kotlin.String
 
-class InterfaceStats : MenuBase {
-    private val target: LivingEntity
+/** Shows the stats of a player or mob as they were when this menu last opened. */
+class InterfaceStats @JvmOverloads constructor(
+    player: Player,
+    private val target: LivingEntity,
+    parentMenu: MenuBase? = null
+) : MenuBase(player, ROWS, parentMenu) {
 
-    constructor(player: Player, target: LivingEntity, parentMenu: MenuBase?) : super(player, ROWS, parentMenu) {
-        this.target = target
+    /** Null if the target is a mob. */
+    private var playerSnapshot: PlayerSnapshot? = null
+    private var entitySnapshot = takeSnapshot()
+
+    private fun takeSnapshot(): EntitySnapshot {
+        if (target !is Player)
+            return EntitySnapshot.of(target)
+
+        return PlayerSnapshot.of(target).also { playerSnapshot = it }.entity
     }
 
-    constructor(player: Player, target: LivingEntity) : super(player, ROWS) {
-        this.target = target
+    /** A target that died or left keeps the stats it was last seen with. */
+    private fun refreshSnapshot() {
+        if (target.isValid)
+            entitySnapshot = takeSnapshot()
     }
 
-    fun render() {
+    private fun render() {
         this.clear()
         this.setSlots(BORDER_VOID)
 
@@ -86,14 +93,13 @@ class InterfaceStats : MenuBase {
             this.openSubMenu(
                 MenuStatsRoot(
                     this.player,
-                    this.target,
+                    entitySnapshot,
                     this
                 )
             )
         }
 
-        if (this.target is Player)
-            this.setSlot(SLOT_STATS - 1, this.info)
+        playerSnapshot?.let { this.setSlot(SLOT_STATS - 1, infoOf(it)) }
 
         this.setBackButton()
     }
@@ -112,7 +118,7 @@ class InterfaceStats : MenuBase {
             )
         )
 
-        // Render the UI
+        refreshSnapshot()
         this.render()
     }
 
@@ -123,15 +129,9 @@ class InterfaceStats : MenuBase {
 
     private val head: ItemStack
         get() {
-            val item: ItemStack
-            if (this.target is Player) {
-                item = ItemStack(Material.PLAYER_HEAD)
-                val meta = item.itemMeta as SkullMeta
-                meta.playerProfile = this.target.playerProfile
-                item.setItemMeta(meta)
-            } else {
-                item = ItemStack(Material.SKELETON_SKULL)
-            }
+            val profile = playerSnapshot?.profile ?: return ItemStack(Material.SKELETON_SKULL)
+            val item = ItemStack(Material.PLAYER_HEAD)
+            item.editMeta(SkullMeta::class.java) { it.playerProfile = profile }
             return item
         }
 
@@ -139,11 +139,9 @@ class InterfaceStats : MenuBase {
         get() {
             val skull = this.head
             val meta = skull.itemMeta
-            val entityService: EntityService = SMPRPG.getService(EntityService::class.java)
-            val entity = entityService.getEntityInstance(this.target)
 
             meta.displayName(
-                this.target.name().color(NamedTextColor.AQUA).append(ComponentUtils.create("'s stats"))
+                entitySnapshot.name.color(NamedTextColor.AQUA).append(ComponentUtils.create("'s stats"))
                     .decoration(TextDecoration.ITALIC, false)
             )
             val lore: MutableList<Component?> =
@@ -153,26 +151,15 @@ class InterfaceStats : MenuBase {
             // Add the power rating
             lore.add(
                 ComponentUtils.create("Power Rating: ", NamedTextColor.GOLD)
-                    .append(ComponentUtils.create(Symbols.POWER + entity.level, NamedTextColor.YELLOW))
+                    .append(ComponentUtils.create(Symbols.POWER + entitySnapshot.powerRating, NamedTextColor.YELLOW))
             )
             lore.add(ComponentUtils.EMPTY)
 
-            val hpAttr =
-                instance.getAttribute(this.target, AttributeWrapper.HEALTH)
-            val hp = hpAttr?.value ?: 0.0
-            val def = entity.defense
+            val hp = entitySnapshot.health
+            val def = entitySnapshot.defense
             val ehp = calculateEffectiveHealth(hp, def.toDouble())
 
-            for (wrapper in AttributeWrapper.entries) {
-                // We can skip attributes we don't have
-
-                val attribute =
-                    instance.getAttribute(this.target, wrapper)
-                if (attribute == null) continue
-
-                // Skip an attribute if it isn't whitelisted to show up
-                if (!ATTRIBUTES_TO_SHOW.contains(wrapper)) continue
-
+            for ((wrapper, attribute) in entitySnapshot.stats.filterKeys(ATTRIBUTES_TO_SHOW::contains)) {
                 val attributeValue = attribute.value
 
                 var numberColor = NamedTextColor.DARK_GRAY
@@ -191,7 +178,7 @@ class InterfaceStats : MenuBase {
                         deltaDiff
                     ), if (deltaDiff > 0) NamedTextColor.AQUA else NamedTextColor.DARK_RED
                 )
-                if (deltaDiff == 0.0 || Double.isNaN(deltaDiff) || Double.isInfinite(deltaDiff)) deltaPercentComponent =
+                if (deltaDiff == 0.0 || !deltaDiff.isFinite()) deltaPercentComponent =
                     ComponentUtils.EMPTY
 
                 lore.add(
@@ -225,7 +212,7 @@ class InterfaceStats : MenuBase {
             return skull
         }
 
-    private fun getSkillDisplay(player: LeveledPlayer): MutableList<Component?> {
+    private fun getSkillDisplay(player: PlayerSnapshot): MutableList<Component?> {
         val display: MutableList<Component?> = ArrayList<Component?>()
         for (skill in player.skills) display.add(
             ComponentUtils.merge(
@@ -237,7 +224,7 @@ class InterfaceStats : MenuBase {
                 ),
                 ComponentUtils.create("/"),
                 ComponentUtils.create(
-                    MinecraftStringUtils.formatNumber(skill.nextExperienceThreshold.toLong()),
+                    MinecraftStringUtils.formatNumber(skill.experienceToLevelUp.toLong()),
                     NamedTextColor.GRAY
                 ),
                 ComponentUtils.create(" ("),
@@ -252,7 +239,7 @@ class InterfaceStats : MenuBase {
         display.add(
             ComponentUtils.create("Skill Average: ", NamedTextColor.GOLD).append(
                 ComponentUtils.create(
-                    String.format("%.2f", player.getAverageSkillLevel()),
+                    String.format("%.2f", player.averageSkillLevel),
                     NamedTextColor.GREEN
                 )
             )
@@ -275,49 +262,42 @@ class InterfaceStats : MenuBase {
         return String.format("%d minutes", onlyMinutes)
     }
 
-    private val info: ItemStack
-        get() {
+    private fun infoOf(player: PlayerSnapshot): ItemStack {
+        val paper = ItemStack(Material.PAPER)
+        val timePlayed = formatTime(player.playtimeMinutes.toLong(), false)
+        // Calculate how old this player is. Take the ms difference and convert it to minutes.
+        val ageMs = System.currentTimeMillis() - player.firstSeen
+        val age = formatTime(ageMs / 1000 / 60, true)
 
-            if (this.target !is Player) {
-                throw IllegalStateException("Target must be a Player. You cannot call this method on non-players.")
-            }
-
-            val paper = ItemStack(Material.PAPER)
-            val player = SMPRPG.getService(EntityService::class.java).getPlayerInstance(this.target)
-            val timePlayed = formatTime(PlaytimeTracker.getPlaytime(player.player).toLong(), false)
-            // Calculate how old this player is. Take the ms difference and convert it to minutes.
-            val ageMs = System.currentTimeMillis() - PlaytimeTracker.getFirstSeen(player.player)
-            val age = formatTime(ageMs / 1000 / 60, true)
-
-            paper.editMeta(Consumer { meta: ItemMeta? ->
-                meta!!.displayName(
-                    this.target.name().color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Information"))
-                        .decoration(TextDecoration.ITALIC, false)
-                )
-                meta.lore(
-                    ComponentUtils.cleanItalics(
-                        listOf(
-                            ComponentUtils.EMPTY,
-                            ComponentUtils.merge(
-                                ComponentUtils.create("Profile type: "),
-                                ComponentUtils.create(player.difficulty.Display, player.difficulty.Color)
-                            ),
-                            ComponentUtils.EMPTY,
-                            ComponentUtils.merge(
-                                ComponentUtils.create("Playtime: "),
-                                ComponentUtils.create(timePlayed, NamedTextColor.GREEN)
-                            ),
-                            ComponentUtils.merge(
-                                ComponentUtils.create("First Seen: "),
-                                ComponentUtils.create("$age ago", NamedTextColor.GREEN)
-                            )
+        paper.editMeta(Consumer { meta: ItemMeta? ->
+            meta!!.displayName(
+                entitySnapshot.name.color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Information"))
+                    .decoration(TextDecoration.ITALIC, false)
+            )
+            meta.lore(
+                ComponentUtils.cleanItalics(
+                    listOf(
+                        ComponentUtils.EMPTY,
+                        ComponentUtils.merge(
+                            ComponentUtils.create("Profile type: "),
+                            ComponentUtils.create(player.difficulty.Display, player.difficulty.Color)
+                        ),
+                        ComponentUtils.EMPTY,
+                        ComponentUtils.merge(
+                            ComponentUtils.create("Playtime: "),
+                            ComponentUtils.create(timePlayed, NamedTextColor.GREEN)
+                        ),
+                        ComponentUtils.merge(
+                            ComponentUtils.create("First Seen: "),
+                            ComponentUtils.create("$age ago", NamedTextColor.GREEN)
                         )
                     )
                 )
-            })
+            )
+        })
 
-            return paper
-        }
+        return paper
+    }
 
     private val skills: ItemStack
         get() {
@@ -325,19 +305,18 @@ class InterfaceStats : MenuBase {
             val meta = paper.itemMeta
 
             meta.displayName(
-                this.target.name().color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Skills"))
+                entitySnapshot.name.color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Skills"))
                     .decoration(TextDecoration.ITALIC, false)
             )
             val lore: MutableList<Component?> =
                 ArrayList<Component?>()
             lore.add(ComponentUtils.EMPTY)
 
-            val entityService: EntityService = SMPRPG.getService(EntityService::class.java)
-
-            if (this.target is Player)
-                lore.addAll(getSkillDisplay(entityService.getPlayerInstance(this.target)))
-
-            else lore.add(ComponentUtils.create("Only players have skills!", NamedTextColor.RED))
+            val player = playerSnapshot
+            if (player != null)
+                lore.addAll(getSkillDisplay(player))
+            else
+                lore.add(ComponentUtils.create("Only players have skills!", NamedTextColor.RED))
             meta.lore(ComponentUtils.cleanItalics(lore))
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
             paper.setItemMeta(meta)
@@ -350,7 +329,7 @@ class InterfaceStats : MenuBase {
             val meta = chest.itemMeta
 
             meta.displayName(
-                this.target.name().color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Full Inventory"))
+                entitySnapshot.name.color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Full Inventory"))
                     .decoration(TextDecoration.ITALIC, false)
             )
             val lore =
@@ -375,7 +354,7 @@ class InterfaceStats : MenuBase {
             val meta = item.itemMeta
 
             meta.displayName(
-                this.target.name().color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Wardrobe"))
+                entitySnapshot.name.color(NamedTextColor.AQUA).append(ComponentUtils.create("'s Wardrobe"))
                     .decoration(TextDecoration.ITALIC, false)
             )
             val lore =
@@ -393,18 +372,14 @@ class InterfaceStats : MenuBase {
         }
 
     private fun getEquipment(slot: Int): ItemStack? {
-
-        val equipment = this.target.equipment
-        if (equipment == null)
-            return null
-
+        val equipment = entitySnapshot.equipment
         return when (slot) {
-            SLOT_HELMET -> equipment.helmet
-            SLOT_CHESTPLATE -> equipment.chestplate
-            SLOT_LEGGINGS -> equipment.leggings
-            SLOT_BOOTS -> equipment.boots
-            SLOT_MAIN_HAND -> equipment.itemInMainHand
-            SLOT_OFF_HAND -> equipment.itemInOffHand
+            SLOT_HELMET -> equipment[EquipmentSlot.HEAD]
+            SLOT_CHESTPLATE -> equipment[EquipmentSlot.CHEST]
+            SLOT_LEGGINGS -> equipment[EquipmentSlot.LEGS]
+            SLOT_BOOTS -> equipment[EquipmentSlot.FEET]
+            SLOT_MAIN_HAND -> equipment[EquipmentSlot.HAND]
+            SLOT_OFF_HAND -> equipment[EquipmentSlot.OFF_HAND]
             SLOT_STATS -> this.stats
             SLOT_MISC_INFO -> this.skills
             else -> null
@@ -412,7 +387,7 @@ class InterfaceStats : MenuBase {
     }
 
     private fun getMissingComponent(slot: Int): Component {
-        val name = this.target.name()
+        val name = entitySnapshot.name
         return when (slot) {
             SLOT_HELMET -> name.append(ComponentUtils.create(" is not wearing a helmet", NamedTextColor.RED))
             SLOT_CHESTPLATE -> name.append(ComponentUtils.create(" is not wearing a chestplate", NamedTextColor.RED))

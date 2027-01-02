@@ -782,6 +782,11 @@ public class LeveledPlayer extends LeveledEntity<Player> implements Listener {
         _mana = getMaxMana() / 5;
     }
 
+    /** Continues with the mana the player had before, as far as their maximum allows. */
+    public void restoreMana(double mana) {
+        _mana = Math.min(mana, getMaxMana());
+    }
+
     public void refillMana() {
         _mana = getMaxMana();
     }

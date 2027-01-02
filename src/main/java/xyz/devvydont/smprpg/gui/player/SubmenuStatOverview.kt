@@ -7,22 +7,20 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.attribute.AttributeModifier
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeCategory
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.items.CustomItemType
-import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.damage.DamageFormulas.calculateEffectiveHealth
 import xyz.devvydont.smprpg.damage.DamageFormulas.calculateResistancePercentage
-import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
+import xyz.devvydont.smprpg.snapshot.EntitySnapshot
+import xyz.devvydont.smprpg.snapshot.StatSnapshot
 import xyz.devvydont.smprpg.util.formatting.BreakingPowerFormatting
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
@@ -31,7 +29,7 @@ import java.text.DecimalFormat
 import java.util.*
 import java.util.function.Consumer
 
-class SubmenuStatOverview(player: Player, private val target: LivingEntity, val category : AttributeCategory, parentMenu: MenuBase?) :
+class SubmenuStatOverview(player: Player, private val target: EntitySnapshot, val category : AttributeCategory, parentMenu: MenuBase?) :
     MenuBase(player, 6, parentMenu) {
     private val df = DecimalFormat("#.##")
 
@@ -53,35 +51,26 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
         this.setBackButton(49)
 
         var index = -1
-        for (attribute in AttributeWrapper.entries) {
-            if (attribute.Category == category) {
-                val attributeInstance = instance.getAttribute(this.target, attribute) ?: continue
+        for ((attribute, stat) in target.stats.filterKeys { it.Category == category }) {
+            index = findNextEmpty(index)
+            if (index == -1)
+                return
 
-                index = findNextEmpty(index)
-                if (index == -1) return
-
-                this.setButton(
-                    index,
-                    generateItemDisplay(attribute)
-                ) { _: InventoryClickEvent -> handleClick(attribute) }
-            }
+            this.setSlot(index, generateItemDisplay(attribute, stat))
         }
 
         this.setSlot(45, this.help)
     }
 
-    private fun generateItemDisplay(attribute: AttributeWrapper): ItemStack {
+    private fun generateItemDisplay(attribute: AttributeWrapper, stat: StatSnapshot): ItemStack {
         val item = resolveAttributeDisplay(attribute)
-        val attributeInstance = instance.getAttribute(this.target, attribute)
 
-        item.editMeta(Consumer editMeta@{ meta: ItemMeta ->
+        item.editMeta(Consumer { meta: ItemMeta ->
             val displayName = ComponentUtils.merge(
                 ComponentUtils.create(attribute.DisplayName, NamedTextColor.GOLD), ComponentUtils.SPACE,
                 ComponentUtils.create("(" + attribute.Category.DisplayName + ")", NamedTextColor.DARK_GRAY)
             )
             meta.displayName(displayName.decoration(TextDecoration.ITALIC, false))
-
-            if (attributeInstance == null) return@editMeta
 
             val lore = ArrayList<Component?>()
             lore.add(ComponentUtils.EMPTY)
@@ -90,15 +79,15 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
             lore.add(
                 ComponentUtils.merge(
                     ComponentUtils.create("Base: "),
-                    ComponentUtils.create(df.format(attributeInstance.baseValue), NamedTextColor.GREEN)
+                    ComponentUtils.create(df.format(stat.baseValue), NamedTextColor.GREEN)
                 )
             )
 
-            if (!attributeInstance.modifiers.isEmpty()) {
+            if (!stat.modifiers.isEmpty()) {
                 lore.add(ComponentUtils.EMPTY)
                 lore.add(ComponentUtils.create("Active Modifiers:", NamedTextColor.YELLOW))
             }
-            val modifiers = sortModifiers(attributeInstance.modifiers)
+            val modifiers = sortModifiers(stat.modifiers)
             for (modifier in modifiers) {
                 val sanitizedName = getSanitizedName(modifier.name)
                 lore.add(
@@ -113,7 +102,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
                 )
             }
             lore.add(ComponentUtils.EMPTY)
-            val finalValue = attributeInstance.value
+            val finalValue = stat.value
             // Breaking Power is colored by its tier so it matches how it's shown in item lore and popups.
             val finalColor = if (attribute == AttributeWrapper.MINING_POWER)
                 BreakingPowerFormatting.color(finalValue)
@@ -128,10 +117,8 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
 
             // Append Defense/EHP if def stat
             if (attribute == AttributeWrapper.DEFENSE) {
-                val hpAttr = instance.getAttribute(this.target, AttributeWrapper.HEALTH)
-                val hp = hpAttr?.value ?: 0.0
-                val def = SMPRPG.getService(EntityService::class.java).getEntityInstance(this.target)
-                    .defense
+                val hp = target.health
+                val def = target.defense
                 val ehp = calculateEffectiveHealth(hp, def.toDouble())
 
                 lore.add(ComponentUtils.EMPTY)
@@ -297,9 +284,6 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
             return paper
         }
 
-    private fun handleClick(attribute: AttributeWrapper?) {
-    }
-
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(ComponentUtils.merge(
             ComponentUtils.create(Symbols.OFFSET_NEG_1 + Symbols.STAT_SUB_MENU, NamedTextColor.WHITE),
@@ -412,7 +396,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
             AttributeModifier.Operation.ADD_NUMBER -> ComponentUtils.create(
                 String.format(
                     "%s%s",
-                    if (amount >= 0) "+" else "-",
+                    if (amount >= 0) "+" else "",
                     df.format(amount)
                 ), if (amount >= 0) NamedTextColor.GREEN else NamedTextColor.RED
             )
@@ -420,7 +404,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
             AttributeModifier.Operation.ADD_SCALAR -> ComponentUtils.create(
                 String.format(
                     "%s%s%%",
-                    if (amount >= 0) "+" else "-",
+                    if (amount >= 0) "+" else "",
                     df.format(amount * 100)
                 ), if (amount >= 0) NamedTextColor.GREEN else NamedTextColor.RED
             )
