@@ -4,7 +4,6 @@ import org.bukkit.Material
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
@@ -80,22 +79,6 @@ class ItemSpear(itemService: ItemService, material: Material) : VanillaAttribute
             }.toDouble()
         }
 
-        fun getSpearDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_SPEAR -> 9.0
-                CustomItemType.SILVER_SPEAR -> 13.0
-                CustomItemType.BRONZE_SPEAR -> 15.0
-                CustomItemType.STEEL_SPEAR -> 18.0
-                CustomItemType.ROSE_GOLD_SPEAR, CustomItemType.MITHRIL_SPEAR -> 20.0
-                CustomItemType.TITANIUM_SPEAR, CustomItemType.TUNGSTEN_SPEAR -> 25.0
-                CustomItemType.ADAMANTIUM_SPEAR, CustomItemType.PALLADIUM_SPEAR -> 33.0
-                CustomItemType.PLATINUM_SPEAR -> 34.0
-                CustomItemType.ORICHALCUM_SPEAR, CustomItemType.AETHERIUM_SPEAR -> 35.0
-                CustomItemType.DRAGONSTEEL_SPEAR -> 60.0
-                else -> 0
-            }.toDouble()
-        }
-
         fun getSpearRating(material: Material): Int {
             return when (material) {
                 Material.NETHERITE_SPEAR -> ToolStats.NETHERITE.power
@@ -117,19 +100,6 @@ class ItemSpear(itemService: ItemService, material: Material) : VanillaAttribute
                 Material.COPPER_SPEAR -> -0.7
                 Material.STONE_SPEAR -> -.65
                 Material.WOODEN_SPEAR -> -.6
-                else -> -1.0
-            }
-        }
-
-        fun getSpearRecovery(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_SPEAR -> -0.6
-                CustomItemType.SILVER_SPEAR -> -0.65
-                CustomItemType.BRONZE_SPEAR -> -0.7
-                CustomItemType.STEEL_SPEAR, CustomItemType.MITHRIL_SPEAR, CustomItemType.TITANIUM_SPEAR, CustomItemType.ADAMANTIUM_SPEAR -> -0.75
-                CustomItemType.TUNGSTEN_SPEAR -> -0.8
-                CustomItemType.ORICHALCUM_SPEAR -> -0.85
-                CustomItemType.DRAGONSTEEL_SPEAR -> -0.9
                 else -> -1.0
             }
         }

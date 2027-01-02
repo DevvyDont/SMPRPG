@@ -1,14 +1,9 @@
 package xyz.devvydont.smprpg.util.items
-import xyz.devvydont.smprpg.util.items.ToolGlobals.*
-
 enum class ToolStats(val durability: Int, val power: Int, val fortune: Int, val speed: Int, val miningPower: Int, val skillReqLevel: Int) {
     WOOD(64, 2, 5, 200, 1, 0),
 
-    TIN(128, 3, 20, 200, 2, 2),
     COPPER(160, 4, 15, 400, 2, 4),
-    SILVER(96, 5, 30, 700, 2, 5),
 
-    BRONZE(256, 6, 50, 400, 3, 6),
     IRON(320, 7, 30, 600, 3, 7),
     GOLD(192, 10, 60, 800, 3, 10),
     ROSE_GOLD(288, 12, 70, 700, 3, 12),

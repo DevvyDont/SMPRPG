@@ -4,7 +4,6 @@ import org.bukkit.Material
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
@@ -141,20 +140,6 @@ class ItemAxe(itemService: ItemService, material: Material) : VanillaAttributeIt
             }.toDouble()
         }
 
-        fun getAxeDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_AXE -> 25
-                CustomItemType.BRONZE_AXE, CustomItemType.SILVER_AXE -> 35
-                CustomItemType.STEEL_AXE -> 50
-                CustomItemType.ROSE_GOLD_AXE, CustomItemType.MITHRIL_AXE -> 55
-                CustomItemType.PLATINUM_AXE -> 60
-                CustomItemType.TITANIUM_AXE, CustomItemType.TUNGSTEN_AXE -> 65
-                CustomItemType.ADAMANTIUM_AXE, CustomItemType.PALLADIUM_AXE -> 80
-                CustomItemType.ORICHALCUM_AXE, CustomItemType.AETHERIUM_AXE -> 90
-                else -> 0
-            }.toDouble()
-        }
-
         fun getAxeRating(material: Material): Int {
             return when (material) {
                 Material.NETHERITE_AXE -> ToolStats.NETHERITE.power
@@ -172,15 +157,6 @@ class ItemAxe(itemService: ItemService, material: Material) : VanillaAttributeIt
             return when (material) {
                 Material.NETHERITE_AXE -> 2
                 Material.DIAMOND_AXE -> 1
-                else -> 0
-            }.toDouble()
-        }
-
-        fun getAxeLumbering(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TITANIUM_AXE, CustomItemType.ADAMANTIUM_AXE, CustomItemType.ORICHALCUM_AXE, CustomItemType.PALLADIUM_AXE, CustomItemType.PLATINUM_AXE -> 1
-                CustomItemType.AETHERIUM_AXE -> 2
-                CustomItemType.DRAGONSTEEL_AXE -> 3
                 else -> 0
             }.toDouble()
         }

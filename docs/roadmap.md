@@ -89,8 +89,8 @@ The biggest step for both the migration and balance. An estimated 12-13k of the 
       model. It covers tools, weapons and armor. See [`adding-content.md`](adding-content.md#tool-weapon-or-armor). Resources and food
       add their own fields, such as the price.
 - [ ] A generic item class, with named behaviours for the roughly 70 items that have real logic.
-- [ ] Move the 14 metal sets first, then resources and food, then the rest. Delete each old class as its data lands. Cobalt is done.
-      The other 13 fit the same format, except for the oddities in the [audit](audit.md#gameplay-bugs).
+- [x] Move the 14 metal sets to item files.
+- [ ] Move resources and food, then the rest. Delete each old class as its data lands.
 - [ ] Turn `CustomItemType` from a list in code into whatever the files contain. Until then, each new item also needs a line there.
 - [ ] Generate resource pack entries from the same files, including 924 armour trim models.
 - [ ] Split `ItemService` (1,998 lines) into a registry, updater, tooltip renderer and listeners.

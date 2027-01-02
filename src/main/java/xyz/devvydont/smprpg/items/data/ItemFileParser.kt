@@ -57,6 +57,9 @@ object ItemFileParser {
         "multiply" to AttributeModifier.Operation.MULTIPLY_SCALAR_1,
     )
 
+    /** Multiplying by 1 plus this leaves nothing of a stat, no matter what else the player has. */
+    private const val REMOVES_EVERYTHING = -1.0
+
     /** @param files the text of each file, by the name to use for it in problems. */
     fun parse(files: Map<String, String>): ParsedItems {
         val definitions = LinkedHashMap<String, ItemDefinition>()
@@ -136,19 +139,27 @@ object ItemFileParser {
 
     private fun stats(item: ConfigurationSection): List<ItemStat> {
         val stats = section(item, STATS)
-        return stats.getKeys(false).map { stat ->
-            val attribute = enumValue<AttributeWrapper>(stat, "stat")
-            if (!stats.isConfigurationSection(stat))
-                ItemStat(attribute, number(stats, stat), AttributeModifier.Operation.ADD_NUMBER)
-            else {
-                val change = section(stats, stat)
-                val name = change.getKeys(false).singleOrNull()
-                val operation = OPERATIONS[name]
-                if (name == null || operation == null)
-                    throw InvalidItemException("'$stat' must be a number or have one of: ${OPERATIONS.keys.joinToString()}")
-                ItemStat(attribute, number(change, name), operation)
-            }
+        return stats.getKeys(false).map { name ->
+            val stat = stat(stats, name)
+            if (stat.amount == 0.0)
+                throw InvalidItemException("'$name' does nothing, because it is 0")
+            if (stat.operation == AttributeModifier.Operation.MULTIPLY_SCALAR_1 && stat.amount <= REMOVES_EVERYTHING)
+                throw InvalidItemException("'$name' would always be 0 in total, because it is multiplied by ${stat.amount}")
+            stat
         }
+    }
+
+    private fun stat(stats: ConfigurationSection, name: String): ItemStat {
+        val attribute = enumValue<AttributeWrapper>(name, "stat")
+        if (!stats.isConfigurationSection(name))
+            return ItemStat(attribute, number(stats, name), AttributeModifier.Operation.ADD_NUMBER)
+
+        val change = section(stats, name)
+        val operationName = change.getKeys(false).singleOrNull()
+        val operation = OPERATIONS[operationName]
+        if (operationName == null || operation == null)
+            throw InvalidItemException("'$name' must be a number or have one of: ${OPERATIONS.keys.joinToString()}")
+        return ItemStat(attribute, number(change, operationName), operation)
     }
 
     private fun spear(spear: ConfigurationSection): SpearDefinition {

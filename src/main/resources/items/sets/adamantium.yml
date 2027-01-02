@@ -1,0 +1,143 @@
+defaults:
+  rarity: rare
+  power_rating: 18
+  durability: 1536
+  repair_with: smprpg:adamantium_ingot
+
+items:
+  adamantium_pickaxe:
+    name: Adamantium Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    requirements: { mining: 18 }
+    stats:
+      mining_power: 5
+      strength: 18
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 1100
+      mining_fortune: 90
+
+  adamantium_axe:
+    name: Adamantium Axe
+    type: axe
+    material: diamond_axe
+    requirements: { woodcutting: 18 }
+    stats:
+      mining_power: 5
+      strength: 80
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1100
+      woodcutting_fortune: 90
+      lumbering: 1
+
+  adamantium_hoe:
+    name: Adamantium Hoe
+    type: hoe
+    material: diamond_hoe
+    requirements: { farming: 18 }
+    stats:
+      strength: 20
+      attack_speed: { multiply: -0.15 }
+      mining_speed: 1100
+      farming_fortune: 90
+
+  adamantium_shovel:
+    name: Adamantium Shovel
+    type: shovel
+    material: diamond_shovel
+    requirements: { mining: 18 }
+    stats:
+      mining_power: 5
+      strength: 27
+      mining_speed: 1100
+      attack_speed: { multiply: -0.75 }
+
+  adamantium_sword:
+    name: Adamantium Sword
+    type: sword
+    material: diamond_sword
+    requirements: { combat: 18 }
+    stats:
+      strength: 65
+      attack_speed: { multiply: -0.6 }
+
+  adamantium_hatchet:
+    name: Adamantium Hatchet
+    type: hatchet
+    material: diamond_axe
+    requirements: { woodcutting: 18, farming: 18 }
+    stats:
+      mining_power: 5
+      strength: 60
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 880
+      woodcutting_fortune: 72
+      farming_fortune: 72
+
+  adamantium_bow:
+    name: Adamantium Bow
+    type: bow
+    material: bow
+    requirements: { combat: 18 }
+    stats:
+      strength: 65
+
+  adamantium_spear:
+    name: Adamantium Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:adamantium_spear
+    requirements: { combat: 18 }
+    stats:
+      strength: 33
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 9
+      damage_multiplier: 1.0
+      dismount_ticks: 50
+      dismount_speed: 9
+      knockback_ticks: 90
+      damage_ticks: 150
+
+  adamantium_helmet:
+    name: Adamantium Helmet
+    type: helmet
+    material: diamond_helmet
+    worn_model: minecraft:adamantium
+    durability: 960
+    requirements: { combat: 18 }
+    stats:
+      defense: 60
+      knockback_resistance: 0.125
+
+  adamantium_chestplate:
+    name: Adamantium Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    worn_model: minecraft:adamantium
+    requirements: { combat: 18 }
+    stats:
+      defense: 105
+      knockback_resistance: 0.125
+
+  adamantium_leggings:
+    name: Adamantium Leggings
+    type: leggings
+    material: diamond_leggings
+    worn_model: minecraft:adamantium
+    durability: 1344
+    requirements: { combat: 18 }
+    stats:
+      defense: 80
+      knockback_resistance: 0.125
+
+  adamantium_boots:
+    name: Adamantium Boots
+    type: boots
+    material: diamond_boots
+    worn_model: minecraft:adamantium
+    durability: 768
+    requirements: { combat: 18 }
+    stats:
+      defense: 45
+      knockback_resistance: 0.125

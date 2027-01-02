@@ -1,0 +1,146 @@
+defaults:
+  rarity: uncommon
+  power_rating: 11
+  durability: 512
+  repair_with: smprpg:steel_ingot
+
+items:
+  steel_pickaxe:
+    name: Steel Pickaxe
+    type: pickaxe
+    material: iron_pickaxe
+    requirements: { mining: 11 }
+    stats:
+      mining_power: 4
+      strength: 10
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 700
+      mining_fortune: 35
+
+  steel_axe:
+    name: Steel Axe
+    type: axe
+    material: iron_axe
+    requirements: { woodcutting: 11 }
+    stats:
+      mining_power: 4
+      strength: 50
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 700
+      woodcutting_fortune: 35
+
+  steel_hoe:
+    name: Steel Hoe
+    type: hoe
+    material: iron_hoe
+    requirements: { farming: 11 }
+    stats:
+      strength: 13
+      attack_speed: { multiply: -0.2 }
+      mining_speed: 700
+      farming_fortune: 35
+
+  steel_shovel:
+    name: Steel Shovel
+    type: shovel
+    material: iron_shovel
+    requirements: { mining: 11 }
+    stats:
+      mining_power: 4
+      strength: 20
+      mining_speed: 700
+      attack_speed: { multiply: -0.75 }
+
+  steel_sword:
+    name: Steel Sword
+    type: sword
+    material: iron_sword
+    requirements: { combat: 11 }
+    stats:
+      strength: 35
+      attack_speed: { multiply: -0.6 }
+
+  steel_hatchet:
+    name: Steel Hatchet
+    type: hatchet
+    material: iron_axe
+    requirements: { woodcutting: 11, farming: 11 }
+    stats:
+      mining_power: 4
+      strength: 30
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 560
+      woodcutting_fortune: 28
+      farming_fortune: 28
+
+  steel_bow:
+    name: Steel Bow
+    type: bow
+    material: bow
+    requirements: { combat: 11 }
+    stats:
+      strength: 35
+
+  steel_spear:
+    name: Steel Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:steel_spear
+    requirements: { combat: 11 }
+    stats:
+      strength: 18
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 10
+      damage_multiplier: 0.95
+      dismount_ticks: 50
+      dismount_speed: 7.5
+      knockback_ticks: 130
+      damage_ticks: 220
+
+  steel_helmet:
+    name: Steel Helmet
+    type: helmet
+    material: iron_helmet
+    rarity: common
+    worn_model: minecraft:steel
+    durability: 320
+    requirements: { combat: 11 }
+    stats:
+      defense: 35
+      knockback_resistance: 0.125
+
+  steel_chestplate:
+    name: Steel Chestplate
+    type: chestplate
+    material: iron_chestplate
+    rarity: common
+    worn_model: minecraft:steel
+    requirements: { combat: 11 }
+    stats:
+      defense: 65
+      explosion_knockback_resistance: 0.25
+
+  steel_leggings:
+    name: Steel Leggings
+    type: leggings
+    material: iron_leggings
+    rarity: common
+    worn_model: minecraft:steel
+    durability: 448
+    requirements: { combat: 11 }
+    stats:
+      defense: 50
+      knockback_resistance: 0.125
+
+  steel_boots:
+    name: Steel Boots
+    type: boots
+    material: iron_boots
+    rarity: common
+    worn_model: minecraft:steel
+    durability: 256
+    requirements: { combat: 11 }
+    stats:
+      defense: 25
+      explosion_knockback_resistance: 0.25

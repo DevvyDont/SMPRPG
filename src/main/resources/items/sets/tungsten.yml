@@ -1,0 +1,151 @@
+defaults:
+  rarity: uncommon
+  power_rating: 24
+  durability: 768
+  repair_with: smprpg:tungsten_ingot
+
+items:
+  tungsten_pickaxe:
+    name: Tungsten Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    model: smprpg:material_sets/tungsten/tungsten_pickaxe
+    requirements: { mining: 24 }
+    stats:
+      mining_power: 6
+      strength: 15
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 900
+      mining_fortune: 50
+
+  tungsten_axe:
+    name: Tungsten Axe
+    type: axe
+    material: diamond_axe
+    model: smprpg:material_sets/tungsten/tungsten_axe
+    requirements: { woodcutting: 24 }
+    stats:
+      mining_power: 6
+      strength: 65
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 900
+      woodcutting_fortune: 50
+
+  tungsten_hoe:
+    name: Tungsten Hoe
+    type: hoe
+    material: diamond_hoe
+    model: smprpg:material_sets/tungsten/tungsten_hoe
+    requirements: { farming: 24 }
+    stats:
+      strength: 16
+      mining_speed: 900
+      farming_fortune: 50
+
+  tungsten_shovel:
+    name: Tungsten Shovel
+    type: shovel
+    material: diamond_shovel
+    model: smprpg:material_sets/tungsten/tungsten_shovel
+    requirements: { mining: 24 }
+    stats:
+      mining_power: 6
+      strength: 25
+      mining_speed: 900
+      attack_speed: { multiply: -0.75 }
+
+  tungsten_sword:
+    name: Tungsten Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:material_sets/tungsten/tungsten_sword
+    requirements: { combat: 24 }
+    stats:
+      strength: 50
+      attack_speed: { multiply: -0.6 }
+
+  tungsten_hatchet:
+    name: Tungsten Hatchet
+    type: hatchet
+    material: diamond_axe
+    model: smprpg:material_sets/tungsten/tungsten_hatchet
+    requirements: { woodcutting: 24, farming: 24 }
+    stats:
+      mining_power: 6
+      strength: 45
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 720
+      woodcutting_fortune: 40
+      farming_fortune: 40
+
+  tungsten_bow:
+    name: Tungsten Bow
+    type: bow
+    material: bow
+    requirements: { combat: 24 }
+    stats:
+      strength: 50
+
+  tungsten_spear:
+    name: Tungsten Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:material_sets/tungsten/tungsten_spear
+    requirements: { combat: 24 }
+    stats:
+      strength: 25
+      attack_speed: { multiply: -0.8 }
+    spear:
+      delay: 9
+      damage_multiplier: 0.95
+      dismount_ticks: 30
+      dismount_speed: 7
+      knockback_ticks: 70
+      damage_ticks: 110
+
+  tungsten_helmet:
+    name: Tungsten Helmet
+    type: helmet
+    material: diamond_helmet
+    model: smprpg:material_sets/tungsten/tungsten_helmet
+    worn_model: smprpg:tungsten
+    durability: 480
+    requirements: { combat: 24 }
+    stats:
+      defense: 70
+      critical_damage: 10
+
+  tungsten_chestplate:
+    name: Tungsten Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    model: smprpg:material_sets/tungsten/tungsten_chestplate
+    worn_model: smprpg:tungsten
+    requirements: { combat: 24 }
+    stats:
+      defense: 120
+      critical_damage: 10
+
+  tungsten_leggings:
+    name: Tungsten Leggings
+    type: leggings
+    material: diamond_leggings
+    model: smprpg:material_sets/tungsten/tungsten_leggings
+    worn_model: smprpg:tungsten
+    durability: 672
+    requirements: { combat: 24 }
+    stats:
+      defense: 95
+      critical_damage: 10
+
+  tungsten_boots:
+    name: Tungsten Boots
+    type: boots
+    material: diamond_boots
+    model: smprpg:material_sets/tungsten/tungsten_boots
+    worn_model: smprpg:tungsten
+    durability: 384
+    requirements: { combat: 24 }
+    stats:
+      defense: 50
+      critical_damage: 10

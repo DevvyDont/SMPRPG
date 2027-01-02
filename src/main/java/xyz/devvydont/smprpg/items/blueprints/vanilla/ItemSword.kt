@@ -87,22 +87,6 @@ class ItemSword(itemService: ItemService, material: Material) : VanillaAttribute
         }
 
         @JvmStatic
-        fun getSwordDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.SILVER_SWORD -> 25
-                CustomItemType.TIN_SWORD -> 17
-                CustomItemType.BRONZE_SWORD -> 30
-                CustomItemType.STEEL_SWORD -> 35
-                CustomItemType.ROSE_GOLD_SWORD, CustomItemType.MITHRIL_SWORD -> 40
-                CustomItemType.PLATINUM_SWORD -> 45
-                CustomItemType.TITANIUM_SWORD, CustomItemType.TUNGSTEN_SWORD -> 50
-                CustomItemType.ADAMANTIUM_SWORD, CustomItemType.PALLADIUM_SWORD -> 65
-                CustomItemType.ORICHALCUM_SWORD, CustomItemType.AETHERIUM_SWORD -> 70
-                else -> 0
-            }.toDouble()
-        }
-
-        @JvmStatic
         fun getSwordRating(material: Material): Int {
             return when (material) {
                 Material.NETHERITE_SWORD -> ToolStats.NETHERITE.power

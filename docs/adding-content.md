@@ -38,7 +38,7 @@ items:
 | Field | Meaning |
 |---|---|
 | `type` | `sword`, `spear`, `bow`, `pickaxe`, `axe`, `hatchet`, `shovel`, `hoe`, `helmet`, `chestplate`, `leggings` or `boots`. Decides the slot, which enchantments and reforges fit, and how it mines |
-| `stats` | Names are in `AttributeWrapper`. A plain number is added. `scale: 0.2` adds 20% of the base value. `multiply: -0.45` cuts the final value by 45% |
+| `stats` | Names are in `AttributeWrapper`. A plain number is added. `scale: 0.2` adds 20% of the base value. `multiply: -0.45` cuts the final value by 45%. Leave out stats that would be 0 |
 | `requirements` | Skill levels needed to use it. Optional |
 | `repair_with` | An item id, or a list of them |
 | `glow` | `true` for an enchantment glint. Optional |

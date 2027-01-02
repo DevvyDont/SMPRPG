@@ -4,7 +4,6 @@ import org.bukkit.Material
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
@@ -121,21 +120,6 @@ class ItemPickaxe(itemService: ItemService, material: Material) : VanillaAttribu
                 Material.STONE_PICKAXE -> 5
                 Material.WOODEN_PICKAXE -> 4
                 Material.COPPER_PICKAXE -> 5
-                else -> 0
-            }.toDouble()
-        }
-
-        fun getPickaxeDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_PICKAXE -> 4
-                CustomItemType.SILVER_PICKAXE -> 6
-                CustomItemType.BRONZE_PICKAXE -> 7
-                CustomItemType.STEEL_PICKAXE -> 10
-                CustomItemType.ROSE_GOLD_PICKAXE, CustomItemType.MITHRIL_PICKAXE -> 12
-                CustomItemType.PLATINUM_PICKAXE -> 14
-                CustomItemType.TITANIUM_PICKAXE, CustomItemType.TUNGSTEN_PICKAXE -> 15
-                CustomItemType.ADAMANTIUM_PICKAXE, CustomItemType.PALLADIUM_PICKAXE -> 18
-                CustomItemType.ORICHALCUM_PICKAXE, CustomItemType.AETHERIUM_PICKAXE -> 24
                 else -> 0
             }.toDouble()
         }

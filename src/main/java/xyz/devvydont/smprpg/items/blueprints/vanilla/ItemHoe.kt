@@ -4,7 +4,6 @@ import org.bukkit.Material
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
@@ -111,19 +110,6 @@ class ItemHoe(itemService: ItemService, material: Material) : VanillaAttributeIt
             }.toDouble()
         }
 
-        fun getHoeDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_HOE -> 4
-                CustomItemType.SILVER_HOE -> 7
-                CustomItemType.STEEL_HOE -> 13
-                CustomItemType.ROSE_GOLD_HOE, CustomItemType.MITHRIL_HOE -> 14
-                CustomItemType.TITANIUM_HOE, CustomItemType.TUNGSTEN_HOE, CustomItemType.PALLADIUM_HOE -> 16
-                CustomItemType.PLATINUM_HOE -> 18
-                CustomItemType.ADAMANTIUM_HOE, CustomItemType.ORICHALCUM_HOE, CustomItemType.AETHERIUM_HOE -> 20
-                else -> 0
-            }.toDouble()
-        }
-
         fun getHoeAttackSpeedDebuff(material: Material): Double {
             return when (material) {
                 Material.NETHERITE_HOE -> -0.05
@@ -131,16 +117,6 @@ class ItemHoe(itemService: ItemService, material: Material) : VanillaAttributeIt
                 Material.IRON_HOE -> -0.20
                 Material.STONE_HOE, Material.COPPER_HOE -> -0.25
                 Material.WOODEN_HOE, Material.GOLDEN_HOE -> -0.35
-                else -> 0
-            }.toDouble()
-        }
-
-        fun getHoeAttackSpeedDebuff(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.SILVER_HOE, CustomItemType.TIN_HOE, CustomItemType.ROSE_GOLD_HOE, CustomItemType.MITHRIL_HOE -> -0.25
-                CustomItemType.BRONZE_HOE, CustomItemType.STEEL_HOE -> -0.2
-                CustomItemType.TITANIUM_HOE, CustomItemType.ADAMANTIUM_HOE -> -0.15
-                CustomItemType.DRAGONSTEEL_HOE -> -0.025
                 else -> 0
             }.toDouble()
         }

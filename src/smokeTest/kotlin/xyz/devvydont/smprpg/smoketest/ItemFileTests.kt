@@ -49,7 +49,7 @@ class ItemFileTests {
         },
         SmokeTest("harvesting crops wears out hoes but not swords") {
             expectEquals(1, damageFromHarvest(CustomItemType.COBALT_HOE), "damage to a hoe defined in a file")
-            expectEquals(1, damageFromHarvest(CustomItemType.STEEL_HOE), "damage to a hoe defined in a class")
+            expectEquals(1, damageFromHarvest(CustomItemType.DRAGONSTEEL_HOE), "damage to a hoe defined in a class")
             expectEquals(0, damageFromHarvest(CustomItemType.COBALT_SWORD), "damage to a sword")
         },
     )
@@ -124,6 +124,8 @@ class ItemFileTests {
             "an unknown stat" to { it.replace("strength: 10", "strenght: 10") },
             "a stat that isn't a number" to { it.replace("strength: 10", "strength: lots") },
             "an unknown way to change a stat" to { it.replace("multiply", "divide") },
+            "a stat of 0" to { it.replace("strength: 10", "strength: 0") },
+            "a stat that is multiplied away" to { it.replace("multiply: -0.5", "multiply: -1") },
             "an unknown skill" to { it.replace("combat: 3", "combta: 3") },
             "no durability" to { it.replace("durability: 20", "durability: 0") },
             "an invalid model" to { it.replace("name: Test Sword", "name: Test Sword\n    model: 'Not A Key'") },

@@ -38,6 +38,8 @@ Fixing these changed how strong things are, or couldn't be checked by the smoke 
 - [ ] **Slimes** hit you at a normal pace when you stand in them.
 - [ ] **Cutting board:** items show on it and can be cut and taken off. Recipes now need their own tool: a knife, an axe (or
       hatchet) or a shovel. A knife used to cut everything.
+- [ ] **Metal spears:** rose gold, platinum, palladium and aetherium spears used to have an attack speed of zero. Check that they
+      feel right now, both jabbing and charging.
 - [ ] **Cooking pot and freezer menus** open with the right title, flame and arrow, and close when you walk away.
 - [ ] **Hoppers** now work on both: ingredients from above, fuel or bowls from the sides, results out below.
 - [ ] **Reforge table** starts hammering when you walk up to it and stops when you leave.

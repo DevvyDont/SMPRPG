@@ -1,0 +1,156 @@
+defaults:
+  rarity: rare
+  power_rating: 30
+  durability: 768
+  repair_with: smprpg:platinum_ingot
+
+items:
+  platinum_pickaxe:
+    name: Platinum Pickaxe
+    type: pickaxe
+    material: iron_pickaxe
+    model: smprpg:material_sets/platinum/platinum_pickaxe
+    requirements: { mining: 28 }
+    stats:
+      mining_power: 7
+      strength: 14
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 1100
+      mining_fortune: 100
+
+  platinum_axe:
+    name: Platinum Axe
+    type: axe
+    material: iron_axe
+    model: smprpg:material_sets/platinum/platinum_axe
+    requirements: { woodcutting: 28 }
+    stats:
+      mining_power: 7
+      strength: 60
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1100
+      woodcutting_fortune: 100
+      lumbering: 1
+
+  platinum_hoe:
+    name: Platinum Hoe
+    type: hoe
+    material: iron_hoe
+    model: smprpg:material_sets/platinum/platinum_hoe
+    requirements: { farming: 28 }
+    stats:
+      strength: 18
+      mining_speed: 1100
+      farming_fortune: 100
+
+  platinum_shovel:
+    name: Platinum Shovel
+    type: shovel
+    material: iron_shovel
+    model: smprpg:material_sets/platinum/platinum_shovel
+    requirements: { mining: 28 }
+    stats:
+      mining_power: 7
+      strength: 26
+      mining_speed: 1100
+      attack_speed: { multiply: -0.75 }
+
+  platinum_sword:
+    name: Platinum Sword
+    type: sword
+    material: iron_sword
+    model: smprpg:material_sets/platinum/platinum_sword
+    requirements: { combat: 28 }
+    stats:
+      strength: 45
+      attack_speed: { multiply: -0.6 }
+
+  platinum_hatchet:
+    name: Platinum Hatchet
+    type: hatchet
+    material: iron_axe
+    model: smprpg:material_sets/platinum/platinum_hatchet
+    requirements: { woodcutting: 28, farming: 28 }
+    stats:
+      mining_power: 7
+      strength: 40
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 880
+      woodcutting_fortune: 80
+      farming_fortune: 80
+
+  platinum_bow:
+    name: Platinum Bow
+    type: bow
+    material: bow
+    requirements: { combat: 28 }
+    stats:
+      strength: 45
+
+  platinum_spear:
+    name: Platinum Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:material_sets/platinum/platinum_spear
+    requirements: { combat: 28 }
+    stats:
+      strength: 34
+      attack_speed: { multiply: -0.8 }
+    spear:
+      delay: 9
+      damage_multiplier: 0.95
+      dismount_ticks: 30
+      dismount_speed: 7
+      knockback_ticks: 70
+      damage_ticks: 110
+
+  platinum_helmet:
+    name: Platinum Helmet
+    type: helmet
+    material: iron_helmet
+    model: smprpg:material_sets/platinum/platinum_helmet
+    worn_model: smprpg:platinum
+    durability: 480
+    requirements: { combat: 28 }
+    stats:
+      defense: 100
+      intelligence: 20
+      strength: { multiply: 0.3 }
+
+  platinum_chestplate:
+    name: Platinum Chestplate
+    type: chestplate
+    material: iron_chestplate
+    model: smprpg:material_sets/platinum/platinum_chestplate
+    worn_model: smprpg:platinum
+    requirements: { combat: 28 }
+    stats:
+      defense: 170
+      intelligence: 20
+      strength: { multiply: 0.3 }
+
+  platinum_leggings:
+    name: Platinum Leggings
+    type: leggings
+    material: iron_leggings
+    model: smprpg:material_sets/platinum/platinum_leggings
+    worn_model: smprpg:platinum
+    durability: 672
+    requirements: { combat: 28 }
+    stats:
+      defense: 130
+      intelligence: 20
+      strength: { multiply: 0.3 }
+
+  platinum_boots:
+    name: Platinum Boots
+    type: boots
+    material: iron_boots
+    model: smprpg:material_sets/platinum/platinum_boots
+    worn_model: smprpg:platinum
+    durability: 384
+    requirements: { combat: 28 }
+    stats:
+      defense: 70
+      intelligence: 20
+      strength: { multiply: 0.3 }

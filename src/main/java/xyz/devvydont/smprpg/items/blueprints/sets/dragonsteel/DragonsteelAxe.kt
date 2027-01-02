@@ -27,7 +27,7 @@ class DragonsteelAxe(itemService: ItemService, type: CustomItemType) : Dragonste
             AdditiveAttributeEntry(AttributeWrapper.CRITICAL_DAMAGE, 25.0),
             AdditiveAttributeEntry(AttributeWrapper.MINING_SPEED, toolStats.speed.toDouble()),
             AdditiveAttributeEntry(AttributeWrapper.WOODCUTTING_FORTUNE, toolStats.fortune.toDouble()),
-            AdditiveAttributeEntry(AttributeWrapper.LUMBERING, ItemAxe.getAxeLumbering(customItemType))
+            AdditiveAttributeEntry(AttributeWrapper.LUMBERING, 3.0)
         )
     }
 

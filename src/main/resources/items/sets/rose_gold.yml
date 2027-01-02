@@ -1,0 +1,146 @@
+defaults:
+  rarity: uncommon
+  power_rating: 12
+  durability: 288
+  repair_with: smprpg:rose_gold_ingot
+
+items:
+  rose_gold_pickaxe:
+    name: Rose Gold Pickaxe
+    type: pickaxe
+    material: golden_pickaxe
+    requirements: { mining: 12 }
+    stats:
+      mining_power: 3
+      strength: 12
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 700
+      mining_fortune: 70
+
+  rose_gold_axe:
+    name: Rose Gold Axe
+    type: axe
+    material: golden_axe
+    requirements: { woodcutting: 12 }
+    stats:
+      mining_power: 3
+      strength: 55
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 700
+      woodcutting_fortune: 70
+
+  rose_gold_hoe:
+    name: Rose Gold Hoe
+    type: hoe
+    material: golden_hoe
+    requirements: { farming: 12 }
+    stats:
+      strength: 14
+      attack_speed: { multiply: -0.25 }
+      mining_speed: 700
+      farming_fortune: 70
+
+  rose_gold_shovel:
+    name: Rose Gold Shovel
+    type: shovel
+    material: golden_shovel
+    requirements: { mining: 12 }
+    stats:
+      mining_power: 3
+      strength: 22
+      mining_speed: 700
+      attack_speed: { multiply: -0.75 }
+
+  rose_gold_sword:
+    name: Rose Gold Sword
+    type: sword
+    material: golden_sword
+    requirements: { combat: 12 }
+    stats:
+      strength: 40
+      attack_speed: { multiply: -0.6 }
+
+  rose_gold_hatchet:
+    name: Rose Gold Hatchet
+    type: hatchet
+    material: golden_axe
+    requirements: { woodcutting: 12, farming: 12 }
+    stats:
+      mining_power: 3
+      strength: 35
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 560
+      woodcutting_fortune: 56
+      farming_fortune: 56
+
+  rose_gold_bow:
+    name: Rose Gold Bow
+    type: bow
+    material: bow
+    requirements: { combat: 12 }
+    stats:
+      strength: 40
+
+  rose_gold_spear:
+    name: Rose Gold Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:rose_gold_spear
+    requirements: { combat: 12 }
+    stats:
+      strength: 20
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 14
+      damage_multiplier: 0.9
+      dismount_ticks: 70
+      dismount_speed: 10
+      knockback_ticks: 170
+      damage_ticks: 275
+
+  rose_gold_helmet:
+    name: Rose Gold Helmet
+    type: helmet
+    material: golden_helmet
+    worn_model: minecraft:rose_gold
+    durability: 180
+    requirements: { combat: 12 }
+    stats:
+      defense: 45
+      mining_speed: 50
+      strength: { scale: 0.2 }
+
+  rose_gold_chestplate:
+    name: Rose Gold Chestplate
+    type: chestplate
+    material: golden_chestplate
+    worn_model: minecraft:rose_gold
+    requirements: { combat: 12 }
+    stats:
+      defense: 75
+      mining_speed: 50
+      strength: { scale: 0.2 }
+
+  rose_gold_leggings:
+    name: Rose Gold Leggings
+    type: leggings
+    material: golden_leggings
+    worn_model: minecraft:rose_gold
+    durability: 252
+    requirements: { combat: 12 }
+    stats:
+      defense: 55
+      mining_speed: 50
+      strength: { scale: 0.2 }
+
+  rose_gold_boots:
+    name: Rose Gold Boots
+    type: boots
+    material: golden_boots
+    worn_model: minecraft:rose_gold
+    durability: 144
+    requirements: { combat: 12 }
+    stats:
+      defense: 30
+      mining_speed: 50
+      strength: { scale: 0.2 }

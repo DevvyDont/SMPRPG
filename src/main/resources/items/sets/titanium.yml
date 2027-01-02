@@ -1,0 +1,143 @@
+defaults:
+  rarity: rare
+  power_rating: 15
+  durability: 1024
+  repair_with: smprpg:titanium_ingot
+
+items:
+  titanium_pickaxe:
+    name: Titanium Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    requirements: { mining: 15 }
+    stats:
+      mining_power: 5
+      strength: 15
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 800
+      mining_fortune: 45
+
+  titanium_axe:
+    name: Titanium Axe
+    type: axe
+    material: diamond_axe
+    requirements: { woodcutting: 15 }
+    stats:
+      mining_power: 5
+      strength: 65
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 800
+      woodcutting_fortune: 45
+      lumbering: 1
+
+  titanium_hoe:
+    name: Titanium Hoe
+    type: hoe
+    material: diamond_hoe
+    requirements: { farming: 15 }
+    stats:
+      strength: 16
+      attack_speed: { multiply: -0.15 }
+      mining_speed: 800
+      farming_fortune: 45
+
+  titanium_shovel:
+    name: Titanium Shovel
+    type: shovel
+    material: diamond_shovel
+    requirements: { mining: 15 }
+    stats:
+      mining_power: 5
+      strength: 25
+      mining_speed: 800
+      attack_speed: { multiply: -0.75 }
+
+  titanium_sword:
+    name: Titanium Sword
+    type: sword
+    material: diamond_sword
+    requirements: { combat: 15 }
+    stats:
+      strength: 50
+      attack_speed: { multiply: -0.6 }
+
+  titanium_hatchet:
+    name: Titanium Hatchet
+    type: hatchet
+    material: diamond_axe
+    requirements: { woodcutting: 15, farming: 15 }
+    stats:
+      mining_power: 5
+      strength: 45
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 640
+      woodcutting_fortune: 36
+      farming_fortune: 36
+
+  titanium_bow:
+    name: Titanium Bow
+    type: bow
+    material: bow
+    requirements: { combat: 15 }
+    stats:
+      strength: 50
+
+  titanium_spear:
+    name: Titanium Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:titanium_spear
+    requirements: { combat: 15 }
+    stats:
+      strength: 25
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 11
+      damage_multiplier: 0.8
+      dismount_ticks: 80
+      dismount_speed: 12
+      knockback_ticks: 190
+      damage_ticks: 270
+
+  titanium_helmet:
+    name: Titanium Helmet
+    type: helmet
+    material: diamond_helmet
+    worn_model: minecraft:titanium
+    durability: 640
+    requirements: { combat: 15 }
+    stats:
+      defense: 55
+      armor: 1
+
+  titanium_chestplate:
+    name: Titanium Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    worn_model: minecraft:titanium
+    requirements: { combat: 15 }
+    stats:
+      defense: 95
+      armor: 1
+
+  titanium_leggings:
+    name: Titanium Leggings
+    type: leggings
+    material: diamond_leggings
+    worn_model: minecraft:titanium
+    durability: 896
+    requirements: { combat: 15 }
+    stats:
+      defense: 70
+      armor: 1
+
+  titanium_boots:
+    name: Titanium Boots
+    type: boots
+    material: diamond_boots
+    worn_model: minecraft:titanium
+    durability: 512
+    requirements: { combat: 15 }
+    stats:
+      defense: 40
+      armor: 1

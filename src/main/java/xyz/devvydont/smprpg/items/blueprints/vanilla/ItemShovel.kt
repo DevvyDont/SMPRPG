@@ -4,7 +4,6 @@ import org.bukkit.Material
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
@@ -80,20 +79,6 @@ class ItemShovel(itemService: ItemService, material: Material) : VanillaAttribut
                 Material.STONE_SHOVEL -> 10
                 Material.COPPER_SHOVEL -> 10
                 Material.WOODEN_SHOVEL -> 5
-                else -> 0
-            }.toDouble()
-        }
-
-        fun getShovelDamage(itemType: CustomItemType): Double {
-            return when (itemType) {
-                CustomItemType.TIN_SHOVEL -> 5
-                CustomItemType.SILVER_SHOVEL -> 15
-                CustomItemType.STEEL_SHOVEL -> 20
-                CustomItemType.ROSE_GOLD_SHOVEL, CustomItemType.MITHRIL_SHOVEL -> 22
-                CustomItemType.TITANIUM_SHOVEL, CustomItemType.TUNGSTEN_SHOVEL -> 25
-                CustomItemType.PLATINUM_SHOVEL -> 26
-                CustomItemType.ADAMANTIUM_SHOVEL, CustomItemType.PALLADIUM_SHOVEL -> 27
-                CustomItemType.ORICHALCUM_SHOVEL, CustomItemType.AETHERIUM_SHOVEL -> 29
                 else -> 0
             }.toDouble()
         }

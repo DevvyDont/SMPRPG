@@ -1,0 +1,146 @@
+defaults:
+  rarity: common
+  power_rating: 5
+  durability: 96
+  repair_with: smprpg:silver_ingot
+
+items:
+  silver_pickaxe:
+    name: Silver Pickaxe
+    type: pickaxe
+    material: iron_pickaxe
+    requirements: { mining: 5 }
+    stats:
+      mining_power: 2
+      strength: 6
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 700
+      mining_fortune: 30
+
+  silver_axe:
+    name: Silver Axe
+    type: axe
+    material: iron_axe
+    requirements: { woodcutting: 5 }
+    stats:
+      mining_power: 2
+      strength: 35
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 700
+      woodcutting_fortune: 30
+
+  silver_hoe:
+    name: Silver Hoe
+    type: hoe
+    material: iron_hoe
+    requirements: { farming: 5 }
+    stats:
+      strength: 7
+      attack_speed: { multiply: -0.25 }
+      mining_speed: 700
+      farming_fortune: 30
+
+  silver_shovel:
+    name: Silver Shovel
+    type: shovel
+    material: iron_shovel
+    requirements: { mining: 5 }
+    stats:
+      mining_power: 2
+      strength: 15
+      mining_speed: 700
+      attack_speed: { multiply: -0.75 }
+
+  silver_sword:
+    name: Silver Sword
+    type: sword
+    material: iron_sword
+    requirements: { combat: 5 }
+    stats:
+      strength: 25
+      attack_speed: { multiply: -0.6 }
+
+  silver_hatchet:
+    name: Silver Hatchet
+    type: hatchet
+    material: iron_axe
+    requirements: { woodcutting: 5, farming: 5 }
+    stats:
+      mining_power: 2
+      strength: 20
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 560
+      woodcutting_fortune: 24
+      farming_fortune: 24
+
+  silver_bow:
+    name: Silver Bow
+    type: bow
+    material: bow
+    requirements: { combat: 5 }
+    stats:
+      strength: 25
+
+  silver_spear:
+    name: Silver Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:silver_spear
+    requirements: { combat: 5 }
+    stats:
+      strength: 13
+      attack_speed: { multiply: -0.65 }
+    spear:
+      delay: 11
+      damage_multiplier: 0.8
+      dismount_ticks: 80
+      dismount_speed: 12
+      knockback_ticks: 190
+      damage_ticks: 270
+
+  silver_helmet:
+    name: Silver Helmet
+    type: helmet
+    material: iron_helmet
+    worn_model: minecraft:silver
+    durability: 60
+    requirements: { combat: 5 }
+    stats:
+      defense: 30
+      intelligence: 10
+      strength: { multiply: 0.1 }
+
+  silver_chestplate:
+    name: Silver Chestplate
+    type: chestplate
+    material: iron_chestplate
+    worn_model: minecraft:silver
+    requirements: { combat: 5 }
+    stats:
+      defense: 50
+      intelligence: 10
+      strength: { multiply: 0.1 }
+
+  silver_leggings:
+    name: Silver Leggings
+    type: leggings
+    material: iron_leggings
+    worn_model: minecraft:silver
+    durability: 84
+    requirements: { combat: 5 }
+    stats:
+      defense: 35
+      intelligence: 10
+      strength: { multiply: 0.1 }
+
+  silver_boots:
+    name: Silver Boots
+    type: boots
+    material: iron_boots
+    worn_model: minecraft:silver
+    durability: 48
+    requirements: { combat: 5 }
+    stats:
+      defense: 20
+      intelligence: 10
+      strength: { multiply: 0.1 }

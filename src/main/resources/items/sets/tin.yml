@@ -1,0 +1,146 @@
+defaults:
+  rarity: common
+  power_rating: 3
+  durability: 128
+  repair_with: smprpg:tin_ingot
+
+items:
+  tin_pickaxe:
+    name: Tin Pickaxe
+    type: pickaxe
+    material: iron_pickaxe
+    requirements: { mining: 2 }
+    stats:
+      mining_power: 2
+      strength: 4
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 200
+      mining_fortune: 20
+
+  tin_axe:
+    name: Tin Axe
+    type: axe
+    material: iron_axe
+    requirements: { woodcutting: 2 }
+    stats:
+      mining_power: 2
+      strength: 25
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 200
+      woodcutting_fortune: 20
+
+  tin_hoe:
+    name: Tin Hoe
+    type: hoe
+    material: iron_hoe
+    requirements: { farming: 2 }
+    stats:
+      strength: 4
+      attack_speed: { multiply: -0.25 }
+      mining_speed: 200
+      farming_fortune: 20
+
+  tin_shovel:
+    name: Tin Shovel
+    type: shovel
+    material: iron_shovel
+    requirements: { mining: 2 }
+    stats:
+      mining_power: 2
+      strength: 5
+      mining_speed: 200
+      attack_speed: { multiply: -0.75 }
+
+  tin_sword:
+    name: Tin Sword
+    type: sword
+    material: iron_sword
+    requirements: { combat: 2 }
+    stats:
+      strength: 17
+      attack_speed: { multiply: -0.6 }
+
+  tin_hatchet:
+    name: Tin Hatchet
+    type: hatchet
+    material: iron_axe
+    requirements: { woodcutting: 2, farming: 2 }
+    stats:
+      mining_power: 2
+      strength: 12
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 160
+      woodcutting_fortune: 16
+      farming_fortune: 16
+
+  tin_bow:
+    name: Tin Bow
+    type: bow
+    material: bow
+    requirements: { combat: 2 }
+    stats:
+      strength: 17
+
+  tin_spear:
+    name: Tin Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:tin_spear
+    requirements: { combat: 2 }
+    stats:
+      strength: 9
+      attack_speed: { multiply: -0.6 }
+    spear:
+      delay: 14
+      damage_multiplier: 0.75
+      dismount_ticks: 90
+      dismount_speed: 13
+      knockback_ticks: 190
+      damage_ticks: 290
+
+  tin_helmet:
+    name: Tin Helmet
+    type: helmet
+    material: iron_helmet
+    worn_model: smprpg:tin
+    durability: 80
+    requirements: { combat: 2 }
+    stats:
+      defense: 25
+      intelligence: -5
+      movement_speed: { scale: 0.04 }
+
+  tin_chestplate:
+    name: Tin Chestplate
+    type: chestplate
+    material: iron_chestplate
+    worn_model: smprpg:tin
+    requirements: { combat: 2 }
+    stats:
+      defense: 45
+      intelligence: -5
+      movement_speed: { scale: 0.04 }
+
+  tin_leggings:
+    name: Tin Leggings
+    type: leggings
+    material: iron_leggings
+    worn_model: smprpg:tin
+    durability: 112
+    requirements: { combat: 2 }
+    stats:
+      defense: 35
+      intelligence: -5
+      movement_speed: { scale: 0.04 }
+
+  tin_boots:
+    name: Tin Boots
+    type: boots
+    material: iron_boots
+    worn_model: smprpg:tin
+    durability: 64
+    requirements: { combat: 2 }
+    stats:
+      defense: 20
+      intelligence: -5
+      movement_speed: { scale: 0.04 }

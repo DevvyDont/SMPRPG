@@ -51,6 +51,7 @@ items:
     model: smprpg:cobalt_shovel
     requirements: { mining: 28 }
     stats:
+      mining_power: 7
       strength: 22
       mining_speed: 1400
       attack_speed: { multiply: -0.75 }

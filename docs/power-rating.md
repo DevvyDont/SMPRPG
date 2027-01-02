@@ -379,7 +379,7 @@ Testing the numbers is a deliverable, not a follow-up.
 
 ## 9. Risks
 
-- This invalidates the June 2026 armor rebalance; every stat in `ItemArmor.getDefenseFromItemType` and the hardcoded sets is regenerated. Budget the time.
+- This invalidates the June 2026 armor rebalance; every stat in `resources/items/sets` and the hardcoded sets is regenerated. Budget the time.
 - Sell prices, combat XP (`level x multiplier x 2`), and coin drops key off level and must be checked after the curve changes.
 - Per-attacker i-frames interact with knockback and the existing bow-stacking exploit guard; both need explicit tests.
 - Players will optimise the number. Only armor and weapon count, and rating is cached, specifically to blunt this.
