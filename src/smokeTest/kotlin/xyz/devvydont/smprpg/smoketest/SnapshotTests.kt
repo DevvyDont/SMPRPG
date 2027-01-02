@@ -28,6 +28,7 @@ class SnapshotTests {
 
     fun all() = listOf(
         snapshotsDoNotChange(),
+        lookingAddsNoStats(),
         defenseCountsEffects(),
         statsMenusOpen("a player") { TestPlayer.fresh().bukkit },
         statsMenusOpen("a mob") { location -> location.world.spawnEntity(location, EntityType.ZOMBIE) as LivingEntity },
@@ -40,6 +41,7 @@ class SnapshotTests {
         player.bukkit.inventory.setHelmet(ItemService.generate(CustomItemType.INFERNO_HELMET))
         player.bukkit.inventory.setItem(STACK_SLOT, ItemStack.of(Material.STONE, 2))
         player.bukkit.enderChest.setItem(STACK_SLOT, ItemStack.of(Material.DIRT, 2))
+        player.bukkit.inventory.setItemInMainHand(ItemStack.of(Material.STICK, 2))
         player.tick()
 
         val snapshot = PlayerSnapshot.of(player.bukkit)
@@ -50,6 +52,7 @@ class SnapshotTests {
         player.bukkit.inventory.setHelmet(null)
         player.bukkit.inventory.getItem(STACK_SLOT)!!.amount = 1
         player.bukkit.enderChest.getItem(STACK_SLOT)!!.amount = 1
+        player.bukkit.inventory.itemInMainHand.amount = 1
         val leveled = entityService.getPlayerInstance(player.bukkit)
         leveled.getCombatSkill().experience += 1000
         leveled.refillMana()
@@ -64,19 +67,27 @@ class SnapshotTests {
         expect(unnoticed.isEmpty()) { "a new snapshot doesn't show the changed $unnoticed" }
     }
 
-    /** Everything that the test above changes. */
+    /** Everything that the test above changes. Items are copied, because shared ones would hide a change. */
     private fun describe(snapshot: PlayerSnapshot): Map<String, Any?> = mapOf(
         "stats" to snapshot.entity.stats.mapValues { (_, stat) -> Triple(stat.baseValue, stat.value, stat.modifiers.toSet()) },
         "defense" to snapshot.entity.defense,
         "health" to snapshot.entity.health,
         "power rating" to snapshot.entity.powerRating,
-        "equipment" to snapshot.entity.equipment.toMap(),
-        "inventory" to snapshot.inventory.toList(),
-        "ender chest" to snapshot.enderChest.toList(),
+        "equipment" to snapshot.entity.equipment.mapValues { it.value.clone() },
+        "inventory" to snapshot.inventory.map { it?.clone() },
+        "ender chest" to snapshot.enderChest.map { it?.clone() },
         "combat experience" to snapshot.skills.first { it.type == SkillType.COMBAT }.experience,
         "mana" to snapshot.mana,
         "balance" to snapshot.balance,
     )
+
+    private fun lookingAddsNoStats() = SmokeTest("a snapshot doesn't give a mob new stats") {
+        val zombie = spawnZombie()
+        val existing = AttributeWrapper.entries.filter { AttributeService.instance.getAttribute(zombie, it) != null }.toSet()
+        val shown = EntitySnapshot.of(zombie).stats.keys
+        zombie.remove()
+        expectEquals(existing, shown, "the stats")
+    }
 
     private fun defenseCountsEffects() = SmokeTest("a snapshot's defense counts Resistance") {
         val zombie = spawnZombie()
@@ -85,7 +96,6 @@ class SnapshotTests {
         val after = EntitySnapshot.of(zombie)
         zombie.remove()
         expect(after.defense > before.defense) { "the defense stays ${before.defense}" }
-        expectEquals(before.stats.keys, after.stats.keys, "the stats of a mob after looking at them")
     }
 
     private fun statsMenusOpen(what: String, target: (Location) -> LivingEntity) = SmokeTest("the stats menus work for $what") {
