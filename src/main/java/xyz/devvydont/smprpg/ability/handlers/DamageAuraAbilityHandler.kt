@@ -24,9 +24,10 @@ import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.ability.handlers.FireballAbilityHandler.Companion.ABILITY_SCALING
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.entity.slayer.illager.goals.AuraType
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
@@ -54,7 +55,7 @@ class DamageAuraAbilityHandler : AbilityHandler {
         projectile.setGravity(false)
         projectile.location.direction = ctx.caster.eyeLocation.getDirection()
         projectile.velocity = ctx.caster.eyeLocation.getDirection().normalize().multiply(2)
-        SMPRPG.getService(EntityDamageCalculatorService::class.java).setBaseProjectileDamage(projectile, 0.0)
+        projectile.projectileDamage = 0.0
         setAuraProjectile(projectile)
 
         Bukkit.getScheduler().runTaskLater(SMPRPG.plugin, Runnable {
@@ -102,7 +103,7 @@ class DamageAuraAbilityHandler : AbilityHandler {
                 private var radius = AURA_RADIUS
                 private val display = location.world.spawnEntity(location, EntityType.ITEM_DISPLAY) as ItemDisplay
                 private var shieldAngle: Float = 0.0f
-                private val cachedDamage: Double = EntityDamageCalculatorService.getIntelligenceScaledDamage(
+                private val cachedDamage: Double = DamageFormulas.getIntelligenceScaledDamage(
                     FireballAbilityHandler.Companion.DAMAGE.toDouble() + instance.getOrCreateAttribute(player,
                         AttributeWrapper.STRENGTH).value,
                     instance.getOrCreateAttribute(player, AttributeWrapper.INTELLIGENCE).value,

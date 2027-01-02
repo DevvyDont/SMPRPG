@@ -38,7 +38,6 @@ import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.util.crafting.ItemUtil
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.items.DropFireworkTask
 import xyz.devvydont.smprpg.util.items.DropHaloTask
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import xyz.devvydont.smprpg.util.persistence.PDCAdapters
@@ -519,7 +518,6 @@ class DropsService : IService, Listener {
         if (firework.entitySpawnReason != CreatureSpawnEvent.SpawnReason.CUSTOM)
             return
 
-        event.setDamage(EntityDamageEvent.DamageModifier.BASE, 0.0)
         event.isCancelled = true
     }
 

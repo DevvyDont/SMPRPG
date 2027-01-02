@@ -19,12 +19,12 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.unchanged.FireAspectEnchantment
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.interfaces.IHeaderDescribable
 import xyz.devvydont.smprpg.services.ActionBarService
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -118,7 +118,7 @@ abstract class CustomShortbow(itemService: ItemService, type: CustomItemType) : 
         val arrow: AbstractArrow = event.getPlayer().launchProjectile(
             arrowClass!!,
             event.player.location.direction.normalize()
-                .multiply(EntityDamageCalculatorService.MAX_ARROW_DAMAGE_VELOCITY / 20)
+                .multiply(DamageFormulas.MAX_ARROW_DAMAGE_VELOCITY / 20)
         )
         arrow.itemStack = consumable.asOne()
 

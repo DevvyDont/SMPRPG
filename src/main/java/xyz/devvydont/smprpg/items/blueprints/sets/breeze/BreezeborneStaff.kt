@@ -10,7 +10,6 @@ import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
@@ -20,7 +19,8 @@ import xyz.devvydont.smprpg.ability.AbilityActivationMethod
 import xyz.devvydont.smprpg.ability.AbilityCost
 import xyz.devvydont.smprpg.ability.AbilityCost.Companion.of
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.damage.DamageStage
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
@@ -30,7 +30,6 @@ import xyz.devvydont.smprpg.items.base.CustomAttributeItem
 import xyz.devvydont.smprpg.items.interfaces.*
 import xyz.devvydont.smprpg.items.interfaces.IAbilityCaster.AbilityEntry
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.skills.SkillType
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.items.AbilityUtil
@@ -103,8 +102,8 @@ class BreezeborneStaff(itemService: ItemService, type: CustomItemType) : CustomA
 
     override fun getCooldown(item: ItemStack): Long { return TickTime.seconds(3) }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    fun __onAirshotHit(event: CustomEntityDamageByEntityEvent) {
+    @EventHandler(ignoreCancelled = true)
+    fun __onAirshotHit(event: DamageCalculationEvent) {
         // Is the attacked target a living entity?
 
         if (event.damaged !is LivingEntity) return
@@ -123,7 +122,7 @@ class BreezeborneStaff(itemService: ItemService, type: CustomItemType) : CustomA
 
         // Increase our damage if they are in the air.
         if (!damaged.isOnGround) {
-            event.multiplyDamage(DAMAGE_MULT)
+            event.multiplyDamage(DamageStage.ITEMS, DAMAGE_MULT)
             damaged.world.playSound(damaged.location, Sound.ENTITY_BREEZE_CHARGE, .5f, 2.0f)
             damaged.world.spawnParticle(Particle.END_ROD, damaged.eyeLocation, 5)
         }

@@ -13,15 +13,16 @@ import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
+import xyz.devvydont.smprpg.damage.DamageStage
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 
 class ProjectileProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), Listener {
     override val displayName: Component get() = ComponentUtils.create("Projectile Protection")
@@ -47,18 +48,14 @@ class ProjectileProtectionEnchantment(key: TypedKey<Enchantment>) : VanillaEncha
             EnchantmentKeys.BLAST_PROTECTION,
         )
 
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onFireDamage(event: EntityDamageEvent) {
-        if (event.cause != EntityDamageEvent.DamageCause.PROJECTILE) return
-
-        if (event.entity !is LivingEntity) return
-        val living = event.entity as LivingEntity
-
-        val projRes = EnchantmentUtil.getWornEnchantLevel(enchantment, living.equipment)
-        if (projRes <= 0) return
-
-        val multiplier: Double = 1 - getProjectileResistancePercent(projRes) / 100.0
-        event.setDamage(EntityDamageEvent.DamageModifier.BASE, event.damage* multiplier)
+    @EventHandler
+    @Suppress("unused")
+    private fun onProjectileDamage(event: DamageCalculationEvent) {
+        if (event.cause != DamageCause.PROJECTILE || event.damaged !is LivingEntity)
+            return
+        val level = EnchantmentUtil.getWornEnchantLevel(enchantment, event.damaged.equipment)
+        if (level > 0)
+            event.multiplyDamage(DamageStage.DEFENSE, 1 - getProjectileResistancePercent(level) / 100.0)
     }
 
     companion object {

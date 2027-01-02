@@ -64,7 +64,7 @@ object PopupStyleResolver {
      * @param damageType The Bukkit damage type of the source.
      * @param cause The vanilla damage cause.
      * @param critical Whether the hit was a critical.
-     * @param criticalTier The crit tier (see [xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent]).
+     * @param criticalTier The crit tier (see [xyz.devvydont.smprpg.events.damage.HitEvent]).
      * @return The style to render.
      */
     fun resolveDamage(damageType: DamageType, cause: DamageCause, critical: Boolean, criticalTier: Int): PopupStyle {

@@ -1,31 +1,23 @@
 package xyz.devvydont.smprpg.ability.handlers
 
 import com.destroystokyo.paper.ParticleBuilder
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems
 import net.momirealms.craftengine.bukkit.entity.projectile.ProjectileItems
 import net.momirealms.craftengine.core.item.ItemBuildContext
-import net.momirealms.craftengine.core.plugin.CraftEngine
 import net.momirealms.craftengine.core.util.Key
 import org.bukkit.Bukkit
-import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
-import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
-import org.bukkit.entity.Snowball
-import org.bukkit.projectiles.ProjectileSource
 import org.bukkit.scheduler.BukkitRunnable
-import org.bukkit.util.Vector
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.listeners.damage.UnderwaterArrowListener.Companion.GRAVITY_VECTOR
+import xyz.devvydont.smprpg.damage.DamageFormulas
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
-import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 
@@ -77,7 +69,7 @@ class FireballAbilityHandler : AbilityHandler {
         val projectile = ProjectileItems.createProjectileByItem(ctx.caster.eyeLocation, projectileItem, ctx.caster, false)
 
 
-        val dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(
+        val dmg = DamageFormulas.getIntelligenceScaledDamage(
             DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
             AttributeWrapper.STRENGTH).value,
             instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.INTELLIGENCE).value,
@@ -85,7 +77,7 @@ class FireballAbilityHandler : AbilityHandler {
         projectile.setGravity(false)
         projectile.location.direction = ctx.caster.eyeLocation.getDirection()
         projectile.velocity = ctx.caster.eyeLocation.getDirection().normalize().multiply(2)
-        SMPRPG.getService(EntityDamageCalculatorService::class.java).setBaseProjectileDamage(projectile, dmg)
+        projectile.projectileDamage = dmg
         setFireballProjectile(projectile)
 
         Bukkit.getScheduler().runTaskLater(SMPRPG.plugin, Runnable {

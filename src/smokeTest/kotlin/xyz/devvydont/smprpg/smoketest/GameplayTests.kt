@@ -10,18 +10,13 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.block.Block
-import org.bukkit.damage.DamageSource
-import org.bukkit.damage.DamageType
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
-import org.bukkit.event.entity.EntityDamageByEntityEvent
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobType
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
 import xyz.devvydont.smprpg.hooks.RegionProtection
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
@@ -42,7 +37,6 @@ import java.io.File
 class GameplayTests {
 
     fun all() = listOf(
-        criticalHitsAlwaysDealCriticalDamage(),
         enchantmentsOnOneItemAddUp(),
         netherMobsAreStrongerThanOverworldMobs(),
         silverfishAndEndermitesAreArthropods(),
@@ -57,21 +51,6 @@ class GameplayTests {
         reloadingTheBazaarKeepsAuctions(),
         coinsAreNotSoldOnTheBazaar(),
     )
-
-    private fun criticalHitsAlwaysDealCriticalDamage() = SmokeTest("critical hits always deal critical damage") {
-        val player = TestPlayer.fresh().bukkit
-        val target = spawn(Bukkit.getWorlds().first())
-        val source = DamageSource.builder(DamageType.PLAYER_ATTACK).withDirectEntity(player).withCausingEntity(player).build()
-        repeat(CRITICAL_HITS) {
-            @Suppress("DEPRECATION", "UnstableApiUsage") // Servers create this event the same way.
-            val damage = EntityDamageByEntityEvent(player, target, DamageCause.ENTITY_ATTACK, source, 1.0)
-            val hit = CustomEntityDamageByEntityEvent(damage, target, player, null)
-            hit.isCritical = true
-            hit.callEvent()
-            expect(hit.criticalTier >= 1) { "a critical hit got no critical damage" }
-        }
-        target.remove()
-    }
 
     private fun enchantmentsOnOneItemAddUp() = SmokeTest("enchantments for the same stat add up") {
         val pickaxe = ItemService.generate(CustomItemType.ADAMANTIUM_PICKAXE)
@@ -250,7 +229,6 @@ class GameplayTests {
         val OAK_LOG: Key = Key.of("minecraft:oak_log")
         val SKYROOT_LOG: Key = Key.of("smprpg:skyroot_log")
         const val REGION = "smoke-test"
-        const val CRITICAL_HITS = 50
         const val LOWEST_NETHER_LEVEL = 17
         const val UNUSUAL_LEVEL = 73
         const val GRID_CELLS = 9

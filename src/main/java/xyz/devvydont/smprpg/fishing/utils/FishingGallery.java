@@ -82,22 +82,6 @@ public class FishingGallery {
     }
 
     /**
-     * Calculates the total times caught regardless of rarity. This will work with any fishing loot item.
-     * This is deprecated as differing rarity items is not catchable anymore.
-     * In the future, consider removing this and instead using {@link FishingGallery#get(FishingLootBase)}
-     * @param loot The loot to query.
-     * @return The amount of times caught.
-     */
-    @Deprecated
-    public int total(FishingLootBase loot) {
-        var total = 0;
-        total += get(loot);
-        for (var rarity : ItemRarity.values())
-            total += get(loot, rarity);
-        return total;
-    }
-
-    /**
      * Returns the underlying entries of {@link Map} values. Useful for PDC serialization.
      * @return The raw entries in this gallery.
      */

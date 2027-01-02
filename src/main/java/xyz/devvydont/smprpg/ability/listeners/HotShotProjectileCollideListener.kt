@@ -1,7 +1,6 @@
 package xyz.devvydont.smprpg.ability.listeners
 
 import com.destroystokyo.paper.ParticleBuilder
-import org.bukkit.ExplosionResult
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.damage.DamageSource
@@ -12,9 +11,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityExplodeEvent
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.handlers.HotShotAbilityHandler
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
@@ -51,7 +49,7 @@ class HotShotProjectileCollideListener : ToggleableListener() {
                 falloff /= HotShotAbilityHandler.Companion.EXPLOSION_RADIUS
                 falloff /= 2  // Reduce by half so that falloff isn't all the way to 0
             }
-            var damage = SMPRPG.getService(EntityDamageCalculatorService::class.java).getBaseProjectileDamage(event.entity as Projectile)
+            var damage = event.entity.projectileDamage
             damage = damage - (damage * falloff)
 
             if (falloff < 0) continue

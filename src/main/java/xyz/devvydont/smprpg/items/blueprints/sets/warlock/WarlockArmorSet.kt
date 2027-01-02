@@ -9,6 +9,9 @@ import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.damage.DamageStage
+import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockParent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.base.CustomAttributeItem
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
@@ -18,6 +21,10 @@ import xyz.devvydont.smprpg.items.interfaces.IModelOverridden
 import xyz.devvydont.smprpg.items.interfaces.IRepairable
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
+import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.services.EntityService
+import org.bukkit.entity.LivingEntity
+import org.bukkit.event.EventHandler
 
 abstract class WarlockArmorSet(itemService: ItemService, type: CustomItemType) : CustomAttributeItem(itemService, type),
     IEquippableAssetOverride, IRepairable, IFooterDescribable, IBreakableEquipment, IModelOverridden, Listener {
@@ -118,6 +125,19 @@ abstract class WarlockArmorSet(itemService: ItemService, type: CustomItemType) :
             ),
             killComp
         )
+    }
+
+    /** Worn by the target, each piece protects against the boss that drops it. */
+    @EventHandler
+    @Suppress("unused")
+    fun onDamagedByBoss(event: DamageCalculationEvent) {
+        if (event.dealer == null || event.isIndirect || event.damaged !is LivingEntity)
+            return
+        if (SMPRPG.getService(EntityService::class.java).getEntityInstance(event.dealer) !is IllagerWarlockParent)
+            return
+        val isWorn = event.damaged.equipment?.armorContents?.any { it != null && isItemOfType(it) } ?: false
+        if (isWorn)
+            event.multiplyDamage(DamageStage.DEFENSE, BOSS_DAMAGE_REDUCTION)
     }
 
     companion object {

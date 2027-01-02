@@ -8,7 +8,8 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.potion.PotionEffectType
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.damage.DamageStage
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.ItemRarity
 import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.attribute.MultiplicativeAttributeEntry
@@ -47,7 +48,7 @@ class WitheredReforge(type: ReforgeType) : ReforgeBase(type), Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     @Suppress("unused")
-    private fun onDealDamageToWitheredEnemies(event: CustomEntityDamageByEntityEvent) {
+    private fun onDealDamageToWitheredEnemies(event: DamageCalculationEvent) {
         // Is the damaged entity withered?
 
         if (event.damaged !is LivingEntity)
@@ -71,7 +72,7 @@ class WitheredReforge(type: ReforgeType) : ReforgeBase(type), Listener {
             return
 
         // We have the withered reforge and the one getting attacked is withered. 2x the damage
-        event.multiplyDamage(1.5)
+        event.multiplyDamage(DamageStage.ITEMS, 1.5)
     }
 
     companion object {

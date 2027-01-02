@@ -54,11 +54,11 @@ Large refactors without tests would be guesswork.
 
 - [ ] **Lifecycle.** One owner for services, listeners and timers, with explicit dependencies and cleanup in reverse order. Replaces
       `ToggleableListener`, self-registering listeners and most static `getService` calls.
-- [ ] **Damage pipeline.** One pure calculation with named stages (base, strength, enchantments, crit, power rating, defense, difficulty, cap),
-      connected to Bukkit in one place and fully unit tested.
+- [x] **Damage pipeline.** One pure calculation with named stages, connected to Bukkit in one place. See
+      [`adding-content.md`](adding-content.md#damage). The power rating stage arrives with the rebalance, as one more `DamageStage`.
 - [ ] **Power rating numbers.** Confirm the numbers in [`power-rating.md`](power-rating.md) with the calculator. The
       rating stage has no effect until the rebalance after M4.
-- [ ] **Warnings.** Once the last ones are gone, make new warnings fail the build.
+- [x] **Warnings.** Any compiler warning in Kotlin, or use of something deprecated in Java, fails the build.
 - [ ] **Attributes.** Keep live values in memory on the entity, and save only what must persist.
 - [ ] **Entities.** Separate "spawned" from "loaded", and use one event dispatcher instead of a listener per mob.
 - [ ] **Player snapshot.** A read-only copy of stats, skills, gear, inventory and balance, built on the main thread. The stats

@@ -19,8 +19,6 @@ import xyz.devvydont.smprpg.fishing.utils.FishingContext;
 import xyz.devvydont.smprpg.fishing.utils.FishingGallery;
 import xyz.devvydont.smprpg.gui.InterfaceUtil;
 import xyz.devvydont.smprpg.gui.base.MenuBase;
-import xyz.devvydont.smprpg.gui.enchantments.EnchantmentSortMode;
-import xyz.devvydont.smprpg.items.ItemRarity;
 import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
@@ -257,7 +255,7 @@ public class FishingPoolViewerMenu extends MenuBase {
      */
     private Component generateCaughtComponent(FishingLootBase loot) {
         var gallery = this.player.getPersistentDataContainer().getOrDefault(KeyStore.FISHING_GALLERY, PDCAdapters.FISHING_GALLERY, new FishingGallery());
-        var times = gallery.total(loot);
+        var times = gallery.get(loot);
         return create(times, times > 0 ? GREEN : DARK_GRAY);
     }
 

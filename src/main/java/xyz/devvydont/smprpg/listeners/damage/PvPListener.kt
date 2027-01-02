@@ -4,8 +4,9 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
+import xyz.devvydont.smprpg.damage.DamageStage
 
 /*
  * Listener in charge of managing PVP events. Since this is mostly a PVE plugin, we should restrict PVP in certain
@@ -30,7 +31,7 @@ class PvPListener : ToggleableListener() {
      */
     @EventHandler(priority = EventPriority.LOWEST)
     @Suppress("unused")
-    fun onPlayerPVPWithinStructure(event: CustomEntityDamageByEntityEvent) {
+    fun onPlayerPVPWithinStructure(event: DamageCalculationEvent) {
         // Are both of these entities players and contained in a structure? Cancel the event if so
         if (event.dealer is Player && event.damaged is Player) {
             if (entityIsInStructure(event.dealer) && entityIsInStructure(event.damaged)) event.isCancelled =
@@ -41,10 +42,10 @@ class PvPListener : ToggleableListener() {
     /**
      * Make all PVP damage 20% as effective. Not sure how I feel about this fix, but we will see how it goes
      */
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler
     @Suppress("unused")
-    fun onPlayerPVP(event: CustomEntityDamageByEntityEvent) {
+    fun onPlayerPVP(event: DamageCalculationEvent) {
         if (event.dealer is Player && event.damaged is Player)
-            event.multiplyDamage(.2)
+            event.multiplyDamage(DamageStage.DIFFICULTY, .2)
     }
 }

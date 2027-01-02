@@ -75,7 +75,7 @@ class SirenicReforge(type: ReforgeType) : ReforgeBase(type), Listener {
      * When an entity receives damage, work out how many stacks of the reforge they have. If the attacker is a sea
      * creature, we have a chance to negate the damage!
      */
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGH)
     @Suppress("unused")
     private fun onReceiveDamageFromSeaCreature(event: EntityDamageEvent) {
         val damager = event.damageSource.causingEntity

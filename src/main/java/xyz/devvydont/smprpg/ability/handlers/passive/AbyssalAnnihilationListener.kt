@@ -4,12 +4,12 @@ import org.bukkit.Material
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Trident
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.inventory.EntityEquipment
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.Passive
+import xyz.devvydont.smprpg.damage.DamageStage
 import xyz.devvydont.smprpg.entity.fishing.SeaCreature
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.interfaces.IPassiveProvider
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
@@ -22,9 +22,9 @@ class AbyssalAnnihilationListener : ToggleableListener() {
     /**
      * When a sea creature takes damage from an item with abyssal annihilation.
      */
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
     @Suppress("Unused")
-    private fun onTakeDamage(event: CustomEntityDamageByEntityEvent) {
+    private fun onTakeDamage(event: DamageCalculationEvent) {
 
         if (event.dealer !is LivingEntity)
             return
@@ -40,7 +40,7 @@ class AbyssalAnnihilationListener : ToggleableListener() {
             val blueprint = blueprint(event.projectile.itemStack)
             if (blueprint is IPassiveProvider) {
                 if (blueprint.getPassives().contains(Passive.ABYSSAL_ANNIHILATION)) {
-                    event.multiplyDamage(MULTIPLIER.toDouble())
+                    event.multiplyDamage(DamageStage.ITEMS, MULTIPLIER.toDouble())
                     return
                 }
             }
@@ -56,7 +56,7 @@ class AbyssalAnnihilationListener : ToggleableListener() {
         val blueprint = blueprint(mainItem)
         if (blueprint is IPassiveProvider)
             if (blueprint.getPassives().contains(Passive.ABYSSAL_ANNIHILATION))
-                event.multiplyDamage(MULTIPLIER.toDouble())
+                event.multiplyDamage(DamageStage.ITEMS, MULTIPLIER.toDouble())
     }
 
     companion object {

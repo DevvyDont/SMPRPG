@@ -52,6 +52,30 @@ Example to copy: `PhantomThief`.
 A vanilla mob needs a class in `entity/vanilla` **and** a line in the list in `EntityService`. Without the line, the class does
 nothing.
 
+## Damage
+
+Every hit goes through `DamageListener`, which replaces vanilla damage with ours:
+
+`(base + flat) * (1 + bonuses) * every stage`, then the boss cap, then any limit.
+
+To change damage, listen to `DamageCalculationEvent`. It fires for attacks and for the environment, where `dealer` is null.
+Return early on a null `dealer` if your change is only about attacks.
+
+```kotlin
+@EventHandler
+@Suppress("unused")
+private fun onHitSeaCreature(event: DamageCalculationEvent) {
+    if (isSeaCreature(event.damaged))
+        event.multiplyDamage(DamageStage.ITEMS, 1.5)
+}
+```
+
+- **The order of handlers doesn't matter.** Only use `HIGHEST` to read `finalDamage` and limit it, like the Mercy blessing.
+- **To react to a hit**, listen to `DamageDealtEvent`. It only fires once the hit is certain, so a dodge can't heal the attacker.
+- **Never call `setDamage` on a Bukkit event.** It brings vanilla's armor and enchantments back.
+- **Weapon enchantments** have helpers in `WeaponEnchantments.kt`, which also check broken items and skill requirements.
+- **Formulas** go in `DamageFormulas`, with a unit test in `DamageTest`. Checks on real entities go in `DamageTests`.
+
 ## Recipe
 
 Add a file to `src/main/resources/recipes/<station>/`. The file name is the recipe's id and must be unique across all

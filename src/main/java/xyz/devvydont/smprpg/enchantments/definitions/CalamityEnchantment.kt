@@ -15,7 +15,8 @@ import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.enchantments.boostByEnchantment
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
@@ -43,29 +44,22 @@ class CalamityEnchantment(id: String) : CustomEnchantment(id), Listener {
     override val skillRequirement: Int get()                   = 46
 
     @EventHandler
-    fun onDealDamageWithCalamity(event: CustomEntityDamageByEntityEvent) {
-        if (event.dealer !is LivingEntity) return
+    @Suppress("unused")
+    private fun onDealDamageWithCalamity(event: DamageCalculationEvent) {
+        if (event.dealer !is LivingEntity)
+            return
+        val chestplate = event.dealer.equipment?.chestplate
+            ?: return
+        val level = chestplate.getEnchantmentLevel(enchantment)
+        if (level <= 0)
+            return
+        if (event.dealer is Player && !isEnchantmentActive(chestplate, SMPRPG.getService(EntityService::class.java).getPlayerInstance(event.dealer)))
+            return
 
-        val dealer = event.dealer
-
-        if (dealer is Player) {
-            val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-            if (!isEnchantmentActive(dealer.equipment.chestplate, leveledPlayer)) return
-        }
-
-
-        if (dealer.equipment == null) return
-
-        // Are they over the threshold?
-        val hp: Double = dealer.health
-        val maxHP: Double = dealer.getAttribute(Attribute.MAX_HEALTH)!!.value
-        if (hp / maxHP * 100 > HEALTH_THRESHOLD) return
-
-        val calamityLevels: Int = dealer.equipment!!.chestplate.getEnchantmentLevel(enchantment)
-        if (calamityLevels <= 0) return
-
-        val multiplier: Double = 1.0 + getPercentDamageIncreaseForLowPlayer(calamityLevels) / 100.0
-        event.multiplyDamage(multiplier)
+        val maxHealth = event.dealer.getAttribute(Attribute.MAX_HEALTH)?.value
+            ?: return
+        if (event.dealer.health / maxHealth * 100 <= HEALTH_THRESHOLD)
+            event.boostByEnchantment(getPercentDamageIncreaseForLowPlayer(level).toDouble())
     }
 
     companion object {

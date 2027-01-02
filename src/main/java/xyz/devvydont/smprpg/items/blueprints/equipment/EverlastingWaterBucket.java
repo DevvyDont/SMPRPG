@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Waterlogged;
@@ -62,8 +63,8 @@ public class EverlastingWaterBucket extends CustomItemBlueprint implements IHead
             // We gotta redo bucket logic here, since it acts wonky otherwise.
             Block block = event.getBlock();
 
-            if (block.getWorld().isUltraWarm())
-                return;  // Can't place water in ultrawarm environments.
+            if (block.getWorld().getEnvironment() == World.Environment.NETHER)
+                return;  // Water evaporates here.
 
             // Waterlog the block if possible
             if (block.getBlockData() instanceof Waterlogged waterlog) {

@@ -3,13 +3,14 @@
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
 import org.bukkit.inventory.EntityEquipment
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.base.SMPItemBlueprint
 import xyz.devvydont.smprpg.items.interfaces.IMace
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import kotlin.math.abs
 import kotlin.math.pow
+import xyz.devvydont.smprpg.damage.DamageStage
 
 class VelocitySensitiveItemListener : ToggleableListener() {
 
@@ -18,7 +19,7 @@ class VelocitySensitiveItemListener : ToggleableListener() {
      * @param event
      */
     @EventHandler(ignoreCancelled = true)
-    private fun onMaceDamage(event: CustomEntityDamageByEntityEvent) {
+    private fun onMaceDamage(event: DamageCalculationEvent) {
         // Can the damaging entity hold equipment?
 
         if (event.dealer !is LivingEntity)
@@ -45,7 +46,7 @@ class VelocitySensitiveItemListener : ToggleableListener() {
         val downwardsVelocity: Double = abs(event.dealer.velocity.y)
         val velocityMultiplier = (downwardsVelocity + 1).pow(2)
         val oldDmg = event.finalDamage.toInt()  // For debugging
-        event.multiplyDamage(velocityMultiplier * blueprint.velocityMultiplier)
+        event.multiplyDamage(DamageStage.ATTACK, velocityMultiplier * blueprint.velocityMultiplier)
         val newDmg = event.finalDamage.toInt()  // For debugging
 //        Bukkit.broadcast(Component.text("$oldDmg -> $newDmg"))
     }

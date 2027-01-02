@@ -35,7 +35,7 @@ public class FishingContext {
     public static Set<IFishingRod.FishingFlag> getFlagsFromHook(FishHook hook) {
         var presentFlags = new HashSet<IFishingRod.FishingFlag>();
         for (var flag : IFishingRod.FishingFlag.values())
-            if (hook.hasMetadata(flag.name()))
+            if (hook.getScoreboardTags().contains(flag.name()))
                 presentFlags.add(flag);
         return presentFlags;
     }

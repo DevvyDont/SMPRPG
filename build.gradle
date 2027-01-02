@@ -95,6 +95,7 @@ paperweight {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:removal', '-Werror'])
 
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
         options.release.set(targetJavaVersion)
@@ -247,5 +248,8 @@ processResources {
 }
 kotlin {
     jvmToolchain(targetJavaVersion)
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
 }
 

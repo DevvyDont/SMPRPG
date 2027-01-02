@@ -18,10 +18,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
+import xyz.devvydont.smprpg.damage.DamageFormulas;
 import xyz.devvydont.smprpg.entity.EntityGlobals;
 import xyz.devvydont.smprpg.entity.MobType;
 import xyz.devvydont.smprpg.entity.components.EntityConfiguration;
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService;
 import xyz.devvydont.smprpg.services.AttributeService;
 import xyz.devvydont.smprpg.services.EntityService;
 import xyz.devvydont.smprpg.skills.SkillType;
@@ -501,7 +501,7 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
             return 0;
 
         int level = resistance.getAmplifier() + 1;
-        return level * EntityDamageCalculatorService.DEFENSE_PER_LEVEL_RESISTANCE;
+        return level * DamageFormulas.DEFENSE_PER_LEVEL_RESISTANCE;
     }
 
     /**

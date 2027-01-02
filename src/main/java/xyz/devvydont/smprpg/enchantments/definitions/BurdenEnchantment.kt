@@ -8,15 +8,14 @@ import org.bukkit.Color
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.enchantments.weaponLevel
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
@@ -38,25 +37,17 @@ class BurdenEnchantment(id: String) : CustomEnchantment(id), Listener {
     override val equipmentSlotGroup: EquipmentSlotGroup? get() = EquipmentSlotGroup.MAINHAND
     override val skillRequirement: Int get()                   = 15
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onPlayerBurdenedEntity(event: CustomEntityDamageByEntityEvent) {
-        if (event.dealer !is Player) return
-
-        val dealer = event.dealer
-        val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-        if (!isEnchantmentActive(dealer.equipment.itemInMainHand, leveledPlayer)) return
-
-
+    @EventHandler
+    @Suppress("unused")
+    private fun onPlayerBurdenedEntity(event: DamageDealtEvent) {
+        if (event.dealer !is Player)
+            return
+        val level = weaponLevel(event.dealer)
+        if (level <= 0)
+            return
         val player = SMPRPG.getService(EntityService::class.java).getPlayerInstance(event.dealer)
-        val maxMana = player.getMaxMana()
-
-        // Is this player holding the enchantment?
-        val leechLevels = EnchantmentUtil.getHoldingEnchantLevel(this, EquipmentSlotGroup.HAND, player.player.equipment)
-        if (leechLevels <= 0) return
-
-        // Heal for a percentage of their max HP
-        player.gainMana((getManastealPercent(leechLevels) / 100.0 * maxMana).toInt())
-        player.player.world.playSound(event.damaged, Sound.ENTITY_EVOKER_PREPARE_SUMMON, .3f, 2.0f)
+        player.gainMana((getManastealPercent(level) / 100.0 * player.maxMana).toInt())
+        event.dealer.world.playSound(event.damaged, Sound.ENTITY_EVOKER_PREPARE_SUMMON, .3f, 2.0f)
     }
 
     companion object {

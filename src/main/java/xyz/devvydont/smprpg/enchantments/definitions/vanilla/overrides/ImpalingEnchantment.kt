@@ -8,18 +8,18 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
+import xyz.devvydont.smprpg.enchantments.boostByEnchantment
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
+import xyz.devvydont.smprpg.enchantments.weaponLevel
 import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.entity.fishing.SeaCreature
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
@@ -45,29 +45,17 @@ class ImpalingEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key),
     override val skillRequirement: Int get()                   = 17
 
     @EventHandler
-    fun onWaterDamage(event: CustomEntityDamageByEntityEvent) {
-        if (event.dealer !is LivingEntity) return
-        val dealer = event.dealer
+    @Suppress("unused")
+    private fun onWaterDamage(event: DamageCalculationEvent) {
+        if (event.damaged !is LivingEntity)
+            return
+        val mobTypes = SMPRPG.getService(EntityService::class.java).getEntityInstance(event.damaged).mobTypes
+        if (!event.damaged.isInWater && !event.damaged.isInRain && MobType.SEA_CREATURE !in mobTypes)
+            return
 
-        if (dealer is Player) {
-            val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-            if (!isEnchantmentActive(dealer.equipment.itemInMainHand, leveledPlayer)) return
-        }
-
-        if (event.damaged !is LivingEntity) return
-        val damaged = event.damaged
-
-        // Check if the damaged entity is either a sea creature or wet.
-        var valid = event.damaged.isInWater || event.damaged.isInRain
-        if (SMPRPG.getService(EntityService::class.java).getEntityInstance(damaged).mobTypes.contains(MobType.SEA_CREATURE)) valid = true
-
-        if (!valid) return
-
-        val impalingLevel = EnchantmentUtil.getHoldingEnchantLevel(enchantment, EquipmentSlotGroup.MAINHAND, dealer.equipment)
-        if (impalingLevel <= 0) return
-
-        val multiplier: Double = 1 + getDamagePercentageMultiplier(impalingLevel) / 100.0
-        event.multiplyDamage(multiplier)
+        val level = weaponLevel(event.dealer, EquipmentSlotGroup.MAINHAND)
+        if (level > 0)
+            event.boostByEnchantment(getDamagePercentageMultiplier(level).toDouble())
     }
 
     companion object {

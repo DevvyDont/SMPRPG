@@ -45,7 +45,7 @@ Non-goals: changing skill XP curves, changing the loot/drop system beyond what r
 ## 2. Problems with the current model
 
 - `LeveledPlayer.getLevel()` is a mean of 7 skills + 6 equipment slots with the divisor floored at 11. Grinding a skill 0 to 50 moves the number by ~4. Holding a tool or an empty offhand changes it. It is truncated to an int, so single upgrades often show no change.
-- Level has no combat effect. The damage pipeline in `EntityDamageCalculatorService` is attack attribute, defense `100/(D+100)`, difficulty. Nothing compares levels.
+- Level has no combat effect. The damage pipeline is attack attribute, defense `100/(D+100)`, difficulty. Nothing compares levels.
 - Stats scale by `EntityGlobals.STAT_SCALING_FACTOR = 1.0964782` per level: 2.5x every 10 levels, ~10,000x over 100 levels. A level 110 encounter is ~6x the effort of level 100 (2.5x HP times 2.5x damage taken), so "a bit out of reach" is not expressible.
 - Rarity and content level compete. A level 20 legendary lost to a level 30 rare from easier content, so it was skipped. Items carry no notion of potency independent of their blueprint.
 - Group play is throttled: a mob's invulnerability frames are global, so several players (or several mobs) share one damage window. Group DPS is not additive and swarms are not more dangerous than a single mob.
@@ -198,7 +198,7 @@ dealt = weaponBase
 
 - `ratingMultiplier(r) = 1 + r / RATING_DAMAGE_DIVISOR`, divisor 1000. A 2000 player deals 3x a 0 player before any other factor. This is the knob that makes skill levels, reforges, and enchantments all give a small, visible damage increase through rating alone.
 - `weaponBase` per potency is derived by the calculator so that an on-level player with intended strength and rating lands on the hit budget. It is an output, not an input.
-- Order in the pipeline: rating and gap modifiers are applied in `EntityDamageCalculatorService` on `CustomEntityDamageByEntityEvent` at `HIGH` priority, after base and enchantment listeners and before the difficulty step, matching the existing comment convention in `ShamblingAbominationParent`.
+- Where it goes: a new `DamageStage` between `CRITICAL` and `DEFENSE`, filled in by `AttackModifiers`. The formulas belong in `DamageFormulas`, with unit tests.
 
 ### 4.5 Gap modifier
 

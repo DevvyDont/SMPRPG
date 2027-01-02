@@ -12,17 +12,16 @@ import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.*
 import org.bukkit.persistence.PersistentDataContainer
 import org.bukkit.persistence.PersistentDataType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationParent
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.damage.DamageStage
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.attribute.AdditiveAttributeEntry
@@ -30,14 +29,12 @@ import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.attribute.MultiplicativeAttributeEntry
 import xyz.devvydont.smprpg.items.base.CustomAttributeItem
 import xyz.devvydont.smprpg.items.interfaces.*
-import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.slayer.quest.SlayerType
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import xyz.devvydont.smprpg.util.items.AbilityUtil
-import xyz.devvydont.smprpg.util.persistence.KeyStore
 
 class AbominableHalberd(itemService: ItemService, type: CustomItemType) : CustomAttributeItem(itemService, type),
     Listener, IHeaderDescribable, IBreakableEquipment, IRepairable, ISlayerProficiencyBoost, IModelOverridden {
@@ -156,65 +153,26 @@ class AbominableHalberd(itemService: ItemService, type: CustomItemType) : Custom
         return IModelOverridden.ofItemType(type)
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    fun onAttackWithHalberd(event: CustomEntityDamageByEntityEvent) {
-        // Did the attacker use the halberd?
+    @EventHandler
+    @Suppress("unused")
+    private fun onAttack(event: DamageCalculationEvent) = event.applyAbominationSlaying(this, DAMAGE_MULT)
 
-        if (event.dealer !is LivingEntity) return
-        val dealer = event.dealer
-
-        if (dealer.equipment == null) return
-
-        if (!isItemOfType(dealer.equipment!!.itemInMainHand)) return
-
-        // Is this a direct event?
-        if (event.isIndirect) return
-
-        // Is the attacked mob a shambling abomination or associated?
-        val entity = SMPRPG.getService(EntityService::class.java).getEntityInstance(event.damaged)
-        val isBoss = (entity.getEntity().persistentDataContainer
-            .getOrDefault(
-                KeyStore.SLAYER_SPAWN_TYPE!!,
-                PersistentDataType.STRING!!,
-                ""
-            ) == ShamblingAbominationParent.SPAWN_MOB_FLAG)
-        if (!isBoss) {
-            // If it isn't, we quarter our damage instead of sextuple it.
-            // This makes it not viable outside of slayer usage.
-            event.multiplyDamage(0.1)
-        } else {
-            event.multiplyDamage(DAMAGE_MULT)
-        }
-
-        // We can safely heal the player now
-        if (event.isCritical) dealer.heal(HEAL_AMOUNT)
+    @EventHandler
+    @Suppress("unused")
+    private fun onCriticalHit(event: DamageDealtEvent) {
+        if (event.isCritical && event.isMeleeWith(this) && event.dealer is LivingEntity)
+            event.dealer.heal(HEAL_AMOUNT)
     }
 
     @EventHandler
-    fun onReceiveDamageFromBoss(event: CustomEntityDamageByEntityEvent) {
-        // Is the attacker a shambling abomination?
-        val entity = SMPRPG.getService(EntityService::class.java).getEntityInstance(event.damaged)
-        val isBoss = (entity.getEntity().persistentDataContainer
-            .getOrDefault(
-                KeyStore.SLAYER_SPAWN_TYPE!!,
-                PersistentDataType.STRING!!,
-                ""
-            ) == ShamblingAbominationParent.SPAWN_MOB_FLAG)
-        if (isBoss) {
-            // Is the attacker holding the halberd?
-            if (event.damaged !is LivingEntity) return
-            val damaged = event.damaged
-
-            if (damaged.equipment == null) return
-
-            if (!isItemOfType(damaged.equipment!!.itemInMainHand)) return
-
-            // Is this a direct event?
-            if (event.isIndirect) return
-
-            // Reduce damage
-            event.multiplyDamage(1.0 - (BOSS_DAMAGE_REDUCTION / 100.0))
-        }
+    @Suppress("unused")
+    private fun onDamagedByBoss(event: DamageCalculationEvent) {
+        if (event.dealer == null || event.isIndirect || !isShamblingAbomination(event.dealer))
+            return
+        val weapon = (event.damaged as? LivingEntity)?.equipment?.itemInMainHand
+            ?: return
+        if (isItemOfType(weapon))
+            event.multiplyDamage(DamageStage.DEFENSE, 1 - BOSS_DAMAGE_REDUCTION / 100)
     }
 
     @EventHandler

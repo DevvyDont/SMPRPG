@@ -4,13 +4,12 @@ import org.bukkit.Sound
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Fireball
 import org.bukkit.entity.Player
-import org.w3c.dom.Attr
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 
@@ -35,12 +34,11 @@ class HotShotAbilityHandler : AbilityHandler {
             Fireball::class.java,
             ctx.caster.location.getDirection().normalize().multiply(2)
         )
-        var dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
+        var dmg = DamageFormulas.getIntelligenceScaledDamage(DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
             AttributeWrapper.STRENGTH).value,
             instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.INTELLIGENCE).value,
             ABILITY_SCALING + instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.ARCANE_RATING).value)
-        SMPRPG.getService(EntityDamageCalculatorService::class.java)
-            .setBaseProjectileDamage(projectile, dmg)
+        projectile.projectileDamage = dmg
         setInfernoProjectile(projectile)
 
         if (ctx.caster is Player && ctx.hand != null) ctx.caster.setCooldown(
