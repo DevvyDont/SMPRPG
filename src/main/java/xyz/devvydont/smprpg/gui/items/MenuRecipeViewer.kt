@@ -30,7 +30,6 @@ import xyz.devvydont.smprpg.recipe.cookingpot.CookingPotRecipe
 import xyz.devvydont.smprpg.recipe.crafting.ShapedDisplayRecipe
 import xyz.devvydont.smprpg.recipe.crafting.ShapelessDisplayRecipe
 import xyz.devvydont.smprpg.recipe.cuttingboard.CuttingBoardRecipe
-import xyz.devvydont.smprpg.recipe.cuttingboard.CuttingBoardToolTags
 import xyz.devvydont.smprpg.recipe.freezer.FreezerRecipe
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.RecipeService.Companion.getRecipesFor
@@ -236,23 +235,11 @@ class MenuRecipeViewer(
     private fun renderCuttingBoardRecipe(recipe: CuttingBoardRecipe) {
         setButton(CORNER + 1, prepareIngredientDisplay(recipe.input)) { _: InventoryClickEvent -> handleIngredientClick(recipe.input) }
 
-        val toolMaterial = when (recipe.processToolTag) {
-            CuttingBoardToolTags.KNIVES -> Material.IRON_SWORD
-            CuttingBoardToolTags.AXES -> Material.IRON_AXE
-            CuttingBoardToolTags.SHOVELS -> Material.IRON_SHOVEL
-            else -> Material.IRON_SWORD
-        }
-        val toolLabel = when (recipe.processToolTag) {
-            CuttingBoardToolTags.KNIVES -> "Knife"
-            CuttingBoardToolTags.AXES -> "Axe"
-            CuttingBoardToolTags.SHOVELS -> "Shovel"
-            else -> "Tool"
-        }
         setSlot(CORNER + 3, getNamedItemWithDescription(
-            toolMaterial,
+            recipe.tool.icon,
             ComponentUtils.create("Required Tool", NamedTextColor.GOLD),
             ComponentUtils.EMPTY,
-            ComponentUtils.create("Use a $toolLabel")
+            ComponentUtils.create("Use ${recipe.tool.label}")
         ))
 
         var outputSlot = CORNER + 18

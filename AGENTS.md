@@ -58,7 +58,7 @@ Core patterns:
 - **Lifecycle.** `setup(lifecycle)` gives each service a `Lifecycle`. Start listeners with
   `lifecycle.listen(...)` and timers with `lifecycle.every(...)`, and use `lifecycle.onClose { }` for
   other cleanup. Everything stops in reverse order, even if one step fails. Never call `registerEvents`
-  or start a permanent timer yourself. Menus, effects and station blocks still manage their own.
+  or start a permanent timer yourself. Menus and effects still manage their own.
 - **Mobs** have a wrapper (`LeveledEntity`) that `EntityService` creates when they spawn and again whenever they load. `setup()`
   runs both times, and `onFirstSpawn()` only once. Mobs that implement `Listener` get their events from `MobEventDispatcher`, so
   never register one with Bukkit.
@@ -71,6 +71,9 @@ Core patterns:
 - **Menus** extend `MenuBase`, which blocks every click except on buttons. To accept items, override `itemSlots`, `canPlace` and
   `handleItemsChanged()`. Items go back to the player on close unless you override `handleItemsOnClose()`, which menus that
   save or use their items must do. Never cancel or allow clicks yourself. Show long lists with a `Pager` and `showPage`.
+- **Stations** (cooking pot, freezer) extend `StationBlockEntityController` and `StationBlockBehavior`. A `StationLayout` lists the
+  slots, and the base handles clicks, hoppers, saving, drops and progress. Change items with `inventory.setItem`, because the
+  station doesn't notice changes made to an `ItemStack` it returned.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /
   `LegacyCommand` instances.
 - **Reforging and enchanting rules** are in `Reforging` and `Enchanter`. Their menus only draw the result and call them.

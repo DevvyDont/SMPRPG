@@ -15,7 +15,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.ClickType
-import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
@@ -123,6 +122,19 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     // ----------
     //   Events
     // ----------
+    private val itemSlotClicks by lazy {
+        ItemSlotClicks(
+            this.inventory,
+            itemSlots = { this.itemSlots.filter { it !in this.buttonSlots } },
+            canPlace = { slotIndex, item -> this.canPlace(slotIndex, item) },
+            canTake = { this.canTake(it) },
+            canMoveOwnItem = { this.canMoveOwnItem(it) },
+            shiftClickSlots = { item ->
+                if (this.canShiftClick(item)) this.itemSlots.filter { it !in this.buttonSlots && this.canPlace(it, item) } else emptyList()
+            },
+        )
+    }
+
     @EventHandler
     fun onInventoryOpened(event: InventoryOpenEvent) {
         val eventForOtherInventory = event.inventory != this.inventory
@@ -172,93 +184,13 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
             return
         }
 
-        if (!this.isClickAllowed(event)) {
+        if (!this.allowsOwnInventory || !this.itemSlotClicks.handle(event)) {
             event.isCancelled = true
             this.handleClickDenied()
             return
-        }
-
-        val isMovingIntoMenu = event.action == InventoryAction.MOVE_TO_OTHER_INVENTORY && event.clickedInventory != this.inventory
-        if (isMovingIntoMenu) {
-            event.isCancelled = true
-            this.moveIntoMenu(event)
         }
 
         this.scheduleItemsChanged()
-    }
-
-    private fun isClickAllowed(event: InventoryClickEvent): Boolean {
-        if (!this.allowsOwnInventory)
-            return false
-
-        return when (event.clickedInventory) {
-            null -> event.action in CURSOR_DROPS
-            this.inventory -> this.isMenuSlotClickAllowed(event)
-            else -> this.isOwnSlotClickAllowed(event)
-        }
-    }
-
-    /** Only actions listed here are allowed, so new ones that Minecraft adds stay blocked until someone checks them. */
-    private fun isMenuSlotClickAllowed(event: InventoryClickEvent): Boolean {
-        val slotIndex = event.slot
-        if (slotIndex !in this.itemSlots)
-            return false
-
-        return when (event.action) {
-            InventoryAction.NOTHING -> true
-            in TAKES_FROM_SLOT -> this.canTake(slotIndex)
-            in PLACES_CURSOR -> this.canPlace(slotIndex, event.cursor)
-            else -> false
-        }
-    }
-
-    private fun isOwnSlotClickAllowed(event: InventoryClickEvent): Boolean {
-        if (event.action in UNSAFE_ACTIONS)
-            return false
-
-        val item = event.currentItem
-        if (item == null || item.isEmpty)
-            return true
-
-        if (!this.canMoveOwnItem(item))
-            return false
-
-        return event.action != InventoryAction.MOVE_TO_OTHER_INVENTORY || this.canShiftClick(item)
-    }
-
-    /**
-     * Moves a shift-clicked item into the slots that accept it. Vanilla would also add it to matching items in previews and
-     * decorations, which are overwritten later.
-     */
-    private fun moveIntoMenu(event: InventoryClickEvent) {
-        val item = event.currentItem ?: return
-        val targets = this.itemSlots.filter { it !in this.buttonSlots && this.canPlace(it, item) }
-        val (occupied, empty) = targets.partition { this.getItem(it)?.isEmpty == false }
-        var remaining = item.amount
-        for (slotIndex in occupied + empty)
-            remaining -= this.insert(slotIndex, item, remaining)
-
-        if (remaining == item.amount) {
-            this.handleClickDenied()
-            return
-        }
-        event.currentItem = if (remaining > 0) item.asQuantity(remaining) else null
-    }
-
-    /** Adds up to [amount] of an item to a slot, and returns how many fit. */
-    private fun insert(slotIndex: Int, item: ItemStack, amount: Int): Int {
-        val existing = this.getItem(slotIndex)?.takeUnless { it.isEmpty }
-        if (existing != null && !existing.isSimilar(item))
-            return 0
-
-        val held = existing?.amount ?: 0
-        val limit = this.inventory.maxStackSize.coerceAtMost(item.maxStackSize)
-        val inserted = amount.coerceAtMost(limit - held)
-        if (inserted <= 0)
-            return 0
-
-        this.inventory.setItem(slotIndex, item.asQuantity(held + inserted))
-        return inserted
     }
 
     /** Waits for the server to finish the click first. If the menu closes before that, it has already handled its items. */
@@ -275,18 +207,13 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
         if (event.inventory != this.inventory)
             return
 
-        val menuSlots = event.rawSlots.filter { it < this.inventory.size }
-        val isAllowed = this.allowsOwnInventory && menuSlots.all { this.isItemSlotFor(it, event.oldCursor) }
-        if (!isAllowed) {
+        if (!this.allowsOwnInventory || !this.itemSlotClicks.allows(event)) {
             event.isCancelled = true
             return
         }
 
         this.scheduleItemsChanged()
     }
-
-    private fun isItemSlotFor(slotIndex: Int, item: ItemStack): Boolean =
-        slotIndex in this.itemSlots && slotIndex !in this.buttonSlots && this.canPlace(slotIndex, item)
 
     @EventHandler
     fun onInventoryClosed(event: InventoryCloseEvent) {
@@ -782,21 +709,6 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     companion object {
 
         private const val ROW_LENGTH = 9
-
-        private val TAKES_FROM_SLOT = setOf(
-            InventoryAction.PICKUP_ALL, InventoryAction.PICKUP_SOME, InventoryAction.PICKUP_HALF, InventoryAction.PICKUP_ONE,
-            InventoryAction.DROP_ALL_SLOT, InventoryAction.DROP_ONE_SLOT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
-        )
-        private val PLACES_CURSOR = setOf(
-            InventoryAction.PLACE_ALL, InventoryAction.PLACE_SOME, InventoryAction.PLACE_ONE, InventoryAction.SWAP_WITH_CURSOR,
-        )
-        private val CURSOR_DROPS = setOf(InventoryAction.DROP_ALL_CURSOR, InventoryAction.DROP_ONE_CURSOR, InventoryAction.NOTHING)
-
-        /** These can move items in slots other than the clicked one, such as previews or the item that the menu edits. */
-        private val UNSAFE_ACTIONS = setOf(
-            InventoryAction.COLLECT_TO_CURSOR, InventoryAction.HOTBAR_SWAP, InventoryAction.HOTBAR_MOVE_AND_READD,
-            InventoryAction.UNKNOWN,
-        )
 
         /**
          * Every menu currently open on the server. Maintained on open/close (all on the main thread, so a plain

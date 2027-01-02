@@ -55,7 +55,6 @@ still accepts a drill head in the base slot. Both are for M4, which brings drill
 | Low-level players can use any sword at full strength | `services/ItemService.kt:1687` | Checked | M4 |
 | Loot chests never include loot added in code | `services/LootService.kt:189` | Checked | M5 |
 | Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
-| The cutting board ignores a recipe's required tool | `block/entity` | Traced | M3 |
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |

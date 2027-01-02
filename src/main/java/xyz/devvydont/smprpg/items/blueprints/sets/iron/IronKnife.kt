@@ -10,13 +10,12 @@ import xyz.devvydont.smprpg.items.attribute.AttributeEntry
 import xyz.devvydont.smprpg.items.blueprints.craftengine.CraftEngineAttributeItem
 import xyz.devvydont.smprpg.items.blueprints.vanilla.ItemSword
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
-import xyz.devvydont.smprpg.items.interfaces.IKnife
 import xyz.devvydont.smprpg.items.interfaces.IRepairable
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.items.ToolStats
 
 class IronKnife(itemService: ItemService, type: CustomItemType) : CraftEngineAttributeItem(itemService, type), IBreakableEquipment,
-    IKnife, IRepairable {
+    IRepairable {
 
     override val itemClassification: ItemClassification
         get() = ItemClassification.KNIFE
