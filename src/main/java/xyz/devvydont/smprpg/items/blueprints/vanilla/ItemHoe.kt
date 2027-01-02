@@ -116,7 +116,7 @@ class ItemHoe(itemService: ItemService, material: Material) : VanillaAttributeIt
                 CustomItemType.TIN_HOE -> 4
                 CustomItemType.SILVER_HOE -> 7
                 CustomItemType.STEEL_HOE -> 13
-                CustomItemType.ROSE_GOLD_HOE, CustomItemType.MITHRIL_HOE, CustomItemType.COBALT_HOE -> 14
+                CustomItemType.ROSE_GOLD_HOE, CustomItemType.MITHRIL_HOE -> 14
                 CustomItemType.TITANIUM_HOE, CustomItemType.TUNGSTEN_HOE, CustomItemType.PALLADIUM_HOE -> 16
                 CustomItemType.PLATINUM_HOE -> 18
                 CustomItemType.ADAMANTIUM_HOE, CustomItemType.ORICHALCUM_HOE, CustomItemType.AETHERIUM_HOE -> 20
@@ -140,7 +140,6 @@ class ItemHoe(itemService: ItemService, material: Material) : VanillaAttributeIt
                 CustomItemType.SILVER_HOE, CustomItemType.TIN_HOE, CustomItemType.ROSE_GOLD_HOE, CustomItemType.MITHRIL_HOE -> -0.25
                 CustomItemType.BRONZE_HOE, CustomItemType.STEEL_HOE -> -0.2
                 CustomItemType.TITANIUM_HOE, CustomItemType.ADAMANTIUM_HOE -> -0.15
-                CustomItemType.COBALT_HOE -> -0.075
                 CustomItemType.DRAGONSTEEL_HOE -> -0.025
                 else -> 0
             }.toDouble()

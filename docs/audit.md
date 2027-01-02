@@ -27,7 +27,7 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 
 ## The main structural problems
 
-1. **Content is code.** One ore touches 8-9 places, and 14 metal gear sets take 219 nearly identical files. Mob numbers live in
+1. **Content is code.** One ore touches 8-9 places, and the metal gear sets took 219 nearly identical files until M4, which is moving them into data. Mob numbers live in
    at least seven places and 31 items have sell prices in both code and YAML, where the YAML price is ignored. This slows new
    content, blocks balance tools and blocks the wiki. It is also why there is so much Java.
 2. **Menus allowed normal clicks unless told otherwise.** Fixed in M3: every click is blocked unless a menu lists the slot as
@@ -56,6 +56,11 @@ still accepts a drill head in the base slot. Both are for M4, which brings drill
 | Loot chests never include loot added in code | `services/LootService.kt:189` | Checked | M5 |
 | Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
 | Unloading the ender dragon forces its dying phase | `LeveledDragon.java:116` | Traced | M6 |
+| Tin and titanium hatchets list woodcutting fortune twice and randomly keep one. The first should be mining speed | `TinHatchet.kt`, `TitaniumHatchet.kt` | Checked | M4 |
+| The silver shovel counts as a generic tool instead of a shovel, which changes what enchantments and reforges fit | `SilverShovel.kt` | Checked | M4 |
+| The tin bow only works in the main hand, unlike every other bow | `TinBow.kt` | Checked | M4 |
+| The cobalt hatchet's 45 damage was copied from the tungsten set. With its own sword's damage it would be 35 | `items/sets/cobalt.yml` | Checked | M4, needs a decision |
+| Infinity armor lists knockback resistance twice and randomly keeps one | `sets/infinity` | Checked | M4 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt` | Traced | M6 |

@@ -6,6 +6,7 @@ import org.bukkit.configuration.file.YamlConfiguration
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.skills.SkillType
+import xyz.devvydont.smprpg.util.persistence.BundledFiles
 import java.io.File
 
 /**
@@ -19,8 +20,7 @@ import java.io.File
  */
 object RecipeLoader {
 
-    private const val FOLDER = "recipes"
-    private val YAML_EXTENSIONS = setOf("yml", "yaml")
+    const val FOLDER = "recipes"
 
     fun load(): RecipeRegistry {
         val plugin = SMPRPG.plugin
@@ -43,14 +43,7 @@ object RecipeLoader {
     }
 
     /** Every YAML recipe file under the data folder's `recipes/` directory, sorted for deterministic loading. */
-    fun recipeFiles(): List<File> {
-        val dir = File(SMPRPG.plugin.dataFolder, FOLDER)
-        if (!dir.isDirectory) return emptyList()
-        return dir.walkTopDown()
-            .filter { it.isFile && it.extension.lowercase() in YAML_EXTENSIONS }
-            .sortedBy { it.path }
-            .toList()
-    }
+    fun recipeFiles(): List<File> = BundledFiles.filesIn(SMPRPG.plugin, FOLDER)
 
     /**
      * Parse a single recipe file and register its recipe(s) into [registry]. Malformed entries (bad shape, an

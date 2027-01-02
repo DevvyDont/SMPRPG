@@ -58,6 +58,9 @@ abstract class SMPItemBlueprint(
      */
     abstract val itemClassification: ItemClassification
 
+    /** Whether harvesting mature crops with this item uses up its durability. */
+    open val wearsOutOnCrops: Boolean get() = this is IDamageFromCrops
+
     /**
      * Extract rarity from the item. We do this to check if rarity has been upgraded. If we don't find anything special,
      * we use getDefaultRarity().

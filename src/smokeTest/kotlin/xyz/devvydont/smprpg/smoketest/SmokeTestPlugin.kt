@@ -13,7 +13,7 @@ class SmokeTestPlugin : JavaPlugin() {
     override fun onEnable() {
         val isRestart = File(FIRST_BOOT_RESULTS).exists()
         val results = TestResults(File(if (isRestart) RESTART_RESULTS else FIRST_BOOT_RESULTS), logger)
-        val tests = if (isRestart) RestartTests().all() + MobTests().afterRestart() else DataTests().all() + MenuTests().all() + MenuItemSlotTests().all() + ReforgeAndEnchantTests().all() + SlayerTests().all() + StationTests().all() + GameplayTests().all() + DamageTests().all() + MobTests().all() + StatTests().all() + SnapshotTests().all() + MobTests().preparation() + RestartTests().preparation()
+        val tests = if (isRestart) RestartTests().all() + MobTests().afterRestart() + ItemFileTests().afterRestart() else DataTests().all() + ItemFileTests().all() + MenuTests().all() + MenuItemSlotTests().all() + ReforgeAndEnchantTests().all() + SlayerTests().all() + StationTests().all() + GameplayTests().all() + DamageTests().all() + MobTests().all() + StatTests().all() + SnapshotTests().all() + MobTests().preparation() + ItemFileTests().preparation() + RestartTests().preparation()
         Bukkit.getScheduler().runTaskLater(this, Runnable { runNext(ArrayDeque(tests), results) }, STARTUP_TICKS)
     }
 

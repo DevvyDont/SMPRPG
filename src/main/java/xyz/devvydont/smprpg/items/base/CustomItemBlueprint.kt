@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.items.base
 
-import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.persistence.PersistentDataType
@@ -27,9 +26,9 @@ abstract class CustomItemBlueprint(
         return ItemRarity.values()[defaultRarity.ordinal + rarityMod]
     }
 
-    override val defaultRarity: ItemRarity get() = this.customItemType.DefaultRarity
+    override val defaultRarity: ItemRarity get() = this.customItemType.defaultRarity
 
-    override fun getItemName(item: ItemStack?): String { return this.customItemType.ItemName }
+    override fun getItemName(item: ItemStack?): String { return this.customItemType.itemName }
 
     override fun updateItemData(meta: ItemMeta) {
         // Apply the key to the item so the plugin knows this item is custom
@@ -41,7 +40,7 @@ abstract class CustomItemBlueprint(
     override fun generate(): ItemStack {
         // Make the starting item.
 
-        val itemStack = ItemStack.of(customItemType.DisplayMaterial)
+        val itemStack = ItemStack.of(customItemType.displayMaterial)
 
         // Apply updates to this item according to our blueprint's spec.
         updateItemData(itemStack)
@@ -64,5 +63,5 @@ abstract class CustomItemBlueprint(
     override val isCustom: Boolean get() = true
 
 
-    override fun wantFakeEnchantGlow(): Boolean { return this.customItemType.WantGlow }
+    override fun wantFakeEnchantGlow(): Boolean { return this.customItemType.wantGlow }
 }

@@ -5,9 +5,52 @@ How to add an item, block, mob or recipe today. M3 to M5 of the [roadmap](roadma
 An id is the lowercase name of its enum entry: `BEEF_STEW` becomes `smprpg:beef_stew`. Run `./gradlew smokeTest` when you are
 done: it finds missing models and recipes with unknown ids.
 
-## Item
+## Tool, weapon or armor
 
-Example to copy: `BeefStew`.
+Example to copy: `src/main/resources/items/sets/cobalt.yml`. One file can hold a whole set.
+
+```yaml
+defaults:                  # used by every item below that doesn't set its own
+  rarity: rare
+  power_rating: 30
+  durability: 1152
+  repair_with: smprpg:cobalt_ingot
+
+items:
+  cobalt_sword:            # the id
+    name: Cobalt Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:cobalt_sword
+    requirements: { combat: 28 }
+    stats:
+      strength: 40
+      attack_speed: { multiply: -0.45 }
+      movement_speed: { scale: 0.2 }
+```
+
+1. **Write the file** in `src/main/resources/items/`.
+2. **Register the id** in `items/CustomItemType.java`, as just `COBALT_SWORD,`. This step goes away later in M4.
+3. **Look.** `model` points to a file in `resourcepack/assets/<namespace>/items/`. Without one, the item looks like its material.
+   Armor also needs `worn_model` to look different on a player.
+4. **Source.** Give players a way to get it, such as a recipe.
+
+| Field | Meaning |
+|---|---|
+| `type` | `sword`, `spear`, `bow`, `pickaxe`, `axe`, `hatchet`, `shovel`, `hoe`, `helmet`, `chestplate`, `leggings` or `boots`. Decides the slot, which enchantments and reforges fit, and how it mines |
+| `stats` | Names are in `AttributeWrapper`. A plain number is added. `scale: 0.2` adds 20% of the base value. `multiply: -0.45` cuts the final value by 45% |
+| `requirements` | Skill levels needed to use it. Optional |
+| `repair_with` | An item id, or a list of them |
+| `glow` | `true` for an enchantment glint. Optional |
+| `spear` | How a spear charges. Required for spears: copy it from `cobalt_spear` |
+
+**To tune an item without a rebuild,** edit the copy in `plugins/SMPRPG/items/` and restart the server. Then copy your change back to
+the source file. If an item has a mistake, the log says what is wrong, and the version that came with the plugin is used. The exception
+is an unknown item in `repair_with`, which is logged and skipped. Updates to the plugin leave files you edited alone.
+
+## Other items
+
+Example to copy: `BeefStew`. These move to files later in M4.
 
 1. **Blueprint.** Add a class in `items/blueprints/` that extends `CustomItemBlueprint`, or `CustomAttributeItem` for gear with
    stats. Add behavior through interfaces from `items/interfaces`, such as `ISellable` (sell price), `IEdible` and

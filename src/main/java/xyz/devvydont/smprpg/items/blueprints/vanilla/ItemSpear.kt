@@ -86,7 +86,7 @@ class ItemSpear(itemService: ItemService, material: Material) : VanillaAttribute
                 CustomItemType.SILVER_SPEAR -> 13.0
                 CustomItemType.BRONZE_SPEAR -> 15.0
                 CustomItemType.STEEL_SPEAR -> 18.0
-                CustomItemType.ROSE_GOLD_SPEAR, CustomItemType.MITHRIL_SPEAR, CustomItemType.COBALT_SPEAR -> 20.0
+                CustomItemType.ROSE_GOLD_SPEAR, CustomItemType.MITHRIL_SPEAR -> 20.0
                 CustomItemType.TITANIUM_SPEAR, CustomItemType.TUNGSTEN_SPEAR -> 25.0
                 CustomItemType.ADAMANTIUM_SPEAR, CustomItemType.PALLADIUM_SPEAR -> 33.0
                 CustomItemType.PLATINUM_SPEAR -> 34.0
@@ -127,7 +127,6 @@ class ItemSpear(itemService: ItemService, material: Material) : VanillaAttribute
                 CustomItemType.SILVER_SPEAR -> -0.65
                 CustomItemType.BRONZE_SPEAR -> -0.7
                 CustomItemType.STEEL_SPEAR, CustomItemType.MITHRIL_SPEAR, CustomItemType.TITANIUM_SPEAR, CustomItemType.ADAMANTIUM_SPEAR -> -0.75
-                CustomItemType.COBALT_SPEAR -> -0.75
                 CustomItemType.TUNGSTEN_SPEAR -> -0.8
                 CustomItemType.ORICHALCUM_SPEAR -> -0.85
                 CustomItemType.DRAGONSTEEL_SPEAR -> -0.9

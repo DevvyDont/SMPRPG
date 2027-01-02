@@ -9,10 +9,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
-import org.bukkit.event.player.PlayerHarvestBlockEvent
 import org.bukkit.event.player.PlayerItemDamageEvent
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.items.interfaces.IDamageFromCrops
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.time.TickTime
 
@@ -77,7 +75,7 @@ class ItemDurabilityListener : Listener {
             val itemInHand = player.inventory.itemInMainHand
             val itemBp = ItemService.blueprint(itemInHand)
 
-            if (itemBp is IDamageFromCrops) {
+            if (itemBp.wearsOutOnCrops) {
 
                 // Is our crop fully mature?
                 if (event.block.blockData is Ageable || event.block.type == Material.SUGAR_CANE) {

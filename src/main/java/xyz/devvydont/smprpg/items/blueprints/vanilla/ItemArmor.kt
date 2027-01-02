@@ -174,10 +174,10 @@ class ItemArmor(itemService: ItemService, material: Material) : VanillaAttribute
                 CustomItemType.TUNGSTEN_LEGGINGS -> 95
                 CustomItemType.TUNGSTEN_BOOTS -> 50
                 // Cobalt / Orichalcum / Platinum are all L30 RARE combat -> identical sidegrades.
-                CustomItemType.COBALT_HELMET, CustomItemType.ORICHALCUM_HELMET, CustomItemType.PLATINUM_HELMET -> 100
-                CustomItemType.COBALT_CHESTPLATE, CustomItemType.ORICHALCUM_CHESTPLATE, CustomItemType.PLATINUM_CHESTPLATE -> 170
-                CustomItemType.COBALT_LEGGINGS, CustomItemType.ORICHALCUM_LEGGINGS, CustomItemType.PLATINUM_LEGGINGS -> 130
-                CustomItemType.COBALT_BOOTS, CustomItemType.ORICHALCUM_BOOTS, CustomItemType.PLATINUM_BOOTS -> 70
+                CustomItemType.ORICHALCUM_HELMET, CustomItemType.PLATINUM_HELMET -> 100
+                CustomItemType.ORICHALCUM_CHESTPLATE, CustomItemType.PLATINUM_CHESTPLATE -> 170
+                CustomItemType.ORICHALCUM_LEGGINGS, CustomItemType.PLATINUM_LEGGINGS -> 130
+                CustomItemType.ORICHALCUM_BOOTS, CustomItemType.PLATINUM_BOOTS -> 70
                 // Palladium is L30 RARE but NON-COMBAT (arcane utility) -> x0.8 survivability.
                 CustomItemType.PALLADIUM_HELMET -> 80
                 CustomItemType.PALLADIUM_CHESTPLATE -> 135

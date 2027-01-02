@@ -67,7 +67,7 @@ abstract class CustomShortbow(itemService: ItemService, type: CustomItemType) : 
         if (event.hand == null) return
 
         // Are we on attack cooldown?
-        if (event.player.getCooldown(customItemType.DisplayMaterial) > 0) return
+        if (event.player.getCooldown(customItemType.displayMaterial) > 0) return
 
         // Do we meet skill requirements?
         if (!ItemService.meetsRequirements(item, event.player)) return
@@ -145,7 +145,7 @@ abstract class CustomShortbow(itemService: ItemService, type: CustomItemType) : 
         player.world.playSound(player.eyeLocation, Sound.ENTITY_ARROW_SHOOT, 1f, 1.5f)
         player.resetCooldown()
         val cooldown = (20 / player.getAttribute(Attribute.ATTACK_SPEED)!!.value).toInt()
-        player.setCooldown(customItemType.DisplayMaterial, cooldown)
+        player.setCooldown(customItemType.displayMaterial, cooldown)
 
         // If the arrow shot was a normal arrow and the bow has infinity, consumable logic is handled by
         // the infinity enchantment class.

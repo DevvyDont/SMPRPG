@@ -1,8 +1,6 @@
 package xyz.devvydont.smprpg.items.blueprints.craftengine
 
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems
-import net.momirealms.craftengine.bukkit.util.ItemStackUtils
 import net.momirealms.craftengine.core.util.Key
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
@@ -30,7 +28,7 @@ open class CraftEngineAttributeItem(itemService: ItemService, type: CustomItemTy
             itemStack = craftEngineItem.buildBukkitItem()
         }
         else {
-            itemStack = ItemStack.of(customItemType.DisplayMaterial)
+            itemStack = ItemStack.of(customItemType.displayMaterial)
         }
 
 

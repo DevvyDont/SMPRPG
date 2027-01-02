@@ -86,6 +86,8 @@ Data & assets:
   Includes **vanilla overrides** under `data/minecraft/` (loot tables, enchantments,
   `dimension_type`, recipes). ⚠️ These formats are **Minecraft-version-specific** and the
   compiler will not catch breakage — re-validate them on every MC upgrade.
+- **`src/main/resources/items/`** — tools, weapons and armor as data, read by `ItemFiles` into `EquipmentBlueprint`. Prefer this to
+  a new blueprint class. Other items are still classes in `items/blueprints`, and move here during M4.
 - **`src/main/resources/recipes/`** — custom recipe JSON (compression, cooking_pot, furnace,
   cutting_board, enchanting, freezer, …).
 - **`run/plugins/CraftEngine/cache/custom_block_states.json`** — tracked on purpose. Structure `.nbt` files store custom

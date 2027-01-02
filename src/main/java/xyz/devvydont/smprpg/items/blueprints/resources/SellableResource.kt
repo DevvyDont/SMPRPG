@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.items.blueprints.resources
 
-import io.papermc.paper.datacomponent.DataComponentTypes
 import net.kyori.adventure.key.Key
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.items.CustomItemType
@@ -20,6 +19,6 @@ class SellableResource(itemService: ItemService, type: CustomItemType) : CustomI
         if (customItemType.ModelDir != null) {
             return IModelOverridden.ofItemTypeInDirectory(customItemType, customItemType.ModelDir)
         }
-        return IModelOverridden.ofMaterial(customItemType.DisplayMaterial)
+        return IModelOverridden.ofMaterial(customItemType.displayMaterial)
     }
 }

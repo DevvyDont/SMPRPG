@@ -1,11 +1,5 @@
 package xyz.devvydont.smprpg.services
 
-import java.io.IOException
-import java.security.MessageDigest
-import java.util.HexFormat
-import java.util.Properties
-import java.util.jar.JarEntry
-import java.util.logging.Level
 import org.bukkit.Bukkit
 import org.bukkit.Keyed
 import org.bukkit.Material
@@ -59,8 +53,8 @@ import xyz.devvydont.smprpg.recipe.core.ShapelessRecipe as CoreShapelessRecipe
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
+import xyz.devvydont.smprpg.util.persistence.BundledFiles
 import java.io.File
-import java.util.jar.JarFile
 import kotlin.math.min
 
 /**
@@ -72,6 +66,8 @@ class RecipeService : IService, Listener {
      * atomically on [reload]. Nothing consumes this yet — station drivers are migrated onto it incrementally.
      */
     private var registry: RecipeRegistry = RecipeRegistry()
+
+    private val bundledRecipes = BundledFiles(SMPRPG.plugin, RecipeLoader.FOLDER, BUNDLED_RECIPE_VERSIONS_FILE)
 
     /**
      * The compression recipes currently registered with Bukkit, keyed by their registry key and mapped to the
@@ -96,7 +92,7 @@ class RecipeService : IService, Listener {
     fun isReloading(): Boolean = reloadTask != null
 
     override fun setup(lifecycle: Lifecycle) {
-        saveDefaultRecipes()
+        bundledRecipes.copyUpdated()
         registry = RecipeLoader.load()
         registerCompressionRecipes()
         registerCraftingRecipes()
@@ -125,7 +121,7 @@ class RecipeService : IService, Listener {
     fun reload(onComplete: (loaded: Int, failures: List<String>) -> Unit = { _, _ -> }): Boolean {
         if (reloadTask != null) return false
         prepareClientsForReload()
-        saveDefaultRecipes()
+        bundledRecipes.copyUpdated()
         val itemService = SMPRPG.getService(ItemService::class.java)
         val newRegistry = RecipeRegistry()
         reloadQueue.clear()
@@ -327,64 +323,11 @@ class RecipeService : IService, Listener {
     }
 
     /**
-     * Copies new and changed recipe files from the jar into the data folder. Files that an admin has edited or deleted
-     * are left alone. To recognise those, [BUNDLED_RECIPE_VERSIONS_FILE] remembers the contents of each file as last copied.
-     * Without that file, edits can't be told apart from old versions, so everything is copied once.
-     */
-    private fun saveDefaultRecipes() {
-        copyBundledRecipes(overwrite = false)
-    }
-
-    /**
      * Force every bundled recipe file from the jar back into the data folder, overwriting edited and restoring deleted
      * ones. The counterpart of [exportCompressionRecipes]/[exportEnchantingRecipes] for hand-authored recipes.
      * @return the number of files written.
      */
-    fun exportBundledRecipes(): Int = copyBundledRecipes(overwrite = true)
-
-    private fun copyBundledRecipes(overwrite: Boolean): Int {
-        val versionsFile = File(SMPRPG.plugin.dataFolder, BUNDLED_RECIPE_VERSIONS_FILE)
-        val copiedVersions = Properties()
-        val copyAll = overwrite || !versionsFile.exists()
-        var count = 0
-        try {
-            if (versionsFile.exists())
-                versionsFile.reader().use(copiedVersions::load)
-
-            val jar = File(SMPRPG.plugin.javaClass.protectionDomain.codeSource.location.toURI())
-            JarFile(jar).use { jarFile ->
-                for (entry in jarFile.entries().asSequence().filter { isRecipeFile(it) }) {
-                    val version = hash(jarFile.getInputStream(entry).use { it.readBytes() })
-                    val file = File(SMPRPG.plugin.dataFolder, entry.name)
-                    if (copyAll || shouldCopy(file, copiedVersions.getProperty(entry.name), version)) {
-                        SMPRPG.plugin.saveResource(entry.name, true)
-                        count++
-                    }
-
-                    if (file.exists() && hash(file.readBytes()) == version)
-                        copiedVersions.setProperty(entry.name, version)
-                }
-            }
-            versionsFile.writer().use { copiedVersions.store(it, "Used to update recipes that were not edited. Do not change.") }
-        } catch (e: IOException) {
-            SMPRPG.plugin.logger.log(Level.WARNING, "Could not copy the bundled recipe files", e)
-        }
-        return count
-    }
-
-    private fun isRecipeFile(entry: JarEntry): Boolean =
-        entry.name.startsWith("recipes/") && (entry.name.endsWith(".yml") || entry.name.endsWith(".yaml"))
-
-    /** Whether a bundled recipe is new, or has changed while the admin's copy was never edited. */
-    private fun shouldCopy(file: File, copiedVersion: String?, bundledVersion: String): Boolean {
-        if (!file.exists())
-            return copiedVersion == null
-
-        return copiedVersion != null && copiedVersion != bundledVersion && hash(file.readBytes()) == copiedVersion
-    }
-
-    private fun hash(contents: ByteArray): String =
-        HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(contents))
+    fun exportBundledRecipes(): Int = bundledRecipes.copyAll()
 
     private fun cancelReload() {
         reloadTask?.cancel()

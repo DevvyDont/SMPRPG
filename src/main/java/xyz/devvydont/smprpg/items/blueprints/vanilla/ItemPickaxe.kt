@@ -131,7 +131,7 @@ class ItemPickaxe(itemService: ItemService, material: Material) : VanillaAttribu
                 CustomItemType.SILVER_PICKAXE -> 6
                 CustomItemType.BRONZE_PICKAXE -> 7
                 CustomItemType.STEEL_PICKAXE -> 10
-                CustomItemType.ROSE_GOLD_PICKAXE, CustomItemType.MITHRIL_PICKAXE, CustomItemType.COBALT_PICKAXE -> 12
+                CustomItemType.ROSE_GOLD_PICKAXE, CustomItemType.MITHRIL_PICKAXE -> 12
                 CustomItemType.PLATINUM_PICKAXE -> 14
                 CustomItemType.TITANIUM_PICKAXE, CustomItemType.TUNGSTEN_PICKAXE -> 15
                 CustomItemType.ADAMANTIUM_PICKAXE, CustomItemType.PALLADIUM_PICKAXE -> 18
