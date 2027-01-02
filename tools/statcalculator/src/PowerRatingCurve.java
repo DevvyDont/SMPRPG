@@ -5,7 +5,7 @@
  */
 public class PowerRatingCurve {
 
-    private static final int MAX_LEVEL = 100;
+    static final int MAX_LEVEL = 100;
 
     private static final double STARTING_HEALTH = 100;
     /** Growth in health per level at level 1. It falls evenly to {@link #END_GROWTH} at {@link #MAX_LEVEL}, then stays there. */
@@ -16,16 +16,16 @@ public class PowerRatingCurve {
     private static final double ARMOR_HP_PER_LEVEL = 20;
     private static final int ARMOR_HP_START_LEVEL = 50;
     private static final double MIN_DEFENSE_PER_LEVEL = 4;
-    private static final double DEFENSE_FACTOR = 100;
+    static final double DEFENSE_FACTOR = 100;
 
-    private static final double MOB_HITS_TO_KILL_PLAYER = 18;
-    private static final double PLAYER_HITS_TO_KILL_MOB = 4;
+    static final double MOB_HITS_TO_KILL_PLAYER = 18;
+    static final double PLAYER_HITS_TO_KILL_MOB = 4;
 
     private static final int GAP_DEAD_ZONE_LEVELS = 2;
     private static final double GAP_PENALTY_PER_LEVEL = 0.01;
     private static final double GAP_PENALTY_CAP = 0.5;
 
-    private static final double LIVE_GROWTH = 1.0964782;
+    static final double LIVE_GROWTH = 1.0964782;
     private static final int COMPARED_GAP = 10;
     private static final double MAX_ENDGAME_DIFFICULTY = 3;
     private static final int[] SHOWN_LEVELS = {1, 5, 10, 20, 30, 40, 50, 60, 75, 90, 100, 110, 120};
