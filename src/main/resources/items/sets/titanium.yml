@@ -118,7 +118,7 @@ items:
     requirements: { combat: 15 }
     stats:
       defense: 95
-      intelligence: 20
+      armor: 1
 
   titanium_leggings:
     name: Titanium Leggings
