@@ -22,7 +22,7 @@ open class CraftEngineBlueprint(itemService: ItemService, type: CustomItemType) 
         val itemStack = CraftEngineItems.byId(Key.of("smprpg:${customItemType.key}"))
             ?.buildItem(ItemBuildContext.empty())
             ?.bukkitItem
-            ?: ItemStack.of(customItemType.DisplayMaterial)
+            ?: ItemStack.of(customItemType.displayMaterial)
 
         // Apply updates to this item according to our blueprint's spec.
         updateItemData(itemStack)

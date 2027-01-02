@@ -1,6 +1,7 @@
 package xyz.devvydont.smprpg.items;
 
 import org.bukkit.Material;
+import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.items.base.CustomItemBlueprint;
 import xyz.devvydont.smprpg.items.blueprints.augment.BookOfBounties;
 import xyz.devvydont.smprpg.items.blueprints.augment.HotPotatoBook;
@@ -29,7 +30,6 @@ import xyz.devvydont.smprpg.items.blueprints.resources.slayer.drops.*;
 import xyz.devvydont.smprpg.items.blueprints.resources.woodcutting.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.aetherium.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.aetherutil.WingsOfIcarus;
-import xyz.devvydont.smprpg.items.blueprints.sets.cobalt.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.iron.IronKnife;
 import xyz.devvydont.smprpg.items.blueprints.sets.orichalcum.*;
 import xyz.devvydont.smprpg.items.blueprints.sets.palladium.*;
@@ -187,6 +187,7 @@ import xyz.devvydont.smprpg.items.blueprints.sets.valiant.ValiantLeggings;
 import xyz.devvydont.smprpg.items.blueprints.sets.wood.WoodHatchet;
 import xyz.devvydont.smprpg.items.blueprints.storage.*;
 import xyz.devvydont.smprpg.items.interfaces.ICustomTextured;
+import xyz.devvydont.smprpg.items.data.ItemBasics;
 
 public enum CustomItemType {
 
@@ -492,19 +493,19 @@ public enum CustomItemType {
     // COBALT_DRILL_HEAD("Cobalt Drill Head", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, CobaltDrillHead.class),
     // COBALT_DRILL_BASE("Cobalt Drill Base", Material.PRISMARINE_SHARD, ItemRarity.UNCOMMON, CobaltDrillBASE.class),
 
-    COBALT_PICKAXE("Cobalt Pickaxe",  Material.DIAMOND_PICKAXE, ItemRarity.RARE, CobaltPickaxe.class),
-    COBALT_AXE(    "Cobalt Axe",      Material.DIAMOND_AXE,     ItemRarity.RARE, CobaltAxe.class),
-    COBALT_HOE(    "Cobalt Hoe",      Material.DIAMOND_HOE,     ItemRarity.RARE, CobaltHoe.class),
-    COBALT_SHOVEL( "Cobalt Shovel",   Material.DIAMOND_SHOVEL,  ItemRarity.RARE, CobaltShovel.class),
-    COBALT_SWORD(  "Cobalt Sword",    Material.DIAMOND_SWORD,   ItemRarity.RARE, CobaltSword.class),
-    COBALT_HATCHET("Cobalt Hatchet",  Material.DIAMOND_AXE,     ItemRarity.RARE, CobaltHatchet.class),
-    COBALT_BOW(    "Cobalt Bow",      Material.BOW,             ItemRarity.RARE, CobaltBow.class),
-    COBALT_SPEAR(  "Cobalt Spear",    Material.IRON_SPEAR,      ItemRarity.RARE, CobaltSpear.class),
+    COBALT_PICKAXE,
+    COBALT_AXE,
+    COBALT_HOE,
+    COBALT_SHOVEL,
+    COBALT_SWORD,
+    COBALT_HATCHET,
+    COBALT_BOW,
+    COBALT_SPEAR,
 
-    COBALT_HELMET(    "Cobalt Helmet",     Material.DIAMOND_HELMET,     ItemRarity.RARE, CobaltHelmet.class),
-    COBALT_CHESTPLATE("Cobalt Chestplate", Material.DIAMOND_CHESTPLATE, ItemRarity.RARE, CobaltChestplate.class),
-    COBALT_LEGGINGS(  "Cobalt Leggings",   Material.DIAMOND_LEGGINGS,   ItemRarity.RARE, CobaltLeggings.class),
-    COBALT_BOOTS(     "Cobalt Boots",      Material.DIAMOND_BOOTS,      ItemRarity.RARE, CobaltBoots.class),
+    COBALT_HELMET,
+    COBALT_CHESTPLATE,
+    COBALT_LEGGINGS,
+    COBALT_BOOTS,
 
     // ORICHALCUM SET
     RAW_ORICHALCUM("Raw Orichalcum",                     Material.RAW_IRON,                ItemRarity.RARE, CraftEngineBlueprint.class),
@@ -1788,13 +1789,21 @@ public enum CustomItemType {
     ROPE_COIL(       "Rope Coil",  Material.NETHER_BRICK,     ItemRarity.COMMON, CraftEngineBlueprint.class),
     ;
 
-    public final String ItemName;
-    public final Material DisplayMaterial;
-    public final ItemRarity DefaultRarity;
-    public final boolean WantGlow;
+    @Nullable
+    private ItemBasics basics;
     public int Worth = 0;
     public String ModelDir = null;
+    /** The class with the item's behavior, or null if the item is defined in a file under resources/items. */
+    @Nullable
     public final Class<? extends CustomItemBlueprint> Handler;
+
+    /**
+     * An item that is defined in a file under resources/items. ItemService calls {@link #define} when it loads the files.
+     */
+    CustomItemType() {
+        this.basics = null;
+        this.Handler = null;
+    }
 
     /**
      * The default constructor for a custom item.
@@ -1806,10 +1815,7 @@ public enum CustomItemType {
      * @param handler The special handler blueprint class for this item.
      */
     CustomItemType(String name, Material material, ItemRarity rarity, boolean glow, Class<? extends CustomItemBlueprint> handler) {
-        this.ItemName = name;
-        this.DisplayMaterial = material;
-        this.DefaultRarity = rarity;
-        this.WantGlow = glow;
+        this.basics = new ItemBasics(name, material, rarity, glow);
         this.Handler = handler;
     }
 
@@ -1878,6 +1884,36 @@ public enum CustomItemType {
      */
     <T extends CustomItemBlueprint & ICustomTextured> CustomItemType(String name, ItemRarity itemRarity, Class<T> handler) {
         this(name, Material.PLAYER_HEAD, itemRarity, handler);
+    }
+
+    /**
+     * Fills in what the item's file says.
+     */
+    public void define(ItemBasics basics) {
+        this.basics = basics;
+    }
+
+    private ItemBasics getBasics() {
+        if (basics == null)
+            throw new IllegalStateException(getKey() + " has no item file, or was used before item files were loaded");
+
+        return basics;
+    }
+
+    public String getItemName() {
+        return getBasics().getName();
+    }
+
+    public Material getDisplayMaterial() {
+        return getBasics().getMaterial();
+    }
+
+    public ItemRarity getDefaultRarity() {
+        return getBasics().getRarity();
+    }
+
+    public boolean getWantGlow() {
+        return getBasics().getGlow();
     }
 
     public String getKey() {

@@ -31,7 +31,7 @@ class BazaarCategoryNode(
         fun resolveIcon(item: BazaarItem?): Material {
             if (item == null) return Material.CHEST
             val customType = CustomItemType.entries.find { it.getKey() == item.key }
-            if (customType != null) return customType.DisplayMaterial
+            if (customType != null) return customType.displayMaterial
             return try {
                 Material.valueOf(item.key.uppercase())
             } catch (_: IllegalArgumentException) {

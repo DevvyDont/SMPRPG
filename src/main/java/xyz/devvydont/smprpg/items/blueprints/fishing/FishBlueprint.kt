@@ -109,7 +109,7 @@ class FishBlueprint(itemService: ItemService, type: CustomItemType) : CustomItem
          */
         fun getNutrition(fish: CustomItemType): Int {
             // Lazy for now, just use the rarity.
-            return (fish.DefaultRarity.ordinal + 1) * 2
+            return (fish.defaultRarity.ordinal + 1) * 2
         }
 
         /**
@@ -119,7 +119,7 @@ class FishBlueprint(itemService: ItemService, type: CustomItemType) : CustomItem
          */
         fun getSaturation(fish: CustomItemType): Int {
             // Lazy for now, just use the rarity.
-            return (fish.DefaultRarity.ordinal + 1) * 2
+            return (fish.defaultRarity.ordinal + 1) * 2
         }
     }
 }

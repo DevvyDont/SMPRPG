@@ -85,15 +85,20 @@ Large refactors without tests would be guesswork.
 
 The biggest step for both the migration and balance. An estimated 12-13k of the 19.6k lines of Java in this area become data.
 
-- [ ] One item file format, loaded the same way as recipes: name, rarity, content level, stats, price, requirements, durability and model.
+- [x] One item file format, copied and edited the same way as recipes: name, rarity, power rating, stats, requirements, durability and
+      model. It covers tools, weapons and armor. See [`adding-content.md`](adding-content.md#tool-weapon-or-armor). Resources and food
+      add their own fields, such as the price.
 - [ ] A generic item class, with named behaviours for the roughly 70 items that have real logic.
-- [ ] Move the 14 metal sets first, then resources and food, then the rest. Delete each old class as its data lands.
+- [ ] Move the 14 metal sets first, then resources and food, then the rest. Delete each old class as its data lands. Cobalt is done.
+      The other 13 fit the same format, except for the oddities in the [audit](audit.md#gameplay-bugs).
+- [ ] Turn `CustomItemType` from a list in code into whatever the files contain. Until then, each new item also needs a line there.
 - [ ] Generate resource pack entries from the same files, including 924 armour trim models.
 - [ ] Split `ItemService` (1,998 lines) into a registry, updater, tooltip renderer and listeners.
 - [ ] Skip item updates when nothing changed. Check skill requirements in one place.
 - [ ] Ability damage, cooldowns and descriptions from one definition.
 - [ ] Finish drills on top of the new item files: the drill itself, and swapping its parts.
-- [ ] Power rating rebalance: generate gear stats from content level and rarity, then switch on the new curve.
+- [ ] Power rating rebalance: generate gear stats from content level and rarity, then switch on the new curve. Item files get a
+      `content_level` then, and `power_rating` is calculated from it.
 - [ ] **Any time:** recipes for the 17 unfinished enchantments.
 
 **Done when:** adding a sword takes one data file, a recipe and a texture, and changing its damage needs no rebuild.

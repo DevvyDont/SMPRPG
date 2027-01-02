@@ -158,7 +158,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
             val worth = sampleWorth(type, blueprint).toLong()
             if (worth <= 0) continue
             val key = type.getKey()
-            structures[key] = buildDefaultStructure(key, type.ItemName, classifyItem(type.name), worth)
+            structures[key] = buildDefaultStructure(key, type.itemName, classifyItem(type.name), worth)
         }
 
         for ((material, worth) in VanillaResource.getMaterialWorthMap()) {
@@ -638,7 +638,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
     }
 
     private fun giveItems(player: Player, type: CustomItemType, quantity: Int) {
-        val maxStackSize = type.DisplayMaterial.maxStackSize
+        val maxStackSize = type.displayMaterial.maxStackSize
         var remaining = quantity
         while (remaining > 0) {
             val batchSize = remaining.coerceAtMost(maxStackSize)

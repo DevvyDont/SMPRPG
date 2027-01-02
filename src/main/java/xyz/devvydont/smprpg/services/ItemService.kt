@@ -63,6 +63,10 @@ import xyz.devvydont.smprpg.items.blueprints.resources.VanillaResource
 import xyz.devvydont.smprpg.items.blueprints.resources.slayer.drops.NecronomiconExcerpts
 import xyz.devvydont.smprpg.items.blueprints.tomes.TomeBlueprint
 import xyz.devvydont.smprpg.items.blueprints.vanilla.*
+import xyz.devvydont.smprpg.items.data.EquipmentBlueprint
+import xyz.devvydont.smprpg.items.data.ItemDefinition
+import xyz.devvydont.smprpg.items.data.ItemFiles
+import xyz.devvydont.smprpg.items.data.ParsedItems
 import xyz.devvydont.smprpg.items.interfaces.*
 import xyz.devvydont.smprpg.items.listeners.*
 import xyz.devvydont.smprpg.items.tools.drills.FuelTankBlueprint
@@ -79,8 +83,8 @@ import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 import xyz.devvydont.smprpg.util.items.AbilityUtil
 import xyz.devvydont.smprpg.util.time.TickTime
-import java.lang.reflect.InvocationTargetException
 import java.util.*
+import java.util.logging.Level
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -352,29 +356,7 @@ class ItemService : IService, Listener {
             registerVanillaMaterialResolver(entry.key, VanillaResource::class.java)
         }
 
-        val plugin = SMPRPG.plugin
-        // Loop through all the custom items and use reflection to register a handler
-        for (customItemType in CustomItemType.entries) {
-            val blueprint: CustomItemBlueprint?
-            try {
-                blueprint = customItemType.Handler.getConstructor(ItemService::class.java, CustomItemType::class.java)
-                    .newInstance(this, customItemType)
-            } catch (e: InvocationTargetException) {
-                plugin.logger.severe("Failed to register custom item: " + customItemType + e.message)
-                continue
-            } catch (e: InstantiationException) {
-                plugin.logger.severe("Failed to register custom item: " + customItemType + e.message)
-                continue
-            } catch (e: IllegalAccessException) {
-                plugin.logger.severe("Failed to register custom item: " + customItemType + e.message)
-                continue
-            } catch (e: NoSuchMethodException) {
-                plugin.logger.severe("Failed to register custom item: " + customItemType + e.message)
-                continue
-            }
-
-            registerCustomItem(blueprint)
-        }
+        registerCustomItemTypes()
 
         // Recipe + unlock registration for every blueprint that provides recipes (craftable items, compression
         // chain members, etc.) happens uniformly in registerProvidedRecipes(), called once every blueprint exists.
@@ -382,6 +364,42 @@ class ItemService : IService, Listener {
         Bukkit.getScheduler().runTaskLater(SMPRPG.plugin, Runnable {
             removeUnusedVanillaRecipes()
         }, 1L)
+    }
+
+    private fun registerCustomItemTypes() {
+        val files = ItemFiles.load()
+        for (problem in files.problems)
+            SMPRPG.plugin.logger.severe("Invalid item: $problem")
+
+        val fromFiles = CustomItemType.entries.filter { it.Handler == null }
+        for (unknown in files.definitions.keys - fromFiles.map { it.key }.toSet())
+            SMPRPG.plugin.logger.severe("Invalid item: $unknown has a file, but is missing from CustomItemType or still has a class there")
+
+        // Blueprints can use other item types as soon as they are created, so every type must be complete first.
+        for (type in fromFiles)
+            type.define(definitionOf(type, files).basics)
+
+        for (type in CustomItemType.entries) {
+            val blueprint = createBlueprint(type, files) ?: continue
+            registerCustomItem(blueprint)
+        }
+
+        for (definition in files.definitions.values)
+            for (material in definition.repairWith.filter { it.resolve(this) == null })
+                SMPRPG.plugin.logger.severe("Invalid item: ${definition.id} is repaired with $material, which does not exist")
+    }
+
+    private fun definitionOf(type: CustomItemType, files: ParsedItems): ItemDefinition =
+        checkNotNull(files.definitions[type.key]) { "${type.key} has no valid item file" }
+
+    private fun createBlueprint(type: CustomItemType, files: ParsedItems): CustomItemBlueprint? {
+        val handler = type.Handler ?: return EquipmentBlueprint.create(this, type, definitionOf(type, files))
+        try {
+            return handler.getConstructor(ItemService::class.java, CustomItemType::class.java).newInstance(this, type)
+        } catch (e: ReflectiveOperationException) {
+            SMPRPG.plugin.logger.log(Level.SEVERE, "Failed to register custom item: $type", e)
+            return null
+        }
     }
 
     private fun registerReforges(lifecycle: Lifecycle) {
@@ -584,7 +602,7 @@ class ItemService : IService, Listener {
         plugin.logger.finest(
             String.format(
                 "Registering custom item %s {key=%s}",
-                blueprint.customItemType.ItemName,
+                blueprint.customItemType.itemName,
                 blueprint.customItemType.key
             )
         )
@@ -1758,7 +1776,7 @@ class ItemService : IService, Listener {
         // Hack for summoning crystals. Allow them to be placed!
         if (blueprint is CustomItemBlueprint && blueprint.customItemType == CustomItemType.SUMMONING_CRYSTAL) return
 
-        if (blueprint is IDamageFromCrops) return
+        if (blueprint.wearsOutOnCrops) return
 
         // Craft Engine items are allowed to handle their own logic.
         if (blueprint is CraftEngineBlueprint) return

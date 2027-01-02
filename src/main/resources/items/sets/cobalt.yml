@@ -1,0 +1,157 @@
+defaults:
+  rarity: rare
+  power_rating: 30
+  durability: 1152
+  repair_with: smprpg:cobalt_ingot
+
+items:
+  cobalt_pickaxe:
+    name: Cobalt Pickaxe
+    type: pickaxe
+    material: diamond_pickaxe
+    model: smprpg:cobalt_pickaxe
+    requirements: { mining: 28 }
+    stats:
+      mining_power: 7
+      strength: 12
+      attack_speed: { multiply: -0.7 }
+      mining_speed: 1400
+      mining_fortune: 60
+
+  cobalt_axe:
+    name: Cobalt Axe
+    type: axe
+    material: diamond_axe
+    model: smprpg:cobalt_axe
+    requirements: { woodcutting: 28 }
+    stats:
+      mining_power: 7
+      strength: 55
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1400
+      woodcutting_fortune: 60
+      lumbering: 1
+
+  cobalt_hoe:
+    name: Cobalt Hoe
+    type: hoe
+    material: diamond_hoe
+    model: smprpg:cobalt_hoe
+    requirements: { farming: 28 }
+    stats:
+      strength: 14
+      attack_speed: { multiply: -0.075 }
+      mining_speed: 1400
+      farming_fortune: 60
+
+  cobalt_shovel:
+    name: Cobalt Shovel
+    type: shovel
+    material: diamond_shovel
+    model: smprpg:cobalt_shovel
+    requirements: { mining: 28 }
+    stats:
+      strength: 22
+      mining_speed: 1400
+      attack_speed: { multiply: -0.75 }
+
+  cobalt_sword:
+    name: Cobalt Sword
+    type: sword
+    material: diamond_sword
+    model: smprpg:cobalt_sword
+    requirements: { combat: 28 }
+    stats:
+      strength: 40
+      attack_speed: { multiply: -0.45 }
+      movement_speed: { scale: 0.2 }
+
+  cobalt_hatchet:
+    name: Cobalt Hatchet
+    type: hatchet
+    material: diamond_axe
+    model: smprpg:cobalt_hatchet
+    requirements: { woodcutting: 28, farming: 28 }
+    stats:
+      mining_power: 7
+      strength: 35
+      attack_speed: { multiply: -0.8 }
+      mining_speed: 1120
+      woodcutting_fortune: 48
+      farming_fortune: 48
+
+  cobalt_bow:
+    name: Cobalt Bow
+    type: bow
+    material: bow
+    requirements: { combat: 28 }
+    stats:
+      strength: 40
+
+  cobalt_spear:
+    name: Cobalt Spear
+    type: spear
+    material: iron_spear
+    model: smprpg:cobalt_spear
+    requirements: { combat: 28 }
+    stats:
+      strength: 20
+      attack_speed: { multiply: -0.75 }
+    spear:
+      delay: 12
+      damage_multiplier: 0.95
+      dismount_ticks: 50
+      dismount_speed: 8
+      knockback_ticks: 135
+      damage_ticks: 225
+
+  cobalt_helmet:
+    name: Cobalt Helmet
+    type: helmet
+    material: diamond_helmet
+    model: smprpg:cobalt_helmet
+    worn_model: smprpg:cobalt
+    durability: 720
+    requirements: { combat: 28 }
+    stats:
+      defense: 100
+      mining_speed: { scale: 0.1 }
+      movement_speed: { scale: 0.05 }
+
+  cobalt_chestplate:
+    name: Cobalt Chestplate
+    type: chestplate
+    material: diamond_chestplate
+    model: smprpg:cobalt_chestplate
+    worn_model: smprpg:cobalt
+    requirements: { combat: 28 }
+    stats:
+      defense: 170
+      mining_speed: { scale: 0.1 }
+      movement_speed: { scale: 0.05 }
+
+  cobalt_leggings:
+    name: Cobalt Leggings
+    type: leggings
+    material: diamond_leggings
+    model: smprpg:cobalt_leggings
+    worn_model: smprpg:cobalt
+    durability: 1008
+    requirements: { combat: 28 }
+    stats:
+      defense: 130
+      mining_speed: { scale: 0.1 }
+      movement_speed: { scale: 0.05 }
+
+  cobalt_boots:
+    name: Cobalt Boots
+    type: boots
+    material: diamond_boots
+    model: smprpg:cobalt_boots
+    worn_model: smprpg:cobalt
+    durability: 576
+    requirements: { combat: 28 }
+    stats:
+      defense: 70
+      mining_speed: { scale: 0.1 }
+      movement_speed: { scale: 0.05 }
