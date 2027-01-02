@@ -28,10 +28,7 @@ class MenuBazaarSubcategoryBrowser(
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     private fun render() {
         setBorderFull()

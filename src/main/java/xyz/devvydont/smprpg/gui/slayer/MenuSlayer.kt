@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.fishing.gui
 
-import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
@@ -109,10 +108,6 @@ class MenuSlayer : MenuBase {
                 )
             )
         )
-    }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.setCancelled(true)
     }
 
     fun generateAutoslayerButton() {

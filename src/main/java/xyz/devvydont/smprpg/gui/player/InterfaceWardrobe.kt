@@ -1,11 +1,9 @@
 package xyz.devvydont.smprpg.gui.player
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.util.TriState
-import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
@@ -45,88 +43,26 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
     private var page = 0
     private lateinit var wardrobe: PlayerWardrobe
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-
-        // Someone viewing someone else's wardrobe can't interact with it.
-        if (target != this.player) {
-            event.isCancelled = true
-            this.playInvalidAnimation()
-            return
-        }
-
-        // Blacklist events where the player is performing the offhand swap keybind. This is hard to tighten down.
-        if (event.action == InventoryAction.HOTBAR_SWAP) {
-            event.isCancelled = true
-            this.playInvalidAnimation()
-            return
-        }
-
-        // If we shift click in the player inventory, and the clicked item happens to be an armor piece,
-        // we need to manually place that piece into the next available slot. Cancel the event if there isn't one.
-        val clickedItem = event.currentItem
-        val clickedInventory = event.clickedInventory
-        if (clickedItem != null && event.isShiftClick && clickedInventory != null && clickedInventory.type == InventoryType.PLAYER) {
-            event.isCancelled = true
-            val blueprint = ItemService.blueprint(clickedItem)
-            val slot = findNextAvailableSlot(blueprint.itemClassification)
-            if (slot == null) {
-                this.playInvalidAnimation()
-                return
+    /**
+     * The armor slots of unlocked sets, in order of preference for shift-clicks. The equipped set only shows what the player
+     * is wearing. Nobody can change someone else's wardrobe.
+     */
+    override val itemSlots: Iterable<Int>
+        get() {
+            if (this.target != this.player)
+                return emptyList()
+            return (0..<inventorySize).filter {
+                val set = convertInventorySlotToWardrobeSlot(it)
+                set != null && set < wardrobe.maxCapacity && set != wardrobe.currentlyEquipped
             }
-            this.setSlot(slot, clickedItem)
-            clickedInventory.setItem(event.slot, null)
-            savePage()
-            render()
-            this.playSuccessAnimation()
-            return
         }
 
-        // Blacklist any click events that ISN'T armor. This will cut out a lot of cases we don't want.
-        if (clickedItem != null && !ItemService.blueprint(clickedItem).itemClassification.isArmor) {
-            event.isCancelled = true
-            this.playInvalidAnimation()
-            return
-        }
+    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean =
+        ItemService.blueprint(item).itemClassification == ARMOR_ROWS[slotIndex / ROW_LENGTH - 1]
 
-        // Blacklist any click events that line up with the currently equipped set. There is no reason to click it.
-        if (clickedInventory == this.inventory && convertInventorySlotToWardrobeSlot(event.slot) == wardrobe.currentlyEquipped) {
-            event.isCancelled = true
-            this.playInvalidAnimation()
-            return
-        }
+    override fun handleClickDenied() = playInvalidAnimation()
 
-        // Allow the case where a player is clicking a slot in the interface where the slot type matches while holding an item in their cursor.
-        val cursor = event.cursor
-        val cursorBlueprint = ItemService.blueprint(cursor)
-        if (clickedInventory == this.inventory && cursor.type != Material.AIR) {
-            if (isValidSlot(cursorBlueprint.itemClassification, event.slot)) {
-                this.playSuccessAnimation()
-                Bukkit.getScheduler().runTask(SMPRPG.plugin, Runnable { savePage() })
-            } else {
-                this.playInvalidAnimation()
-                event.isCancelled = true
-            }
-            return
-        }
-
-        // Allow general armor slot clicks. (Air, or armor item.)
-        if (event.clickedInventory == inventory && isArmorSlot(event.slot)) {
-            Bukkit.getScheduler().runTask(SMPRPG.plugin, Runnable { savePage() })
-            return
-        }
-
-        // Allow any armor items to be clicked.
-        if (clickedItem != null && ItemService.blueprint(clickedItem).itemClassification.isArmor)
-            return
-
-        // Allow air to be clicked.
-        if (clickedItem == null || clickedItem.type == Material.AIR)
-            return
-
-        // Unknown action. Don't allow it.
-        this.playInvalidAnimation()
-        event.isCancelled = true
-    }
+    override fun handleItemsChanged() = savePage()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(ComponentUtils.clean("${this.target.name}'s Wardrobe"))
@@ -136,7 +72,7 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
         render()
     }
 
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
+    override fun handleItemsOnClose() {
         savePage()
     }
 
@@ -414,32 +350,6 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
     }
 
     /**
-     * Checks if the given slot is allowed for armor to take up.
-     */
-    private fun isArmorSlot(index: Int): Boolean {
-        return isArmorPosition(index)
-    }
-
-    /**
-     * Checks if the given slot in the inventory is a suitable position for the given item class.
-     */
-    private fun isValidSlot(clazz: ItemClassification, index: Int): Boolean {
-        if (!clazz.isArmor)
-            return false
-        if (getItem(index) != null)
-            return false
-        if (clazz == ItemClassification.HELMET)
-            return index >= TOP_LEFT_CORNER && index < (TOP_LEFT_CORNER+SETS_PER_PAGE)
-        if (clazz == ItemClassification.CHESTPLATE)
-            return index >= (TOP_LEFT_CORNER+9) && index < (TOP_LEFT_CORNER+SETS_PER_PAGE+9)
-        if (clazz == ItemClassification.LEGGINGS)
-            return index >= (TOP_LEFT_CORNER+18) && index < (TOP_LEFT_CORNER+SETS_PER_PAGE+18)
-        if (clazz == ItemClassification.BOOTS)
-            return index >= (TOP_LEFT_CORNER+27) && index < (TOP_LEFT_CORNER+SETS_PER_PAGE+27)
-        return false
-    }
-
-    /**
      * Given an inventory slot in the interface, convert it to a wardrobe slot.
      * If there is no suitable match (doesn't resolve to wardrobe item, etc.) then null is returned.
      *
@@ -451,32 +361,17 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
         if (!isArmorPosition(index))
             return null
 
-        val column = index % 9 - 1
+        val column = index % ROW_LENGTH - 1
         val wardrobeIndex = column + (page * SETS_PER_PAGE)
         return wardrobeIndex
     }
 
-    /**
-     * Loops through the entire inventory and finds the first slot that is suitable for this item class.
-     */
-    private fun findNextAvailableSlot(clazz: ItemClassification): Int? {
+    private companion object {
+        const val ROW_LENGTH = 9
 
-        if (!clazz.isArmor)
-            return null
-
-        for (index in 0 until inventory.size) {
-            if (!isValidSlot(clazz, index))
-                continue
-
-            if (convertInventorySlotToWardrobeSlot(index) == wardrobe.currentlyEquipped)
-                continue
-
-            val current = inventory.getItem(index)
-            if (current == null || current.type == Material.AIR)
-                return index
-        }
-
-        return null
+        /** From top to bottom, starting in the second row. */
+        val ARMOR_ROWS = listOf(
+            ItemClassification.HELMET, ItemClassification.CHESTPLATE, ItemClassification.LEGGINGS, ItemClassification.BOOTS
+        )
     }
-
 }

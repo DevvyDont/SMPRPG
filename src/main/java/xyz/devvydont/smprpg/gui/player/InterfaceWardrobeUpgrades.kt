@@ -3,7 +3,6 @@ package xyz.devvydont.smprpg.gui.player
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.player.UpgradeCategory
@@ -33,10 +32,6 @@ class InterfaceWardrobeUpgrades(viewer: Player, parentMenu: MenuBase?) : MenuBas
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(ComponentUtils.create("Wardrobe Upgrades", NamedTextColor.BLACK))
-    }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
     }
 
     private fun render() {

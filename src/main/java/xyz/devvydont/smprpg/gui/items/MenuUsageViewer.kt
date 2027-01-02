@@ -43,11 +43,6 @@ class MenuUsageViewer(
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-    }
-
     /** One display item per distinct consuming-recipe result, each hinting that it can be clicked for its recipe. */
     private fun buildResultList(usages: List<Recipe>): List<ItemStack> {
         val itemService = SMPRPG.getService(ItemService::class.java)

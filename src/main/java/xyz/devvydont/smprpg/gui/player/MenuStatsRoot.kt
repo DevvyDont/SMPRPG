@@ -231,9 +231,4 @@ class MenuStatsRoot(player: Player, private val target: EntitySnapshot, parentMe
             )
         ))
     }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
 }

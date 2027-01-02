@@ -70,12 +70,6 @@ class MenuRecipeViewer(
         }, TickTime.HALF_SECOND, TickTime.HALF_SECOND)
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-        //this.playInvalidAnimation();
-    }
-
     private fun getItemFromRecipeChoice(choice: RecipeChoice?): ItemStack {
         // Yes, this is possible... LMAO
         if (choice == null) return ItemStack.of(Material.AIR)

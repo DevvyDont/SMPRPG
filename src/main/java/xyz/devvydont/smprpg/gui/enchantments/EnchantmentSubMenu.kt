@@ -104,11 +104,6 @@ class EnchantmentSubMenu(
             return indexes
         }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-    }
-
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(enchantment.displayName)
         event.inventory.maxStackSize = 64

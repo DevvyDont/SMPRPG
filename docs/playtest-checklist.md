@@ -100,6 +100,15 @@ Use newly generated chunks. Old chunks keep whatever was generated in them.
 - [ ] **Nether and End:** terrain and custom ores look normal.
 - [ ] **Loot chests:** open a few in vanilla and custom structures and check for custom items.
 
+## Changed by the new menu base
+
+Try normal clicks, shift-clicks, right-clicks and dragging in each of these, then close the menu and check that nothing is missing.
+
+- [ ] **Item menus:** crafting table, anvil, reforging, enchanting table and creating an auction.
+- [ ] **Storage:** backpacks with several pages, tomes and the wardrobe. The opened backpack or tome can't be moved.
+- [ ] **Selling and trash:** enchanted or reforged items still ask you to drag them in by hand.
+- [ ] **Enchant twice in a row** without closing the table. The button should update after each one.
+
 ## Balance
 
 - [ ] **Titanium tools** cost 15-25 gold at a master toolsmith. This is a first guess: see `TITANIUM_TOOL_PRICE` in

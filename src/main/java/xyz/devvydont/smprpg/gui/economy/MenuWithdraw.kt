@@ -9,7 +9,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
-import xyz.devvydont.smprpg.gui.base.MenuButtonClickHandler
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
 import xyz.devvydont.smprpg.services.EconomyService
@@ -38,12 +37,7 @@ class MenuWithdraw(owner: Player) : MenuBase(owner, 3) {
         this.renderMenu()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        // This UI uses buttons, so there's no code here.
-        // But we still need to cancel the event to prevent stealing the borders.
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         if (this.totalWithdrawn == 0L) return

@@ -9,10 +9,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
-import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
-import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
@@ -179,7 +176,7 @@ class MenuCraftingTable(player: Player) : MenuBase(player, ROWS), IRecipeDepende
         for ((cell, amount) in match.consumption) {
             val slot = GRID_SLOTS[cell]
             val item = getItem(slot)
-            consume(slot, amount)
+            consumeItem(slot, amount)
             if (item != null && itemService.getItemKey(item) == null) {
                 val remainder = item.type.craftingRemainingItem
                 if (remainder != null) giveItemToPlayer(ItemStack(remainder, amount))
@@ -195,49 +192,9 @@ class MenuCraftingTable(player: Player) : MenuBase(player, ROWS), IRecipeDepende
     private fun resultIdentifier(stack: ItemStack): String =
         SMPRPG.getService(ItemService::class.java).getIdentifier(stack)
 
-    /** Remove [amount] items from the given slot, clearing it entirely if nothing remains. */
-    private fun consume(slotIndex: Int, amount: Int) {
-        val item = getItem(slotIndex) ?: return
-        val remaining = item.amount - amount
-        if (remaining <= 0) {
-            clearSlot(slotIndex)
-            return
-        }
-        item.amount = remaining
-        setSlot(slotIndex, item)
-    }
+    override val itemSlots = GRID_SLOTS
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-
-        // Recompute the result once the click has settled and the grid contents have updated.
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
-
-        // Players may freely manage their own inventory (shift-clicks flow into the grid).
-        val clicked = event.clickedInventory
-        if (clicked != null && clicked.type == InventoryType.PLAYER) return
-
-        // Inside the menu, only the 3x3 grid slots may be edited directly.
-        if (clicked == inventory && event.rawSlot in GRID_SLOTS) return
-
-        // Clicking outside the window throws the held cursor item into the world, just like vanilla.
-        if (event.slotType == InventoryType.SlotType.OUTSIDE) return
-
-        event.isCancelled = true
-    }
-
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex in GRID_SLOTS
-
-    override fun handleInventoryDragged(event: InventoryDragEvent) {
-        Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
-    }
-
-    /** Return the grid items to the player so nothing is lost when the menu closes. */
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        super.handleInventoryClosed(event)
-        for (slot in GRID_SLOTS)
-            giveItemToPlayer(slot, true)
-    }
+    override fun handleItemsChanged() = refreshResult()
 
     companion object {
         const val ROWS = 5

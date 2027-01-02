@@ -30,8 +30,8 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 1. **Content is code.** One ore touches 8-9 places, and 14 metal gear sets take 219 nearly identical files. Mob numbers live in
    at least seven places and 31 items have sell prices in both code and YAML, where the YAML price is ignored. This slows new
    content, blocks balance tools and blocks the wiki. It is also why there is so much Java.
-2. **Menus allow normal clicks unless told otherwise.** Double-clicks, drags and offhand swaps are now blocked for every menu,
-   but each one must still remember to block clicks on its own buttons and to return items.
+2. **Menus allowed normal clicks unless told otherwise.** Fixed in M3: every click is blocked unless a menu lists the slot as
+   an item slot, and items go back to the player when the menu closes.
 3. **Damage had no single path.** Fixed in M2: see [`adding-content.md`](adding-content.md#damage).
 4. **Nothing owned startup and cleanup.** Fixed in M2 with `Lifecycle`.
 5. **Loading a mob was treated like spawning it.** Fixed in M2: see [`adding-content.md`](adding-content.md#mob).
@@ -43,7 +43,6 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Buying from a well-stocked bazaar and using `/sell` makes a profit | `market/bazaar` | Traced | M5 |
 | Market trades ignore failed payments, and can half-complete in a crash | `market/auction/AuctionManager.kt:107` and others | Traced | M5 |
 | Old auctions are never removed, and the whole file is rewritten every minute | `market` | Traced | M5 |
-| Removing a drill part throws an error and may duplicate it | `gui/items/MenuModularToolModify.java:57` | Suspected | M4 |
 
 ## Gameplay bugs
 

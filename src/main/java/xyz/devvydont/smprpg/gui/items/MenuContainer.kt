@@ -1,19 +1,14 @@
 package xyz.devvydont.smprpg.gui.items
 
-import net.kyori.adventure.sound.Sound as AdventureSound
-import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.util.TriState
 import org.bukkit.Material
 import org.bukkit.Sound as BukkitSound
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.items.interfaces.IItemContainer
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
-import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class MenuContainer(player: Player, private val blueprint: IItemContainer, private val backpack: ItemStack) :
     MenuBase(player, 6) {
@@ -107,46 +102,25 @@ class MenuContainer(player: Player, private val blueprint: IItemContainer, priva
     val lastPage: Int
         get() = (blueprint.getSlots() - 1) / PAGE_CAPACITY
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        // Under any circumstances, NEVER let any other backpacks (or gui elements) be clicked or modified.
-        val clicked = event.getCurrentItem() ?:
-            return
+    /** The slots that the current page really has. The last page can be shorter than the others. */
+    override val itemSlots: Iterable<Int>
+        get() = INVENTORY_SLOTS.take((blueprint.getSlots() - currentPage * PAGE_CAPACITY).coerceAtLeast(0))
 
-        // The decorative border is purely cosmetic. Nobody (not even an admin) is ever meant to move it.
-        if (isBorderDecoration(clicked)) {
-            event.isCancelled = true
-            this.playInvalidAnimation()
-            return
-        }
-
-        // Ordinary items are free to be moved around; only nested storage items are illegal.
-        if (!isIllegalStorageItem(clicked))
-            return
-
-        // If they have a special permission, allow them to bypass the check. This is mainly only meant for admins
-        // to be able to fix people's items if they somehow break. We don't allow bypassing for the backpack itself,
-        // otherwise it could be nested inside of itself.
-        if (event.whoClicked.permissionValue("smprpg.storage.stackbypass") == TriState.TRUE && clicked != backpack) {
-            event.whoClicked.sendMessage(ComponentUtils.merge(
-                ComponentUtils.create("You were permitted to interact with illegal storage item ", NamedTextColor.GREEN),
-                clicked.displayName(),
-                ComponentUtils.create(" because you have the smprpg.storage.stackbypass permission.", NamedTextColor.GREEN)
-            ))
-            event.whoClicked.playSound(AdventureSound.sound(BukkitSound.BLOCK_ANVIL_BREAK, AdventureSound.Source.PLAYER, 1f, 1f))
-            return
-        }
-
-        event.isCancelled = true
-        this.playInvalidAnimation()
+    /** Admins may store illegal items to fix broken ones, but never the backpack itself. */
+    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean {
+        if (item == backpack)
+            return false
+        return !isIllegalStorageItem(item) || player.permissionValue("smprpg.storage.stackbypass") == TriState.TRUE
     }
 
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
-        slotIndex in INVENTORY_SLOTS && !isIllegalStorageItem(item)
+    override fun canMoveOwnItem(item: ItemStack): Boolean = item != backpack
 
-    private fun isBorderDecoration(item: ItemStack): Boolean =
-        item.type == Material.BLACK_STAINED_GLASS_PANE
-            || item.type == Material.RED_STAINED_GLASS_PANE
-            || item.type == Material.GREEN_STAINED_GLASS_PANE
+    override fun handleClickDenied() = playInvalidAnimation()
+
+    /** Saved right away, because a dying player's drops are decided before the menu closes. */
+    override fun handleItemsChanged() = savePage()
+
+    override fun handleItemsOnClose() = savePage()
 
     private fun isIllegalStorageItem(item: ItemStack): Boolean =
         blueprint(item) is IItemContainer
@@ -158,14 +132,9 @@ class MenuContainer(player: Player, private val blueprint: IItemContainer, priva
         event.inventory.maxStackSize = blueprint.getStackSize()
     }
 
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        // When this inventory closes, our inventory is the source of truth, so we should copy everything we have over.
-        this.savePage()
-    }
-
     companion object {
         // The inventory slots that can be used to interact with items. Other slots are reserved for buttons and decoration.
-        private val INVENTORY_SLOTS = intArrayOf(
+        private val INVENTORY_SLOTS = listOf(
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34,

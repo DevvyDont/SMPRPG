@@ -207,10 +207,7 @@ class InterfaceSpawnerMainMenu(owner: Player, val spawner: EntitySpawner) : Menu
         return display
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(ComponentUtils.create("Spawner Editor", NamedTextColor.RED))

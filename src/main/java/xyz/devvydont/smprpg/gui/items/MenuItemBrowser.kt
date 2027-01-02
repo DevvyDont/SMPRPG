@@ -51,12 +51,6 @@ class MenuItemBrowser @JvmOverloads constructor(
         )
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        super.handleInventoryClicked(event)
-        event.isCancelled = true
-        //this.playInvalidAnimation();
-    }
-
     /**
      * Use our currently defined query to return a fresh new list of items that we should render on the interface.
      * This only needs to be called when the query is either first set, or when we update the query.

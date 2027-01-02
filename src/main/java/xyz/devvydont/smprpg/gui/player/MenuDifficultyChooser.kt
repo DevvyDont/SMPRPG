@@ -261,10 +261,7 @@ class MenuDifficultyChooser : MenuBase {
         event.titleOverride(ComponentUtils.create("Choose Your Adventure!", NamedTextColor.GOLD))
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         if (event.player == this.player && this.locked) {

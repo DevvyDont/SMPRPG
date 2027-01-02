@@ -32,10 +32,6 @@ class MenuAuctionManage(
         render()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-    }
-
     private fun refreshAuctions() {
         val auctionManager = SMPRPG.getService(MarketService::class.java).auctionManager
         auctions = auctionManager.getActiveAuctionsByPlayer(player.uniqueId.toString())

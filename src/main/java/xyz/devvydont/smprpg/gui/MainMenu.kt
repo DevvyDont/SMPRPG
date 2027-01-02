@@ -34,10 +34,7 @@ import java.text.DecimalFormat
  * A simple menu that contains buttons to open other menus!
  */
 class MainMenu(player: Player) : MenuBase(player, ROWS) {
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(Component.text("Main Menu"))

@@ -11,7 +11,6 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.InterfaceUtil
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.market.MarketService
-import xyz.devvydont.smprpg.market.auction.PlayerAuctionData
 import xyz.devvydont.smprpg.services.EconomyService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import java.util.Base64
@@ -27,10 +26,6 @@ class MenuAuctionClaimBox(
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(Component.text("Auction - Claim Box"))
         render()
-    }
-
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        event.isCancelled = true
     }
 
     private fun render() {

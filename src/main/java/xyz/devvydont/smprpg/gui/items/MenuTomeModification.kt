@@ -8,8 +8,6 @@ import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
-import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.gui.base.MenuBase
@@ -64,18 +62,15 @@ class MenuTomeModification(player: Player, val blueprint: TomeBlueprint, val tom
         blueprint.updateItemData(tome)
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        // Under any circumstances, NEVER let any other backpacks (or gui elements) be clicked or modified.
-        val clicked = event.currentItem
-        if (clicked == null) return
+    override val itemSlots: Iterable<Int> get() = startSlot..<startSlot + blueprint.getModifiedMaxSlots(tome)
 
-        if (blueprint(clicked) !is SpellBlueprint) {
-            event.isCancelled = true
-        }
-    }
+    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean = blueprint(item) is SpellBlueprint
 
-    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
-        slotIndex in startSlot..<startSlot + blueprint.getModifiedMaxSlots(tome) && blueprint(item) is SpellBlueprint
+    override fun canMoveOwnItem(item: ItemStack): Boolean = item != tome
+
+    override fun handleItemsChanged() = saveData()
+
+    override fun handleItemsOnClose() = saveData()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(
@@ -88,11 +83,6 @@ class MenuTomeModification(player: Player, val blueprint: TomeBlueprint, val tom
             )
         )
         event.getInventory().setMaxStackSize(1)
-    }
-
-    override fun handleInventoryClosed(event: InventoryCloseEvent) {
-        // When this inventory closes, our inventory is the source of truth, so we should copy everything we have over.
-        this.saveData()
     }
 
     fun determineStartSlot(): Int {

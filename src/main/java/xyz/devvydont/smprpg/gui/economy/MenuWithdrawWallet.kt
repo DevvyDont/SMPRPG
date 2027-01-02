@@ -40,12 +40,7 @@ class MenuWithdrawWallet(owner: Player, val wallet: ItemStack, val walletBp: Wal
         this.renderMenu()
     }
 
-    override fun handleInventoryClicked(event: InventoryClickEvent) {
-        // This UI uses buttons, so there's no code here.
-        // But we still need to cancel the event to prevent stealing the borders.
-        event.isCancelled = true
-        this.playInvalidAnimation()
-    }
+    override fun handleClickDenied() = playInvalidAnimation()
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         if (this.totalWithdrawn == 0L) return
