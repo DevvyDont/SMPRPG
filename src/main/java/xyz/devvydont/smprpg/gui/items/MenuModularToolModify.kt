@@ -11,6 +11,7 @@ import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.items.interfaces.IModularToolComponent
 import xyz.devvydont.smprpg.items.tools.ItemDrill
+import xyz.devvydont.smprpg.items.tools.drills.FuelTankBlueprint
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
@@ -29,7 +30,11 @@ class MenuModularToolModify(player: Player, private val blueprint: ItemDrill, pr
 
     override val itemSlots: Iterable<Int> get() = PART_SLOTS
 
-    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean = ItemService.blueprint(item) is IModularToolComponent
+    override fun canPlace(slotIndex: Int, item: ItemStack): Boolean = when (ItemService.blueprint(item)) {
+        is FuelTankBlueprint -> slotIndex == PART_SLOTS.last()
+        is IModularToolComponent -> slotIndex != PART_SLOTS.last()
+        else -> false
+    }
 
     override fun canTake(slotIndex: Int): Boolean = installedParts() == null
 
@@ -68,9 +73,16 @@ class MenuModularToolModify(player: Player, private val blueprint: ItemDrill, pr
     private fun installedParts(): List<ItemStack>? =
         PART_SLOTS.mapNotNull { slot -> getItem(slot)?.takeUnless { it.isEmpty } }.takeIf { it.size == PART_SLOTS.size }
 
-    /** @return False if a part is missing, in which case the drill is unchanged. */
+    /**
+     * @return False if a part is missing. The drill then forgets the others too, so that the menu holds the only copy of them.
+     */
     private fun saveParts(): Boolean {
-        val parts = installedParts() ?: return false
+        val parts = installedParts()
+        if (parts == null) {
+            drill.unsetData(DataComponentTypes.CONTAINER)
+            return false
+        }
+
         drill.setData(DataComponentTypes.CONTAINER, ItemContainerContents.containerContents(parts))
         drill.editPersistentDataContainer { data ->
             for ((key, part) in PART_KEYS.zip(parts)) {

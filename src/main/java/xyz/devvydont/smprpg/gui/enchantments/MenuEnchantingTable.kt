@@ -16,6 +16,7 @@ import org.bukkit.block.EnchantingTable
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
@@ -100,7 +101,11 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
     override fun handleItemsChanged() = refreshEnchantButton()
 
     private fun refreshEnchantButton() {
-        setButton(ACTION_SLOT, generateEnchantButton()) { _ -> tryToEnchant() }
+        setButton(ACTION_SLOT, generateEnchantButton()) { event ->
+            // Clicking fast also sends double-clicks, which must not use up another scroll.
+            if (event.click.isLeftClick && !event.click.isShiftClick && event.click != ClickType.DOUBLE_CLICK)
+                tryToEnchant()
+        }
     }
 
     /** Checks the items again, because they can change after the button was last drawn. */

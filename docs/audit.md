@@ -44,6 +44,9 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Market trades ignore failed payments, and can half-complete in a crash | `market/auction/AuctionManager.kt:107` and others | Traced | M5 |
 | Old auctions are never removed, and the whole file is rewritten every minute | `market` | Traced | M5 |
 
+Drill items are disabled, so nobody can open the drill menu yet. It no longer loses or copies parts, but that is untested, and it
+still accepts a drill head in the base slot. Both are for M4, which brings drills back.
+
 ## Gameplay bugs
 
 | Problem | Where | Confidence | Fix |

@@ -18,10 +18,12 @@ import xyz.devvydont.smprpg.gui.items.MenuTomeModification
 import xyz.devvydont.smprpg.gui.player.InterfaceWardrobe
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.blueprints.equipment.PocketCompressorBlueprint
+import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.items.blueprints.tomes.TomeBlueprint
 import xyz.devvydont.smprpg.items.blueprints.tomes.spells.SpellBlueprint
 import xyz.devvydont.smprpg.items.interfaces.IItemContainer
 import xyz.devvydont.smprpg.market.gui.auction.MenuAuctionCreate
+import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.ItemService
 
 /** Which menu slots players can use, and what happens to the items in them. */
@@ -39,6 +41,7 @@ class MenuItemSlotTests {
         menusReturnTheirItemsOnce(),
         sellingAsksBeforeTakingEnchantedItems(),
         compressorsNeverHoldItems(),
+        enchantingTakesOneNormalClick(),
     )
 
     /** Forgets to handle clicks, like a new menu might. */
@@ -274,6 +277,33 @@ class MenuItemSlotTests {
         expectEquals(5, player.cursor.amount, "ingots on the cursor")
     }
 
+    private fun enchantingTakesOneNormalClick() = SmokeTest("only a normal click enchants, once") {
+        val player = TestPlayer.fresh()
+        val block = player.bukkit.location.add(0.0, 5.0, 0.0).block
+        block.type = Material.ENCHANTING_TABLE
+        val efficiency = EnchantmentService.EFFICIENCY
+        for (ingredient in (1..2).flatMap { efficiency.getRecipe(it)!!.ingredients })
+            player.bukkit.inventory.addItem(ItemService.blueprint(ingredient).generate().asQuantity(ingredient.amount))
+        MenuEnchantingTable(player.bukkit, block.state as EnchantingTable).openMenu()
+        yield(MENU_TICKS)
+        player.bukkit.setItemOnCursor(DynamicEnchantingScroll.getScrollWithEnchantment(efficiency).asQuantity(2))
+        player.leftClick(SCROLL_SLOT)
+        player.bukkit.setItemOnCursor(item(Material.DIAMOND_PICKAXE))
+        player.leftClick(ENCHANTED_ITEM_SLOT)
+        yield(MENU_TICKS)
+
+        val level = { player.menu.getItem(ENCHANTED_ITEM_SLOT)?.getEnchantmentLevel(efficiency.enchantment) }
+        player.doubleClick(ENCHANT_BUTTON_SLOT)
+        player.shiftClick(ENCHANT_BUTTON_SLOT)
+        yield(MENU_TICKS)
+        expectEquals(0, level(), "the level after a double-click and a shift-click")
+        player.leftClick(ENCHANT_BUTTON_SLOT)
+        yield(MENU_TICKS)
+        expectEquals(1, level(), "the level after a normal click")
+        expectEquals(1, player.menu.getItem(SCROLL_SLOT)?.amount, "the scrolls left")
+        block.type = Material.AIR
+    }
+
     private fun tryToMove(player: TestPlayer) = listOf<() -> Unit>(
         { player.leftClick(player.ownSlot(0)) },
         { player.shiftClick(player.ownSlot(0)) },
@@ -303,6 +333,9 @@ class MenuItemSlotTests {
         const val FIRST_SLOT = 0
         const val CRAFTING_GRID_SLOT = 10
         const val CRAFTING_RESULT_SLOT = 24
+        const val SCROLL_SLOT = 10
+        const val ENCHANTED_ITEM_SLOT = 13
+        const val ENCHANT_BUTTON_SLOT = 16
         const val BACKPACK_FIRST_SLOT = 10
         const val NEXT_PAGE_SLOT = 53
         val DIAMONDS = ItemStack(Material.DIAMOND, 5)
