@@ -60,9 +60,9 @@ public enum BlockSound {
             "minecraft:block.chain.fall", 1.25f, 0.5f,
             "minecraft:block.chain.step", 1.5f, 0.15f),
 
-    WOOD_GENERIC( "audio:block.wood_custom.break", 0.8f, 1.0f,
-            "audio:block.wood_custom.place", 0.8f, 1.0f,
-            "audio:block.wood_custom.hit", 0.5f, 0.25f,
+    WOOD_GENERIC( "smprpg:block.wood_custom.break", 0.8f, 1.0f,
+            "smprpg:block.wood_custom.place", 0.8f, 1.0f,
+            "smprpg:block.wood_custom.hit", 0.5f, 0.25f,
             "minecraft:block.wood.fall", 0.75f, 0.5f,
             "minecraft:block.wood.step", 1.0f, 0.15f),
 
@@ -72,11 +72,11 @@ public enum BlockSound {
                               "minecraft:block.gilded_blackstone.fall", 0.75f, 0.5f,
                               "minecraft:block.gilded_blackstone.step", 1.0f, 0.15f),
 
-    RUNE("audio:block.rune.break", 0.8f, 1.0f,
-                               "audio:block.rune.place", 0.8f, 1.0f,
-                               "audio:block.rune.hit", 0.5f, 0.25f,
-                               "audio:block.rune.fall", 0.75f, 0.5f,
-                               "audio:block.rune.step", 1.0f, 0.15f);
+    RUNE("smprpg:block.rune.break", 0.8f, 1.0f,
+                               "smprpg:block.rune.place", 0.8f, 1.0f,
+                               "smprpg:block.rune.hit", 0.5f, 0.25f,
+                               "smprpg:block.rune.fall", 0.75f, 0.5f,
+                               "smprpg:block.rune.step", 1.0f, 0.15f);
 
     public final String BreakSound;
     public final String PlaceSound;

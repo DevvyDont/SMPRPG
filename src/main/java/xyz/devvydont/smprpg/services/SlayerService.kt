@@ -104,12 +104,7 @@ class SlayerService : IService, Listener {
 
         val ecoService = SMPRPG.getService(EconomyService::class.java)
         // Check if the player can afford to start a quest
-        val bal = Math.toIntExact(
-            ecoService.getMoney(quest.owner.player)
-        )
-        return bal >= quest.cost
-
-        // They can afford to start the quest, and aren't in a quest currently.
+        return ecoService.getMoney(quest.owner.player) >= quest.cost
     }
 
     fun registerQuest(quest : SlayerQuest) {
@@ -139,8 +134,8 @@ class SlayerService : IService, Listener {
 
     @EventHandler
     fun onSlayerBossDied(event: SlayerBossDeathEvent) {
-        val quest = event.slayer.quest
-        val player = quest!!.owner.player.player!!
+        val quest = event.slayer.quest ?: return // Spawned with a command instead of by a quest.
+        val player = quest.owner.player.player!!
         if (quest in playersToQuests.values) {
             playersToQuests.remove(player.uniqueId)
         }

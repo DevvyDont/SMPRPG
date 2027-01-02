@@ -7,6 +7,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
+import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.services.ItemService
@@ -55,6 +56,8 @@ class MenuTrashItems(player: Player) : MenuBase(player, 6) {
             event.isCancelled = true
         }
     }
+
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = true
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         var itemCount = 0

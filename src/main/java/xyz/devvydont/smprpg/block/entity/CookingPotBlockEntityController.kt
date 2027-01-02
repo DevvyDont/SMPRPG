@@ -37,6 +37,7 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
@@ -94,8 +95,6 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
             36,
             MiniMessage.miniMessage().deserialize(behavior.containerTitle))
 
-        plugin.server.pluginManager.registerEvents(this, plugin)
-
         val border = ItemStack(Material.BLACK_STAINED_GLASS_PANE)
         val meta = border.itemMeta
         meta.displayName(ComponentUtils.EMPTY.decoration(TextDecoration.ITALIC, false))
@@ -105,14 +104,29 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
             TooltipDisplay.tooltipDisplay().hideTooltip(true).build())
 
         BORDER = border
+    }
+
+    override fun onLoad() {
+        plugin.server.pluginManager.registerEvents(this, plugin)
 
         // Check 1 tick after placement/reload if we are on an active heat source
         Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-            updateHeated()
+            if (isValidContainer())
+                updateHeated()
         }, TickTime.TICK)
     }
 
-    override fun <C : BlockEntityController?> createAsyncBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
+    override fun onUnload() {
+        this.inventory.close()
+        HandlerList.unregisterAll(this)
+    }
+
+    /** CraftEngine only writes chunks that it knows have changed, and it can't see changes to this inventory. */
+    private fun markChanged() {
+        blockEntity.world.blockEntityChanged(blockEntity.pos)
+    }
+
+    override fun <C : BlockEntityController?> createBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
         return createTickerHelper<C, CookingPotBlockEntityController>(BlockEntityTicker { ceWorld: CEWorld, blockPos: BlockPos, state: ImmutableBlockState, cookingPot: CookingPotBlockEntityController ->
             tick(
                 ceWorld,
@@ -149,7 +163,7 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
     }
 
     override fun onRemove() {
-        val inv = inventory()!!
+        val inv = this.inventory
         inv.close()
         val pos = Vec3d.atCenterOf(blockEntity.pos)
         for (idx in ALLOWED_SLOTS) {
@@ -159,7 +173,6 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
             }
         }
         inv.clear()
-        HandlerList.unregisterAll(this)
     }
 
     fun inventory(): Inventory? {
@@ -168,9 +181,6 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
     }
 
     override fun saveCustomData(tag: CompoundTag) {
-        // Before saving, close all player interfaces currently accessing this container.
-        this.inventory.close()
-        if (!Bukkit.getPluginManager().isPluginEnabled("CraftEngine")) return
         val data = CompoundTag()
         data.putInt("data_version", VersionHelper.WORLD_VERSION)
         data.put("items", ItemStackUtils.saveBukkitItemsAsListTag(this.inventory.storageContents))
@@ -477,6 +487,7 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
 
                 if ((pot.cookTime > pot.recipeTime) && (pot.recipe != null)) {
                     pot.cookTime = 0
+                    pot.markChanged()
                     val result = inv.getItem(OUTPUT_SLOT)
                     val resultStack = pot.recipe!!.result.generate()
                     // Add to our output
@@ -493,8 +504,8 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
                         pot.grantRewards(pot.recipe!!)
                     }
 
-                    val newOutput = inv.getItem(OUTPUT_SLOT)!!
-                    if (newOutput.amount >= newOutput.maxStackSize) {
+                    val newOutput = inv.getItem(OUTPUT_SLOT)
+                    if (newOutput != null && newOutput.amount >= newOutput.maxStackSize) {
                         pot.recipeTime = 0
                         pot.recipe = null
                     }
@@ -513,7 +524,17 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
     }
 
     @EventHandler
+    @Suppress("unused")
+    private fun onInventoryDrag(event: InventoryDragEvent) {
+        if (event.inventory == inventory())
+            markChanged()
+    }
+
+    @EventHandler
     fun onInventoryClick(event: InventoryClickEvent) {
+        if (event.inventory == inventory())
+            markChanged()
+
         if (event.isShiftClick) {
             val inv = event.inventory
             // We only care about custom filtering for shift clicking INTO the pot
@@ -575,11 +596,7 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
                 when (event.slot) {
                     PLATING_SLOT -> {
                         if (!cursorItem.isEmpty) {
-                            for (plate in PLATING_ITEMS) {
-                                if (!cursorItem.isSimilar(plate)) {
-                                    event.isCancelled = true
-                                }
-                            }
+                            event.isCancelled = PLATING_ITEMS.none { cursorItem.isSimilar(it) }
                         }
                     }
 
@@ -607,6 +624,7 @@ class CookingPotBlockEntityController(val entity: BlockEntity, val behavior: Coo
         if (event.inventory == inventory()) {
             if (boundPlayer == null) {
                 boundPlayer = event.player.uniqueId
+                markChanged()
                 event.player.sendMessage(ComponentUtils.success(ComponentUtils.create("This cooking pot has been bound to you for skill XP gain.", NamedTextColor.GRAY)))
             }
         }

@@ -58,7 +58,7 @@ class MuffleEnchantment(id: String) : CustomEnchantment(id), Listener {
             EnchantmentService.VIGILANTE.typedKey
         )
 
-    override val magicExperience: Int get() = level * 200 * (1 + (level * 3 / maxLevel))
+    override fun getMagicExperience(level: Int): Int = level * 200 * (1 + (level * 3 / maxLevel))
 
     @EventHandler(priority = EventPriority.HIGH)
     fun onDamageIllager(event: CustomEntityDamageByEntityEvent) {

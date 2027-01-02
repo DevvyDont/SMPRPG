@@ -30,8 +30,9 @@ Large refactors without tests would be guesswork.
 
 - [ ] Unit tests for logic that needs no server: balances, skill curve, stat curve, search.
 - [ ] Data checks as tests: every id resolves, no two recipes share a pattern, every model exists.
-- [ ] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
-      [`tools/prototypes`](../tools/prototypes/README.md) covers mining, `/pay`, trades, world generation and menu clicks.
+- [x] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
+      See [`testing.md`](testing.md).
+- [ ] Move the remaining [`tools/prototypes`](../tools/prototypes/README.md) into it: mining, `/pay`, trades and world generation.
 - [ ] Run the smoke test in CI. ProtocolLib's dev build can't be pinned to a version, so verify its checksum.
 - [ ] Move our server files out of the ignored `run/` folder into a tracked `server/` folder that is copied in.
 - [ ] Ship only the `-all` jar in releases.
@@ -40,8 +41,8 @@ Large refactors without tests would be guesswork.
 
 ## M1. Bug fixes and cleanup
 
-- [ ] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. Each fix gets a test
-      where M0 makes that possible.
+- [x] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. What the smoke test can't
+      check is in the [playtest checklist](playtest-checklist.md).
 - [ ] Delete unused code and files, `pom.xml`, and unmodified CraftEngine files.
 - [ ] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
 - [ ] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe".
@@ -52,8 +53,10 @@ Large refactors without tests would be guesswork.
 
 - [ ] **Lifecycle.** One owner for services, listeners and timers, with explicit dependencies and cleanup in reverse order. Replaces
       `ToggleableListener`, self-registering listeners and most static `getService` calls.
-- [ ] **Damage pipeline.** One pure calculation with named stages (base, strength, enchantments, crit, defense, difficulty, cap),
+- [ ] **Damage pipeline.** One pure calculation with named stages (base, strength, enchantments, crit, power rating, defense, difficulty, cap),
       connected to Bukkit in one place and fully unit tested.
+- [ ] **Power rating numbers.** Confirm the numbers in [`power-rating.md`](power-rating.md) with the calculator. The
+      rating stage has no effect until the rebalance after M4.
 - [ ] **Warnings.** Once the last ones are gone, make new warnings fail the build.
 - [ ] **Attributes.** Keep live values in memory on the entity, and save only what must persist.
 - [ ] **Entities.** Separate "spawned" from "loaded", and use one event dispatcher instead of a listener per mob.
@@ -65,7 +68,7 @@ Large refactors without tests would be guesswork.
 ## M3. Menus and stations
 
 - [ ] New menu base that denies every click by default, with declared input slots, automatic item return, and built-in paging.
-- [ ] Close menus safely on server stop, death and disconnect.
+- [x] Close menus safely on server stop, death and disconnect.
 - [ ] Move game logic out of the reforge, enchanting, slayer and stats menus.
 - [ ] One shared base for the cooking pot, freezer, cutting board and reforge table, running on the main thread.
 
@@ -75,13 +78,16 @@ Large refactors without tests would be guesswork.
 
 The biggest step for both the migration and balance. An estimated 12-13k of the 19.6k lines of Java in this area become data.
 
-- [ ] One item file format, loaded the same way as recipes: name, rarity, stats, price, requirements, durability and model.
+- [ ] One item file format, loaded the same way as recipes: name, rarity, content level, stats, price, requirements, durability and model.
 - [ ] A generic item class, with named behaviours for the roughly 70 items that have real logic.
 - [ ] Move the 14 metal sets first, then resources and food, then the rest. Delete each old class as its data lands.
 - [ ] Generate resource pack entries from the same files, including 924 armour trim models.
 - [ ] Split `ItemService` (1,998 lines) into a registry, updater, tooltip renderer and listeners.
 - [ ] Skip item updates when nothing changed. Check skill requirements in one place.
 - [ ] Ability damage, cooldowns and descriptions from one definition.
+- [ ] Finish drills on top of the new item files: the drill itself, and swapping its parts.
+- [ ] Power rating rebalance: generate gear stats from content level and rarity, then switch on the new curve.
+- [ ] **Any time:** recipes for the 17 unfinished enchantments.
 
 **Done when:** adding a sword takes one data file, a recipe and a texture, and changing its damage needs no rebuild.
 
@@ -127,7 +133,7 @@ Roughly half of the 46k Java lines become data or are deleted in M1-M6, so they 
 
 | Goal | Needs | First version |
 |---|---|---|
-| **Balance tools** | M2, M4, M6 | Live reload, plus an in-game editor and a report comparing gear and mobs by level. Then [`power-rating.md`](power-rating.md). |
+| **Balance tools** | M2, M4, M6 | Live reload, plus an in-game editor and a report comparing gear and mobs by level. |
 | **Wiki** | M4, M5, M6 | Export items, recipes, drops and mobs to one data set. Show it in the in-game browser and as web pages. |
 | **Website** | M2 snapshot | Read-only pages for online players, updated live. Offline profiles and leaderboards need a player database, so come later. |
 | **Map tools** | M5, M6 | Named spawner templates, spawn points, activation range and waves, saved to files. Then rooms, doors, triggers and dungeons. |
@@ -137,8 +143,5 @@ The website is the one stretch goal that can start early: it needs only the play
 
 ## Open decisions
 
-1. **Drills:** finish them or delete them? Nothing registers a drill today.
-2. **17 enchantments without recipes:** unfinished, or should they be hidden?
-3. **Power rating:** still the plan? Needed before M2, because it changes the damage formula, and before item files are designed in M4.
-4. **`push-resources.yml`:** still needed, now that CraftEngine sends the pack?
-5. **Website hosting:** on the same machine as the server, or separate? This decides how data is shared.
+1. **`push-resources.yml`:** still needed, now that CraftEngine sends the pack?
+2. **Website hosting:** on the same machine as the server, or separate? This decides how data is shared.

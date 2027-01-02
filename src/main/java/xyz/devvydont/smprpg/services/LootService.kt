@@ -61,7 +61,6 @@ class LootService : IService, Listener {
      * @exception RuntimeException Thrown when the service was unable to startup.
      */
     override fun setup() {
-        plugin.server.pluginManager.registerEvents(this, plugin)
     }
 
     /**

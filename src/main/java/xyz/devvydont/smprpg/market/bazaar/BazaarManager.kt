@@ -8,6 +8,7 @@ import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.base.CustomItemBlueprint
 import xyz.devvydont.smprpg.items.base.VanillaItemBlueprint
+import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
 import xyz.devvydont.smprpg.items.blueprints.resources.VanillaResource
 import xyz.devvydont.smprpg.items.interfaces.ISellable
 import xyz.devvydont.smprpg.market.MarketConstants
@@ -153,7 +154,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
         for (type in CustomItemType.entries) {
             val blueprint = itemService.getBlueprint(type)
             if (blueprint.itemClassification !in COMMODITY_CLASSIFICATIONS) continue
-            if (blueprint !is ISellable) continue
+            if (blueprint !is ISellable || isCoin(type.getKey())) continue
             val worth = sampleWorth(type, blueprint).toLong()
             if (worth <= 0) continue
             val key = type.getKey()
@@ -166,6 +167,12 @@ class BazaarManager(private val dataStore: MarketDataStore) {
             if (structures.containsKey(key)) continue
             structures[key] = buildDefaultStructure(key, vanillaDisplayName(material), classifyItem(key), worth.toLong())
         }
+    }
+
+    /** Coins are money, so a price that differs from their value would let players print it. */
+    private fun isCoin(key: String): Boolean {
+        val type = CustomItemType.entries.find { it.getKey() == key } ?: return false
+        return SMPRPG.getService(ItemService::class.java).getBlueprint(type) is CustomItemCoin
     }
 
     /** Worth of a single unit of a custom item, resolved via its blueprint (0 if it can't be generated). */
@@ -202,6 +209,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
     private fun buildRuntimeItems() {
         items.clear()
         for ((key, structure) in dataStore.bazaarStructure.items) {
+            if (isCoin(key)) continue // Files made by older versions still list them.
             val stock = dataStore.bazaarData.stock[key]
                 ?: (structure.maxStock * MarketConstants.BAZAAR_DEFAULT_STARTING_STOCK_RATIO).toInt()
             items[key] = BazaarItem(structure, stock)
@@ -225,7 +233,7 @@ class BazaarManager(private val dataStore: MarketDataStore) {
     fun reloadStructure(): Int {
         persistStock()
         dataStore.saveBazaarData()
-        dataStore.load()
+        dataStore.loadBazaar()
         buildRuntimeItems()
         invalidateCategoryTree()
         compressionFlowCache = null

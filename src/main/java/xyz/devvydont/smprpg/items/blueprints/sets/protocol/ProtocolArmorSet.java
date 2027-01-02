@@ -6,6 +6,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -26,7 +27,7 @@ import xyz.devvydont.smprpg.util.items.AbilityUtil;
 import java.util.Collection;
 import java.util.List;
 
-public class ProtocolArmorSet extends CustomAttributeItem implements IEquippableAssetOverride, IHeaderDescribable {
+public class ProtocolArmorSet extends CustomAttributeItem implements IEquippableAssetOverride, IHeaderDescribable, Listener {
 
     public static final int POWER = 45;
 

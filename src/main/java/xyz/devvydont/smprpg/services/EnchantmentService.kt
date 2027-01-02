@@ -10,6 +10,7 @@ import org.bukkit.Registry
 import org.bukkit.block.EnchantingTable
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.enchantments.EnchantmentOffer
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -144,6 +145,12 @@ class EnchantmentService : IService, Listener {
         return EnchantmentCalculator(item, bookshelfBonus, magicLevel)
     }
 
+    /** Sneaking only skips using a block while holding something. With empty hands the vanilla menu would open. */
+    private fun isSneakingWithItem(player: Player): Boolean {
+        val inventory = player.inventory
+        return player.isSneaking && !(inventory.itemInMainHand.isEmpty && inventory.itemInOffHand.isEmpty)
+    }
+
     /**
      * When opening an enchanting GUI, the lapis lazuli slot should always be filled.
      */
@@ -151,7 +158,7 @@ class EnchantmentService : IService, Listener {
     @Suppress("unused")
     private fun onInteractEnchantingTable(event: PlayerInteractEvent) {
         if (event.action.isRightClick) {
-            if (event.clickedBlock?.type == Material.ENCHANTING_TABLE && !event.player.isSneaking) {
+            if (event.clickedBlock?.type == Material.ENCHANTING_TABLE && !isSneakingWithItem(event.player)) {
                 event.isCancelled = true
                 val table = event.clickedBlock?.state as EnchantingTable
 

@@ -552,10 +552,10 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
 
     /*
      * Gets all the players who are ACTIVELY participating who are currently online. Players that distance themselves
-     * or die will be removed from this
+     * or die will be removed from this. This is a copy, since hurting a player can remove them while looping over it.
      */
     public Collection<Player> getActivelyInvolvedPlayers() {
-        return activelyInvolvedPlayers.values();
+        return List.copyOf(activelyInvolvedPlayers.values());
     }
 
     /*

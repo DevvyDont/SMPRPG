@@ -39,7 +39,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
 
     protected final SMPRPG _plugin;
     protected final T _entity;
-    private int _initialLevel;  // The level that was detected at setup time. Never changes after that.
     public ArrayList<MobType> mobTypes = new ArrayList<>();
     private boolean _setupFinished = false;
     public EntityTracker entityTracker = null;
@@ -99,9 +98,8 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
         // Tag this entity class so we can construct it later.
         this.applyPersistentEntityClassTag();
 
-        // Set the initial required configuration of this entity, and then stash its initial level.
+        // Set the initial required configuration of this entity.
         this.setConfiguration(this.getDefaultConfiguration());
-        _initialLevel = getLevel();
 
         // Update the nametag.
         this.dimNametag();
@@ -424,13 +422,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
             return;
         var other = SMPRPG.getService(EntityService.class).getEntityInstance(entity);
         this.setLevel(other.getLevel());
-    }
-
-    /**
-     * Sets this entity's level to is defined default, same as LeveledEntity#setLevel(LeveledEntity#getDefaultLevel())
-     */
-    public void resetLevel() {
-        setLevel(_initialLevel);
     }
 
     /**

@@ -1,5 +1,12 @@
 package xyz.devvydont.smprpg.recipe
 
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems
+import net.momirealms.craftengine.bukkit.item.BukkitItem
+import net.momirealms.craftengine.core.item.ItemBuildContext
+import net.momirealms.craftengine.core.item.recipe.RecipeType
+import net.momirealms.craftengine.core.item.recipe.UniqueIdItem
+import net.momirealms.craftengine.core.item.recipe.input.CraftingInput
+import net.momirealms.craftengine.core.plugin.CraftEngine
 import org.bukkit.Bukkit
 import org.bukkit.World
 import org.bukkit.inventory.ItemStack
@@ -26,15 +33,17 @@ object CraftingRecipeMatcher {
 
     /**
      * A successful match: the produced [result], how many items to remove from each grid cell, and the
-     * registry [recipe] that matched (null for a pure vanilla recipe, which carries no rewards/requirements).
+     * registry [recipe] that matched (null for a vanilla or CraftEngine recipe, which carries no rewards/requirements).
      */
     class Match(val result: ItemStack, val consumption: Map<Int, Int>, val recipe: CustomRecipe? = null)
+
+    private const val GRID_SIZE = 3
 
     private class Box(val minR: Int, val minC: Int, val height: Int, val width: Int)
 
     fun match(grid: List<ItemStack?>, world: World): Match? {
         matchCustom(grid)?.let { return it }
-        return matchVanilla(grid, world)
+        return matchCraftEngine(grid) ?: matchVanilla(grid, world)
     }
 
     private fun matchCustom(grid: List<ItemStack?>): Match? {
@@ -163,6 +172,24 @@ object CraftingRecipeMatcher {
         val result = recipe.result.generate() ?: return null
         val upgradeCell = recipe.upgradeIngredient?.let { id -> consumption.keys.firstOrNull { id.matches(grid[it]!!) } }
         return Match(upgradeResult(grid, upgradeCell, result), consumption, recipe)
+    }
+
+    /**
+     * Match the grid against the recipes that are defined next to CraftEngine's blocks, such as holystone bricks.
+     * CraftEngine doesn't know items that only exist in this plugin and would treat them as their vanilla material, so a
+     * grid that holds one is declined.
+     */
+    private fun matchCraftEngine(grid: List<ItemStack?>): Match? {
+        if (grid.any { it != null && isCustomItem(it) && !CraftEngineItems.isCustomItem(it) })
+            return null
+
+        val items = grid.map { UniqueIdItem.of(CraftEngineItems.wrap(it ?: ItemStack.empty())) }
+        val input = CraftingInput.of<Any>(GRID_SIZE, GRID_SIZE, items)
+        val recipe = CraftEngine.instance().recipeManager().recipeByInput(RecipeType.CRAFTING, input) ?: return null
+        val result = recipe.assemble(input, ItemBuildContext.empty()) as BukkitItem
+        val consumption = (0..8).filter { occupied(grid[it]) }.associateWith { 1 }
+        val updated = SMPRPG.getService(ItemService::class.java).ensureItemStackUpdated(result.bukkitItem) ?: return null
+        return Match(updated, consumption)
     }
 
     private fun matchVanilla(grid: List<ItemStack?>, world: World): Match? {

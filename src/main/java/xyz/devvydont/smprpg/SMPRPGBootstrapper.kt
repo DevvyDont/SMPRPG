@@ -134,11 +134,9 @@ class SMPRPGBootstrapper : PluginBootstrap {
                         // a server owner that your plugin includes this data pack.
                         event.registrar().discoverPack(uri, "provided")
                     } catch (e: URISyntaxException) {
-                        SMPRPG.plugin.logger.severe("unable to load the smprpg-data builtin datapack. check console for details.")
-                        e.printStackTrace()
+                        context.logger.error(DATAPACK_ERROR, e)
                     } catch (e: IOException) {
-                        SMPRPG.plugin.logger.severe("unable to load the smprpg-data builtin datapack. check console for details.")
-                        e.printStackTrace()
+                        context.logger.error(DATAPACK_ERROR, e)
                     }
                 }
             ))
@@ -150,5 +148,7 @@ class SMPRPGBootstrapper : PluginBootstrap {
         bootstrapEnchantments(bootstrapContext)
     }
 
-
+    private companion object {
+        const val DATAPACK_ERROR = "Unable to load the built-in smprpg-data datapack"
+    }
 }

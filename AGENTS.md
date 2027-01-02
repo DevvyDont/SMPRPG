@@ -35,6 +35,8 @@ Run from the repo root (`.\gradlew` in PowerShell on Windows, `./gradlew` elsewh
   in `build.gradle` (`runServer { minecraftVersion(...) }`). It requires the hard-dependency
   plugins to be present: run-paper **cannot** auto-download CraftEngine / BetterModel /
   ProtocolLib, so place those jars manually in the run server's `plugins/` folder.
+- `./gradlew smokeTest` — boots a throwaway server twice and checks gameplay, menus and saving on it (about 90 seconds). Run it
+  after changing menus, stations, items or combat, and add a check when you fix a bug. See `docs/testing.md`.
 - `./gradlew shadowJar` — the jar only.
 
 ## Architecture

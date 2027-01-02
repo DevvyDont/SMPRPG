@@ -105,7 +105,7 @@ class CustomEntityDamageByEntityEvent(
     }
 
     override fun setCancelled(b: Boolean) {
-        originalEvent.isCancelled = true
+        originalEvent.isCancelled = b
     }
 
     companion object {
