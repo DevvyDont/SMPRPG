@@ -59,7 +59,7 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |
 | Slayer quests get stuck if the boss disappears | `services/SlayerService.kt:166` | Traced | M6 |
 | Warlock spells aim using map position, and mix up degrees and radians | `IllagerWarlockSpellGoal.kt:306` | Traced | M6 |
-| Changing dimension resets mana to a fifth, because the player is set up again | `LeveledPlayer.java` | Checked | M2 |
+| Changing dimension resets mana to a fifth, because the player is set up again | `LeveledPlayer.java` | Traced | M2 |
 
 ## Access, crashes and cost
 

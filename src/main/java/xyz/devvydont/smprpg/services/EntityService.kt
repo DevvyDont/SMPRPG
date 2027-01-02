@@ -430,6 +430,7 @@ class EntityService : IService, Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     @Suppress("unused")
     private fun onPlayerJoined(event: PlayerJoinEvent) {
+        AttributeService.instance.updateGear(event.player)
         val leveled = getPlayerInstance(event.player)
         if (event.player.gameMode.isInvulnerable)
             leveled.refillMana()

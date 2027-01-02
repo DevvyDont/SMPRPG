@@ -96,10 +96,12 @@ class StatTests {
     private fun playersStartWithSomeMana() = SmokeTest("players join with a fifth of their mana") {
         val player = join("StatMana")
         gainStats(player)
+        wearGear(player)
         player.quit()
         val rejoined = TestPlayer.join(player.bukkit.name)
         val leveled = SMPRPG.getService(EntityService::class.java).getPlayerInstance(rejoined.bukkit)
         val mana = leveled.mana
+        rejoined.tick()
         val maxMana = leveled.maxMana
         rejoined.quit()
         expectEquals(maxMana / 5, mana, "the mana")

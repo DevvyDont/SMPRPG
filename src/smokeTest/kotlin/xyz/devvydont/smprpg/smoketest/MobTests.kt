@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeInstance
@@ -46,12 +47,20 @@ class MobTests {
         levelsKeepTheShareOfHealth(),
         mobsAreOnlySetUpOnce(),
         staysTheSame("a vanilla mob") { spawn(EntityType.ZOMBIE, it) },
+        staysTheSame("an armed mob") { location ->
+            spawn(EntityType.ZOMBIE, location).also {
+                it.equipment!!.setItemInMainHand(ItemService.generate(Material.IRON_SHOVEL))
+                letTick(it)
+                val strength = it.getAttribute(Attribute.ATTACK_DAMAGE)!!
+                expect(strength.value > strength.baseValue) { "the shovel adds no strength" }
+            }
+        },
         staysTheSame("a skeleton") { spawn(EntityType.SKELETON, it) },
         staysTheSame("a custom mob") { spawn(CustomEntityType.UNDEAD_ARCHER, it) },
         staysTheSame("a mob in armor that adds health", healthPercentage = FULL_PERCENTAGE) { location ->
             spawn(EntityType.ZOMBIE, location).also {
                 it.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
-                yield(SETTLING_TICKS)
+                letTick(it)
                 expect(maxHealthOf(it).value > maxHealthOf(it).baseValue) { "the armor adds no health" }
                 expect((defenseOf(it) ?: 0.0) > 0.0) { "the armor adds no defense" }
             }
@@ -157,7 +166,7 @@ class MobTests {
             val mob = spawn(arena(RELOADING_CHUNK))
             if (level != null)
                 service.getEntityInstance(mob).level = level
-            yield(SETTLING_TICKS)
+            letTick(mob)
             hurt(mob, healthPercentage)
             val before = Condition.of(mob)
             val reloaded = reload(mob)
@@ -171,13 +180,13 @@ class MobTests {
         val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
         val bare = defenseOf(mob) ?: 0.0
         mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
-        yield(SETTLING_TICKS)
+        letTick(mob)
         val armored = defenseOf(mob) ?: 0.0
         EntityRemoveFromWorldEvent(mob, mob.world).callEvent()
         EntityAddToWorldEvent(mob, mob.world).callEvent()
         val returned = defenseOf(mob)
         mob.equipment!!.setChestplate(null)
-        yield(SETTLING_TICKS)
+        letTick(mob)
         val bareAgain = defenseOf(mob)
         mob.remove()
         expect(armored > bare) { "the armor adds no defense" }
@@ -188,7 +197,7 @@ class MobTests {
     private fun removedMobsHaveNoStats() = SmokeTest("stats of mobs are forgotten when they are removed") {
         val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
         mob.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
-        yield(SETTLING_TICKS)
+        letTick(mob)
         val before = defenseOf(mob)
         mob.remove()
         yield(SETTLING_TICKS)
@@ -198,7 +207,7 @@ class MobTests {
 
     private fun castleDwellersKeepTheirLooks() = SmokeTest("castle dwellers keep their profession and gear") {
         val dwellers = List(DWELLERS) { spawn(CustomEntityType.CASTLE_DWELLER, arena(RELOADING_CHUNK)) as ZombieVillager }
-        yield(SETTLING_TICKS)
+        letTick(dwellers.last())
         val before = dwellers.map(::looksOf)
         reload(dwellers.first())
         val reloaded = dwellers.map { Bukkit.getEntity(it.uniqueId) as ZombieVillager }
@@ -291,8 +300,13 @@ class MobTests {
         waitUntil("the mob unloads") { Bukkit.getEntity(id) == null }
         chunk.world.addPluginChunkTicket(chunk.x, chunk.z, SMPRPG.plugin)
         waitUntil("the mob loads") { Bukkit.getEntity(id) != null }
-        yield(SETTLING_TICKS)
-        return Bukkit.getEntity(id) as LivingEntity
+        return (Bukkit.getEntity(id) as LivingEntity).also { letTick(it) }
+    }
+
+    /** Mobs in a chunk that was just loaded only start ticking after a while, and only then does Minecraft notice their gear. */
+    private suspend fun SequenceScope<Long>.letTick(mob: LivingEntity) {
+        val settled = mob.ticksLived + SETTLING_TICKS
+        waitUntil("the mob has settled") { mob.ticksLived >= settled }
     }
 
     private suspend fun SequenceScope<Long>.waitUntil(what: String, condition: () -> Boolean) {
