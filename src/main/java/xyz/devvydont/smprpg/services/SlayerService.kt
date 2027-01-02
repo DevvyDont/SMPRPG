@@ -150,7 +150,7 @@ class SlayerService : IService, Listener {
     }
 
     private fun restartQuest(player: Player, tier: SlayerClassification) {
-        if (player.isOnline)
+        if (player.isConnected)
             startQuest(player, tier)
     }
 
