@@ -25,7 +25,8 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
     }
 
     private var tracker: DummyTracker? = null
-    private var currState = ReforgeTableAnimationState.IDLE
+    var currState = ReforgeTableAnimationState.IDLE
+        private set
     private var clock = 0
     private var isPlayerNearby = false
 
@@ -38,9 +39,9 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
         )
 
     private fun enterIdle() {
+        val tracker = findTracker() ?: return
         clock = 0
         currState = ReforgeTableAnimationState.INTO_IDLE
-        val tracker = cacheTracker()
         tracker.animate("idle_into", AnimationModifier.DEFAULT_WITH_PLAY_ONCE) {
             tracker.location().task {
                 tracker.animate("idle")
@@ -51,9 +52,9 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
     }
 
     private fun enterHammer() {
+        val tracker = findTracker() ?: return
         clock = 0
         currState = ReforgeTableAnimationState.INTO_HAMMER
-        val tracker = cacheTracker()
         tracker.animate("hammer_into", AnimationModifier.DEFAULT_WITH_PLAY_ONCE) {
             tracker.location().task {
                 tracker.animate("hammer")
@@ -63,17 +64,18 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
         }
     }
 
-    private fun cacheTracker() : DummyTracker {
-        // Making a HUGE assumption here that the BetterModel element is first
-        // If it isn't, this will fail spectacularly.
-        if (tracker != null) return tracker!!
+    /** The model on the table, or null if CraftEngine hasn't created it yet. Assumes that it is the block's only renderer. */
+    private fun findTracker(): DummyTracker? {
+        tracker?.let { return it }
 
-        val betterModelElement = blockEntity.world.getChunkAtIfLoaded(blockEntity.pos)?.getConstantBlockEntityRenderer(blockEntity.pos)?.elements?.first()
-        val trackerField = betterModelElement!!::class.java.getDeclaredField("dummyTracker")
+        val chunk = blockEntity.world.getChunkAtIfLoaded(blockEntity.pos)
+        val element = chunk?.getConstantBlockEntityRenderer(blockEntity.pos)?.elements?.firstOrNull() ?: return null
+        val trackerField = element::class.java.getDeclaredField("dummyTracker")
         trackerField.isAccessible = true
-        tracker = trackerField.get(betterModelElement) as DummyTracker
-        tracker!!.scaler(ModelScaler.value(1.015f))
-        return tracker!!
+        val found = trackerField.get(element) as? DummyTracker ?: return null
+        found.scaler(ModelScaler.value(MODEL_SCALE))
+        tracker = found
+        return found
     }
 
     override fun <C : BlockEntityController?> createBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> =
@@ -110,6 +112,7 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
     private companion object {
         const val PLAYER_CHECK_INTERVAL = 4
         const val HAMMER_DISTANCE = 2.5
+        const val MODEL_SCALE = 1.015f
         /** When the hammer hits the table, and how long until it does so again, in ticks. */
         const val HAMMER_HIT = 15
         const val HAMMER_CYCLE = 40

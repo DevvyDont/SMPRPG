@@ -21,6 +21,8 @@ import xyz.devvydont.smprpg.block.entity.CookingPotBlockEntityController
 import xyz.devvydont.smprpg.block.behaviors.CuttingBoardBehavior
 import xyz.devvydont.smprpg.block.entity.FreezerBlockEntityController
 import xyz.devvydont.smprpg.block.entity.StationBlockEntityController
+import xyz.devvydont.smprpg.block.entity.renderers.ReforgeTableBlockEntityController
+import xyz.devvydont.smprpg.block.entity.renderers.ReforgeTableBlockEntityController.ReforgeTableAnimationState
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.recipe.core.CookingPotRecipe
 import xyz.devvydont.smprpg.recipe.core.CustomRecipe
@@ -49,6 +51,9 @@ class StationTests {
         matchingItemsPickUpTheOutput(),
         potsAcceptEveryPlate(),
         cuttingBoardsNeedTheRightTool(),
+        openStationsKeepTheirLook(Stations.FREEZER),
+        openStationsKeepTheirLook(Stations.COOKING_POT),
+        reforgeTablesNoticePlayers(),
         stationsRefuseWrongItems(Stations.FREEZER, listOf(FreezerBlockEntityController.FUEL_SLOT, FreezerBlockEntityController.OUTPUT_SLOT)),
         stationsRefuseWrongItems(Stations.COOKING_POT, listOf(CookingPotBlockEntityController.PLATING_SLOT, CookingPotBlockEntityController.OUTPUT_SLOT)),
         shiftClicksFillStationsOnce(),
@@ -224,6 +229,39 @@ class StationTests {
         expect(plates.size > 1 && refused.isEmpty()) { "the pot refused $refused of $plates" }
     }
 
+    private fun openStationsKeepTheirLook(type: Key) = SmokeTest("a ${type.value()} looks the same while it is open") {
+        val station = Stations.place(type, STATION_POSITION)
+        val player = TestPlayer.fresh()
+        yield(MENU_TICKS)
+        val before = station.contents.map { it?.clone() }
+        player.bukkit.openInventory(station)
+        yield(HOPPER_TICKS)
+        val changed = before.indices.filter { station.getItem(it) != before[it] }
+        player.reset()
+        expect(before.count { it != null } >= DRAWN_SLOTS) { "the menu was never drawn" }
+        expect(changed.isEmpty()) { "the items in slots $changed changed" }
+    }
+
+    /** Only the first step, because BetterModel doesn't finish animations that no client can see. */
+    private fun reforgeTablesNoticePlayers() = SmokeTest("a reforge table reacts to a player who comes near") {
+        val location = Stations.at(REFORGE_POSITION)
+        val player = TestPlayer.fresh()
+        player.bukkit.teleport(location.clone().add(0.5, FAR_FROM_TABLE, 0.5))
+        expect(CraftEngineBlocks.place(location, Key.of("smprpg:reforge_table"), false)) { "could not place the table" }
+        val table = Stations.controllerAt(REFORGE_POSITION) as ReforgeTableBlockEntityController
+        yield(MENU_TICKS)
+        val stateAlone = table.currState
+        repeat(REFORGE_TICKS) {
+            player.bukkit.teleport(location.clone().add(0.5, NEAR_TABLE, 0.5))
+            yield(1L)
+        }
+        val stateNearPlayer = table.currState
+        CraftEngineBlocks.remove(location.block)
+        player.reset()
+        expectEquals(ReforgeTableAnimationState.IDLE, stateAlone, "the table alone")
+        expectEquals(ReforgeTableAnimationState.INTO_HAMMER, stateNearPlayer, "the table near a player")
+    }
+
     private fun cuttingBoardsNeedTheRightTool() = SmokeTest("a cutting board needs the tool of its recipe") {
         val tools = mapOf(
             item(Material.IRON_AXE) to CuttingTool.AXE,
@@ -305,6 +343,11 @@ class StationTests {
         const val STATION_POSITION = 5
         const val HOPPER_POSITION = 7
         const val HOPPER_TICKS = 40L
+        const val DRAWN_SLOTS = 20
+        const val REFORGE_POSITION = 8
+        const val REFORGE_TICKS = 10
+        const val NEAR_TABLE = 1.0
+        const val FAR_FROM_TABLE = 30.0
         const val STATION_MARGIN_TICKS = 20L
     }
 }
@@ -336,7 +379,7 @@ object Stations {
         else -> throw AssertionError("no station at position $position, but $controller")
     }
 
-    private fun controllerAt(position: Int): BlockEntityController? {
+    fun controllerAt(position: Int): BlockEntityController? {
         val location = at(position)
         val storage = BukkitAdaptor.adapt(location.world).storageWorld()
         return storage.getBlockEntityAtIfLoaded(BlockPos(location.blockX, location.blockY, location.blockZ))?.controller
