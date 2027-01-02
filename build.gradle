@@ -1,3 +1,6 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.time.Duration
 import xyz.jpenilla.runpaper.task.RunServer
 
@@ -63,6 +66,9 @@ dependencies {
     compileOnly('com.sk89q.worldedit:worldedit-core:7.3.18') { transitive = false }
     compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.3.18') { transitive = false }
 
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.xerial:sqlite-jdbc:3.49.1.0' // Included with the server at runtime.
 }
 
 // Checks that run inside a real server. See docs/testing.md.
@@ -106,9 +112,58 @@ tasks {
     build {
         dependsOn(shadowJar)
     }
+    test {
+        useJUnitPlatform()
+    }
     runServer {
         minecraftVersion("26.4.1")
         jvmArgs("-XX:+UseParallelGC")
+    }
+}
+
+// The exact plugins the smoke test runs with. Update an entry by changing both lines.
+// ProtocolLib replaces its dev build in place, so its checksum stops matching when a new one comes out.
+def smokeServerPlugins = [
+        CraftEngine: [
+                url   : 'https://cdn.modrinth.com/data/tRX6FMfQ/versions/66Teusdi/craft-engine-plugin-26.12.3.jar',
+                sha256: '11a6b2586607f2927920cefea420a44a9decdbf7d26a086510f39dd3c55e637e'],
+        BetterModel: [
+                url   : 'https://cdn.modrinth.com/data/4h8rX3rt/versions/xuXsibJT/bettermodel-3.10.0-SNAPSHOT-568-paper.jar',
+                sha256: 'eea1e4359f72ca316f1aef5abfe9f245fa0a6432d9f83d9f5c539e4306f38e69'],
+        ProtocolLib: [
+                url   : 'https://github.com/dmulloy2/ProtocolLib/releases/download/dev-build/ProtocolLib.jar',
+                sha256: 'f6f38464909815453005a28ce621fea43539ad6a76b7aa3041c52a7ee8018937'],
+        VaultUnlocked: [
+                url   : 'https://cdn.modrinth.com/data/ayRaM8J7/versions/iuCIaDs0/VaultUnlocked-2.13.0.jar',
+                sha256: '65d805e2c02fa5d8778bf12c49e23b016075a5a4f1f5c25a1222fc15527a1114'],
+        WorldEdit: [
+                url   : 'https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar',
+                sha256: '2c93b35abf43251dc82f07cdf22fc1c9496498228359a31267b797970ad0883e'],
+        WorldGuard: [
+                url   : 'https://cdn.modrinth.com/data/DKY9btbd/versions/dsmlZDF4/worldguard-bukkit-7.0.22.jar',
+                sha256: '63cd44720f57312dc23bdeddab8996c4a9453f977ed7fece546fedb916e42291']
+]
+def downloadedPlugins = layout.projectDirectory.dir('.gradle/smoke-plugins')
+
+tasks.register('downloadSmokePlugins') {
+    inputs.property('plugins', smokeServerPlugins)
+    outputs.dir(downloadedPlugins)
+    doLast {
+        def sha256 = { File file -> MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString() }
+        smokeServerPlugins.each { name, plugin ->
+            def jar = downloadedPlugins.file("${name}.jar").asFile
+            if (jar.exists() && sha256(jar) == plugin.sha256) {
+                return
+            }
+            def download = new File(temporaryDir, jar.name)
+            download.withOutputStream { output -> new URI(plugin.url).toURL().withInputStream { output << it } }
+            def actual = sha256(download)
+            if (actual != plugin.sha256) {
+                throw new GradleException("The $name download changed: expected ${plugin.sha256} but got $actual. " +
+                        "Check the new version, then update its checksum in build.gradle.")
+            }
+            Files.move(download.toPath(), jar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 }
 
@@ -120,13 +175,19 @@ tasks.register('smokeTestJar', Jar) {
     destinationDirectory = layout.buildDirectory.dir('smoke-libs')
 }
 
-// Starts from a clean server each time, using the plugins and CraftEngine content of the normal test server. Downloaded
-// libraries are kept because unpacking them is slow.
+// Starts from a clean server each time, using only downloaded plugins and tracked files, so it runs the same everywhere.
+// Downloaded libraries are kept because unpacking them is slow.
 tasks.register('prepareSmokeServer', Sync) {
-    from('run/plugins') {
-        include '*.jar', 'CraftEngine/**', 'BetterModel/**'
-        exclude 'CraftEngine/generated/**', 'CraftEngine/data.db*', 'BetterModel/players/**', 'BetterModel/build.zip'
+    from(tasks.named('downloadSmokePlugins')) {
         into 'plugins'
+    }
+    from('run/plugins') {
+        include 'CraftEngine/cache/**', 'CraftEngine/resources/**', 'CraftEngine/translations/**'
+        include 'BetterModel/armors/**', 'BetterModel/models/**'
+        into 'plugins'
+    }
+    from('resourcepack') {
+        into 'resourcepack'
     }
     from('src/smokeTest/server')
     into smokeServer
@@ -142,7 +203,7 @@ def smokeBoot = { String taskName, String resultFile, Object previous ->
         runDirectory = smokeServer
         pluginJars(tasks.named('shadowJar').flatMap { it.archiveFile }, tasks.named('smokeTestJar').flatMap { it.archiveFile })
         args '--nogui'
-        timeout = Duration.ofMinutes(10)
+        timeout = Duration.ofMinutes(5)
         doFirst { delete smokeServer.get().file(resultFile) }
         doLast {
             def results = smokeServer.get().file(resultFile).asFile

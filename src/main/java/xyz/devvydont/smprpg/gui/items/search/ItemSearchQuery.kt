@@ -23,7 +23,7 @@ class ItemSearchQuery private constructor(private val orGroups: List<List<Search
     /**
      * Returns whether the item satisfies the query: at least one OR-group whose every term matches.
      */
-    fun matches(item: SearchableItem): Boolean {
+    fun matches(item: SearchableText): Boolean {
         if (matchesEverything())
             return true
         return orGroups.any { group -> group.all { term -> term.matches(item) } }

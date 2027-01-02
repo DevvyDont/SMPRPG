@@ -28,14 +28,14 @@ Size: **S** is about one working session, **M** a few, **L** many.
 
 Large refactors without tests would be guesswork.
 
-- [ ] Unit tests for logic that needs no server: balances, skill curve, stat curve, search.
-- [ ] Data checks as tests: every id resolves, no two recipes share a pattern, every model exists.
+- [x] Unit tests for logic that needs no server: balances, skill curve, stat curve, search.
+- [x] Data checks as tests: every id resolves, no two recipes share a pattern, every item's model exists.
 - [x] A smoke test in the repo that boots a real server, joins a simulated player, checks the basics and returns pass or fail.
       See [`testing.md`](testing.md).
 - [ ] Move the remaining [`tools/prototypes`](../tools/prototypes/README.md) into it: mining, `/pay`, trades and world generation.
-- [ ] Run the smoke test in CI. ProtocolLib's dev build can't be pinned to a version, so verify its checksum.
+- [x] Run the smoke test in CI. ProtocolLib's dev build can't be pinned to a version, so its checksum is verified.
 - [ ] Move our server files out of the ignored `run/` folder into a tracked `server/` folder that is copied in.
-- [ ] Ship only the `-all` jar in releases.
+- [x] Ship only the `-all` jar in releases.
 
 **Done when:** one command says whether the plugin still works, and CI runs it on every PR.
 

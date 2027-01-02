@@ -16,7 +16,7 @@ class SearchTerm private constructor(
      * Returns whether the given item satisfies this term. For a normal term that means the item's field contains the
      * value; for a negated term it means the field does NOT contain the value.
      */
-    fun matches(item: SearchableItem): Boolean {
+    fun matches(item: SearchableText): Boolean {
         val contains = item.textFor(field).contains(value)
         return contains != negated
     }

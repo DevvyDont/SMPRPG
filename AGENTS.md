@@ -29,13 +29,12 @@ downloads it. The build has been verified green on a local JDK 21.
 Run from the repo root (`.\gradlew` in PowerShell on Windows, `./gradlew` elsewhere):
 
 - `./gradlew build` — compiles all Java + Kotlin and produces the shaded jar in
-  `build/libs/`. **This is the primary correctness gate: there is currently no `src/test`,
-  so a green build is the main automated signal.** Run it before declaring a change done.
+  `build/libs/`. Also runs the unit tests in `src/test/kotlin`. Run it before declaring a change done.
 - `./gradlew runServer` — boots a throwaway Paper test server at the Minecraft version set
   in `build.gradle` (`runServer { minecraftVersion(...) }`). It requires the hard-dependency
   plugins to be present: run-paper **cannot** auto-download CraftEngine / BetterModel /
   ProtocolLib, so place those jars manually in the run server's `plugins/` folder.
-- `./gradlew smokeTest` — boots a throwaway server twice and checks gameplay, menus and saving on it (about 90 seconds). Run it
+- `./gradlew smokeTest` — boots a throwaway server twice and checks gameplay, menus and saving on it (about two minutes). Run it
   after changing menus, stations, items or combat, and add a check when you fix a bug. See `docs/testing.md`.
 - `./gradlew shadowJar` — the jar only.
 
