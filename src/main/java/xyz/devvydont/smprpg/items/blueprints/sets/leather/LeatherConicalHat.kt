@@ -16,7 +16,6 @@ import xyz.devvydont.smprpg.items.base.CustomAttributeItem
 import xyz.devvydont.smprpg.items.interfaces.*
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.items.ToolStats
-import java.util.List
 
 class LeatherConicalHat(itemService: ItemService, type: CustomItemType) : CustomAttributeItem(itemService, type),
     IBreakableEquipment, IDyeable, IModelOverridden, IEquippableOverride, IRepairable {

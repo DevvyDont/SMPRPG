@@ -83,14 +83,16 @@ The cost of the slow paths hasn't been measured. Profile with spark before optim
 
 ## Unused code and files
 
-- `pom.xml`, `gui/sample`, `functions/SMPRPGFunctions.kt`, `SMPRPGBlockEntityTypes.kt`, `ShamblingNMSEntity`, `SlayerCreature`,
-  `LeveledWaterAnimal`, `BlockSpawnCondition`, several `util` helpers and a handful of items.
-- About 70 resource pack entries that point to missing models, and up to 231 textures that look unused.
-- 23 CraftEngine files in git that are unmodified copies from its jar.
+The unused code, `pom.xml` and the resource pack entries that pointed to missing models are gone. Still open:
 
-Not unused: the drill system (25 part and fuel classes, no drill yet) is unfinished content that we plan to complete.
+- Up to 231 textures look unused. Some may belong to planned content, so decide on each one before deleting it.
 
-Scripts can't see ids built at runtime, so check each one before deleting.
+These look unused but must stay:
+
+- Unfinished content: the drill system (25 part and fuel classes, no drill yet), `ShardStrikeSpellScroll`, and
+  `RareItemDropPreventionListener`, which is switched off because it could delete items.
+- 22 CraftEngine images in `run/plugins/CraftEngine/resources/internal` that are copies from its jar. CraftEngine doesn't recreate
+  them when the rest of that folder exists, so the recipe browser would lose its textures.
 
 ## Worth keeping and copying
 

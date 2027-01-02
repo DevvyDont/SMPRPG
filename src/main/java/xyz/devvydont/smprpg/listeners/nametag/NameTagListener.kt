@@ -62,7 +62,7 @@ class NameTagListener : ToggleableListener() {
         if (event.hand != EquipmentSlot.HAND) return
 
         val player = event.player
-        val item = player.inventory.getItem(event.hand) ?: return
+        val item = player.inventory.getItem(event.hand)
         if (item.type != Material.NAME_TAG) return
 
         // We fully own name tag interactions, so vanilla never gets a chance to apply its own name.

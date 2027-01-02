@@ -224,7 +224,7 @@ class EntityDamageCalculatorService : Listener, IService {
         if (event.dealer !is LivingEntity)
             return
 
-        val dealer = event.dealer as LivingEntity
+        val dealer = event.dealer
 
         val strength: PotionEffect? = dealer.getPotionEffect(PotionEffectType.STRENGTH)
         val weakness: PotionEffect? = dealer.getPotionEffect(PotionEffectType.WEAKNESS)
@@ -579,7 +579,7 @@ class EntityDamageCalculatorService : Listener, IService {
 
         if (event.dealer !is Player)
             return
-        val player = event.dealer as Player
+        val player = event.dealer
 
         // We only care about melee interactions. Events caused by other sources are not affected by cooldown.
         if (event.originalEvent.cause != DamageCause.ENTITY_ATTACK)
@@ -610,7 +610,7 @@ class EntityDamageCalculatorService : Listener, IService {
             return
 
         if (event.dealer !is LivingEntity) return
-        val living = event.dealer as LivingEntity
+        val living = event.dealer
 
         // Get the sweeping efficiency. This is quite literally just a multiplier on the damage.
         val sweepingEfficiency = instance.getAttribute(living, AttributeWrapper.SWEEPING)

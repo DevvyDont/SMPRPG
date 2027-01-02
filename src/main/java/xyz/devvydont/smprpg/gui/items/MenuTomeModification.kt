@@ -37,7 +37,7 @@ class MenuTomeModification(player: Player, val blueprint: TomeBlueprint, val tom
             this.setSlot(i, BORDER_VOID_TOME)
         }
         val data = tome.getData(DataComponentTypes.CONTAINER)
-        val spells: MutableList<ItemStack> = data!!.contents()
+        val spells: List<ItemStack> = data!!.contents()
         var j = 0
         for (i in startSlot..<startSlot + blueprint.getModifiedMaxSlots(tome)) {
             this.clearSlot(i)

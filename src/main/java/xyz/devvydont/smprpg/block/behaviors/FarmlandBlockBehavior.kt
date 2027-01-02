@@ -62,6 +62,7 @@ class FarmlandBlockBehavior(blockDefinition: BlockDefinition,
         if (CraftEngineBlocks.isCustomBlock(blockAbove)) {
             val nms_AboveState = BlockStateUtils.getBlockState(blockAbove) as BlockState  // We are going to use NMS state to work with lower level settings
             val isGate = CraftEngineBlocks.getCustomBlockState(blockAbove)!!.behavior().getFirst(FenceGateBlockBehavior::class.java) != null
+            @Suppress("DEPRECATION") // Vanilla farmland makes the same check.
             return (!nms_AboveState.isSolid || isGate)
         }
         else {
@@ -116,7 +117,7 @@ class FarmlandBlockBehavior(blockDefinition: BlockDefinition,
                 }
                 else moisture = max(moisture - 1, 0)
             }
-            val properties = CompoundTag(mutableMapOf(Pair("moisture", IntTag(moisture) as Tag)))
+            val properties = CompoundTag(mutableMapOf(Pair("moisture", IntTag.valueOf(moisture) as Tag)))
             CraftEngineBlocks.place(blockLoc, blockDefinition.id(), properties, false)
         }
     }

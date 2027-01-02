@@ -13,7 +13,7 @@ class DragonsteelIngot(itemService: ItemService, type: CustomItemType) : CraftEn
     ISellable, IModelOverridden {
     override val itemClassification: ItemClassification get() = ItemClassification.MATERIAL
 
-    override fun getWorth(itemStack: ItemStack): Int { return 200000 * itemStack.amount }
+    override fun getWorth(item: ItemStack): Int { return 200000 * item.amount }
 
     override fun getDisplayKey(): Key { return IModelOverridden.ofItemTypeInDirectory(customItemType, "materials") }
 }

@@ -17,7 +17,7 @@ class SulfurFamilyBlueprint(itemService: ItemService, type: CustomItemType) :
 
     override val itemClassification get() = ItemClassification.MATERIAL
 
-    override fun getWorth(itemStack: ItemStack) = calculateCompressedWorth(itemStack)
+    override fun getWorth(item: ItemStack) = calculateCompressedWorth(item)
 
     override fun getDisplayKey(): Key = when (customItemType) {
         CustomItemType.SULFUR, CustomItemType.ENCHANTED_SULFUR, CustomItemType.SULFUR_SINGULARITY ->

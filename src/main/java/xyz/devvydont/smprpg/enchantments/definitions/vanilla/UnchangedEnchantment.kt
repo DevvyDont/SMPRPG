@@ -3,6 +3,7 @@ package xyz.devvydont.smprpg.enchantments.definitions.vanilla
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.plugin.lifecycle.event.handler.LifecycleEventHandler
 import io.papermc.paper.registry.TypedKey
+import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.data.EnchantmentRegistryEntry
 import io.papermc.paper.registry.event.RegistryEntryAddEvent
 import io.papermc.paper.registry.event.RegistryEvents
@@ -20,7 +21,7 @@ abstract class UnchangedEnchantment(key: TypedKey<Enchantment>) : VanillaEnchant
         check(!isBootstrapped) { "Enchantment " + javaClass.getName() + " is already bootstrapped!" }
 
         context.getLifecycleManager().registerEventHandler(
-            RegistryEvents.ENCHANTMENT.entryAdd()
+            RegistryEvents.entryAdd(RegistryKey.ENCHANTMENT)
                 .newHandler(LifecycleEventHandler { event: RegistryEntryAddEvent<Enchantment, EnchantmentRegistryEntry.Builder> ->
                     event.builder()
                         .description(displayName)

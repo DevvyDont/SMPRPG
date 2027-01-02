@@ -36,7 +36,7 @@ class FireballCollideListener : ToggleableListener() {
             .location(event.entity.location)
             .count(24)
             .receivers(32, true)
-            .extra(0.05)
+            .speed(0.05)
             .spawn()
 
         for (living in event.entity.location.getNearbyLivingEntities(FireballAbilityHandler.Companion.ENGULF_RADIUS)) {

@@ -104,13 +104,13 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
             item.amount--
         board.setItemStack(placementStack)
         if (!placementStack.isEmpty) {
-            val bukkitWorld = board.blockEntity.world.world().platformWorld() as World
+            val bukkitWorld = board.board.world.world().platformWorld() as World
             bukkitWorld.playSound(
                 Location(
                     bukkitWorld,
-                    board.blockEntity.pos.x.toDouble(),
-                    board.blockEntity.pos.y.toDouble(),
-                    board.blockEntity.pos.z.toDouble()
+                    board.board.pos.x.toDouble(),
+                    board.board.pos.y.toDouble(),
+                    board.board.pos.z.toDouble()
                 ),
                 Sound.BLOCK_WOOD_PLACE,
                 1.0f,
@@ -131,7 +131,7 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
             if (damage.get() >= maxDamage)
                 return false
         }
-        val dropPos = Vec3d.atCenterOf(board.blockEntity.pos)
+        val dropPos = Vec3d.atCenterOf(board.board.pos)
         for (recipe in cuttingBoardRecipes()) {
             if (recipe.input.matchesType(board.item)) {
                 // TODO: tool tags are not wired up yet, so every cutting board recipe currently requires a
@@ -141,7 +141,7 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
                     for (output in recipe.results) {
                         if (Random.nextDouble() <= output.chance) {
                             val itemStack = output.generate() ?: continue
-                            board.blockEntity.world.world
+                            board.board.world.world
                                 .dropItemNaturally(
                                     dropPos,
                                     BukkitItemManager.instance().wrap(itemStack)
@@ -153,7 +153,7 @@ class CuttingBoardBehavior(blockDefinition: BlockDefinition) : BukkitBlockBehavi
                         player.swingHand(InteractionHand.MAIN_HAND)
                     }
                     board.setItemStack(ItemStack.empty())
-                    board.blockEntity.world.world.playBlockSound(dropPos,
+                    board.board.world.world.playBlockSound(dropPos,
                         SoundData(Key.of(KeyStore.AUDIO_CUTTING_BOARD_CUT.toString()),
                             SoundData.SoundValue.FIXED_1,
                             SoundData.SoundValue.FIXED_1))

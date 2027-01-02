@@ -368,7 +368,6 @@ class AetherDimensionService : IService, Listener {
                         }
                     }
                 }
-                else -> {}
             }
             fillPortalBlocks(axis, block, facesToExpand, mutableSetOf())
         }

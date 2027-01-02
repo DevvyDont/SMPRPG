@@ -105,12 +105,7 @@ class SMPRPGBootstrapper : PluginBootstrap {
                 for (command in commandsToRegister) {
 
                     if (command is LegacyCommand)
-                        commands.register(
-                        command.name,
-                        command.description,
-                        command.aliases,
-                        command
-                        )
+                        commands.register(command.name, command.description, command.aliases, command)
 
                     if (command is ICommand)
                         commands.register(command.getRoot())

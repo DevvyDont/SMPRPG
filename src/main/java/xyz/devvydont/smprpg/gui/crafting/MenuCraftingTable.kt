@@ -114,13 +114,13 @@ class MenuCraftingTable(player: Player) : MenuBase(player, ROWS), IRecipeDepende
         val match = craftable() ?: run { playInvalidAnimation(); return }
         val result = match.result
         val cursor = event.cursor
-        val cursorOccupied = cursor != null && !cursor.isEmpty
-        if (cursorOccupied && !canStackOnto(cursor!!, result)) {
+        val cursorOccupied = !cursor.isEmpty
+        if (cursorOccupied && !canStackOnto(cursor, result)) {
             playInvalidAnimation()
             return
         }
         consumeMatch(match)
-        val held = if (cursorOccupied) cursor!!.clone().apply { amount += result.amount } else result.clone()
+        val held = if (cursorOccupied) cursor.clone().apply { amount += result.amount } else result.clone()
         player.setItemOnCursor(held)
         // A cancelled click leaves the client thinking the cursor is empty; resync it next tick.
         Bukkit.getScheduler().runTaskLater(plugin, Runnable { player.updateInventory() }, 1L)

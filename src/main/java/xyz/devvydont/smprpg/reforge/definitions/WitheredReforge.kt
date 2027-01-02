@@ -53,13 +53,13 @@ class WitheredReforge(type: ReforgeType) : ReforgeBase(type), Listener {
         if (event.damaged !is LivingEntity)
             return
 
-        val damaged = event.damaged as LivingEntity
+        val damaged = event.damaged
         if (damaged.getPotionEffect(PotionEffectType.WITHER) == null)
             return
 
         if (event.dealer !is LivingEntity)
             return
-        val dealer = event.dealer as LivingEntity
+        val dealer = event.dealer
 
         if (dealer.equipment == null)
             return

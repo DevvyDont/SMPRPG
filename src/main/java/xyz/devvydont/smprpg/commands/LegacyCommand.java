@@ -16,7 +16,6 @@ import java.util.List;
  * A simple command handler. This is to be replaced with the new tree style command builder.
  * See {@link CommandSteal} for a great reference.
  */
-@Deprecated
 public abstract class LegacyCommand implements BasicCommand, ICommandBase {
 
     private String name;

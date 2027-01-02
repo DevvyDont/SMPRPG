@@ -205,7 +205,7 @@ class RecipeService : IService, Listener {
         for ((key, old) in registeredCrafting.toList()) {
             if (newByKey[key] == old) continue
             reloadQueue.add {
-                Bukkit.removeRecipe(key, false)
+                Bukkit.removeRecipe(key)
                 registeredCrafting.remove(key)
             }
             changes++
@@ -413,7 +413,6 @@ class RecipeService : IService, Listener {
      * removed first so this is safe to call again on reload, and both recipes are unlocked by the chain root.
      */
     private fun registerCompressionRecipes() {
-        // Mutate quietly (no per-recipe client resend); callers resync once via Bukkit.updateRecipes().
         for (key in registeredCompression.keys.toList())
             unregisterCompression(key)
 
@@ -424,12 +423,12 @@ class RecipeService : IService, Listener {
 
     /** Remove the two derived Bukkit recipes for a compression edge and forget it. */
     private fun unregisterCompression(key: NamespacedKey) {
-        Bukkit.removeRecipe(NamespacedKey("smprpg", key.value() + "_compress"), false)
-        Bukkit.removeRecipe(NamespacedKey("smprpg", key.value() + "_decompress"), false)
+        Bukkit.removeRecipe(NamespacedKey("smprpg", key.value() + "_compress"))
+        Bukkit.removeRecipe(NamespacedKey("smprpg", key.value() + "_decompress"))
         registeredCompression.remove(key)
     }
 
-    /** Build and register the compress + decompress Bukkit recipes for one compression edge (quietly). */
+    /** Build and register the compress + decompress Bukkit recipes for one compression edge. */
     private fun registerCompressionEdge(recipe: CompressionRecipe, itemService: ItemService) {
         // Only build from the compress direction (N -> 1); the decompress recipe is derived here.
         if (recipe.input.amount <= recipe.result.amount) return
@@ -458,8 +457,8 @@ class RecipeService : IService, Listener {
         decompress.category = CraftingBookCategory.MISC
         decompress.group = group
 
-        Bukkit.addRecipe(compress, false)
-        Bukkit.addRecipe(decompress, false)
+        Bukkit.addRecipe(compress)
+        Bukkit.addRecipe(decompress)
         registeredCompression[recipe.key] = recipe
         if (rootStack != null) {
             itemService.addRecipeUnlock(rootStack, compressKey)
@@ -469,7 +468,7 @@ class RecipeService : IService, Listener {
 
     /** Custom items must match exactly (shared base materials are ambiguous); vanilla items match by material. */
     private fun compressionChoice(id: ItemIdentifier, stack: ItemStack): RecipeChoice =
-        if (id.namespace == "smprpg") ExactChoice(stack) else MaterialChoice(stack.type)
+        if (id.namespace == "smprpg") RecipeChoice.exactChoice(stack) else MaterialChoice(stack.type)
 
     /**
      * Registers the data-driven crafting-table recipes with Bukkit so they work in the player's 2x2 grid, the
@@ -479,9 +478,8 @@ class RecipeService : IService, Listener {
      * in the custom menu). Removed and re-added on reload, and unlocked by each recipe's `unlocked_by` items.
      */
     private fun registerCraftingRecipes() {
-        // Mutate quietly (no per-recipe client resend); callers resync once via Bukkit.updateRecipes().
         for (key in registeredCrafting.keys.toList())
-            Bukkit.removeRecipe(key, false)
+            Bukkit.removeRecipe(key)
         registeredCrafting.clear()
 
         val itemService = SMPRPG.getService(ItemService::class.java)
@@ -489,7 +487,7 @@ class RecipeService : IService, Listener {
             registerCraftingRecipe(recipe, itemService)
     }
 
-    /** Build and register the Bukkit crafting recipe for one registry crafting recipe (quietly). */
+    /** Build and register the Bukkit crafting recipe for one registry crafting recipe. */
     private fun registerCraftingRecipe(recipe: CustomRecipe, itemService: ItemService) {
         val result = recipe.outputs.firstOrNull()?.generate() ?: return
         val key = recipe.key
@@ -520,7 +518,7 @@ class RecipeService : IService, Listener {
             else -> return
         }
 
-        Bukkit.addRecipe(bukkit, false)
+        Bukkit.addRecipe(bukkit)
         registeredCrafting[key] = recipe
         for (unlock in recipe.unlockedBy) {
             val stack = itemService.resolveIdentifier(unlock.asString()) ?: continue
@@ -531,7 +529,7 @@ class RecipeService : IService, Listener {
     /** Resolve a recipe choice for a crafting ingredient: exact for custom items, material for vanilla. */
     private fun craftingChoice(id: ItemIdentifier, itemService: ItemService): RecipeChoice? {
         val stack = itemService.resolveIdentifier(id.asString()) ?: return null
-        return if (id.namespace == "smprpg") ExactChoice(stack) else MaterialChoice(stack.type)
+        return if (id.namespace == "smprpg") RecipeChoice.exactChoice(stack) else MaterialChoice(stack.type)
     }
 
     companion object {
@@ -688,7 +686,7 @@ class RecipeService : IService, Listener {
                 val resultStack = core.result.generate()?.takeIf { it.type != Material.BARRIER } ?: return null
                 val inputStack = core.input.identifier.resolve() ?: return null
                 val choice: RecipeChoice =
-                    if (core.input.identifier.namespace == "smprpg") ExactChoice(inputStack)
+                    if (core.input.identifier.namespace == "smprpg") RecipeChoice.exactChoice(inputStack)
                     else MaterialChoice(inputStack.type)
                 when (core.cook) {
                     SmeltingCookType.FURNACE -> FurnaceRecipe(core.key, resultStack, choice, core.experience, core.time)
@@ -733,7 +731,7 @@ class RecipeService : IService, Listener {
                 val essence = generate(FishTeardown.essenceFor(rarity))
                 if (!essence.isSimilar(item)) continue
                 val key = NamespacedKey(SMPRPG.plugin, "${rarity}_fish_teardown")
-                display.add(CampfireRecipe(key, essence, ExactChoice(fish), 0f, FishTeardown.cookTimeTicks(rarity)))
+                display.add(CampfireRecipe(key, essence, RecipeChoice.exactChoice(fish), 0f, FishTeardown.cookTimeTicks(rarity)))
             }
             return display
         }

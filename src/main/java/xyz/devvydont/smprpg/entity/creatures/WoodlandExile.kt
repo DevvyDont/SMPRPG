@@ -13,7 +13,6 @@ import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.items.ChancedItemDrop
 import xyz.devvydont.smprpg.util.items.LootDrop
 import xyz.devvydont.smprpg.util.persistence.KeyStore
-import java.util.List
 
 class WoodlandExile<T : LivingEntity?> : CustomEntityInstance<T?> {
     constructor(entity: Entity?, entityType: CustomEntityType?) : super(entity, entityType)

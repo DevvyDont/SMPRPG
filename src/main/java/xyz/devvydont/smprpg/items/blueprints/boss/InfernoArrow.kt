@@ -182,7 +182,7 @@ class InfernoArrow(itemService: ItemService, type: CustomItemType) : CustomItemB
 
         val boss = SMPRPG.getService(EntityService::class.java)
             .spawnCustomEntity(CustomEntityType.INFERNAL_PHOENIX, arrow.location)
-        if (boss == null || !boss.getEntity().isValid) {
+        if (!boss.getEntity().isValid) {
             player.sendMessage(ComponentUtils.error("Something went wrong and the boss was not spawned."))
             return
         }

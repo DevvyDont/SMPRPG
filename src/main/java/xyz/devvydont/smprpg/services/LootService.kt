@@ -4,6 +4,7 @@ import com.destroystokyo.paper.ParticleBuilder
 import com.destroystokyo.paper.event.block.BlockDestroyEvent
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent
 import io.papermc.paper.datacomponent.DataComponentTypes
+import io.papermc.paper.loot.LootContextKeys
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.title.Title
@@ -143,7 +144,7 @@ class LootService : IService, Listener {
             .location(location.toCenterLocation())
             .count(50)
             .offset(.35, .25, .35)
-            .extra(0.0)
+            .speed(0.0)
             .spawn()
     }
 
@@ -185,7 +186,7 @@ class LootService : IService, Listener {
                 table = holder.lootTable!!
         }
         val playerLuck : Float = (AttributeService.instance.getOrCreateAttribute(player, AttributeWrapper.LUCK).value / 100.0).toFloat()
-        val ctx = LootContext.Builder(loc).luck(playerLuck).build()
+        val ctx = LootContext.builder(loc.world).with(LootContextKeys.ORIGIN, loc).luck(playerLuck).withRandom(rng).build()
 
         // Handle the easy case where we only need to read already present items.
         if (playerLoot != null && restocksIn > 0) {
@@ -203,7 +204,7 @@ class LootService : IService, Listener {
             return
         }
 
-        table.fillInventory(popupInventory, rng, ctx)
+        table.fillInventory(popupInventory, ctx)
         sanitizeLootInventory(popupInventory)
         holder.persistentDataContainer.set(key, PersistentDataType.BYTE_ARRAY, serializeItemCollection(popupInventory))
         holder.persistentDataContainer.set(getPlayerTimestampKey(player), PersistentDataType.LONG, now)

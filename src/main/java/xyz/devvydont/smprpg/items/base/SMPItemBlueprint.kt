@@ -199,7 +199,6 @@ abstract class SMPItemBlueprint(
             ItemRarity.DIVINE -> 13
             ItemRarity.TRANSCENDENT -> 15
             ItemRarity.SPECIAL -> 17
-            else -> 0
         }
     }
 
@@ -277,7 +276,7 @@ abstract class SMPItemBlueprint(
         }
 
         // Set this item to be vulnerable to damage if it is custom no matter what.
-        if (this.isCustom) meta.damageResistant = null
+        if (this.isCustom) meta.damageResistantTypes = null
 
         // Never allow vanilla attribute data to show.
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)

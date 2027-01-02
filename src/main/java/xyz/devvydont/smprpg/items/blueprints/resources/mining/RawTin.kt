@@ -16,7 +16,7 @@ class RawTin(itemService: ItemService, type: CustomItemType) :
 
     override val itemClassification: ItemClassification get() = ItemClassification.MATERIAL
 
-    override fun getWorth(itemStack: ItemStack): Int = WORTH_PER_ITEM * itemStack.amount
+    override fun getWorth(item: ItemStack): Int = WORTH_PER_ITEM * item.amount
 
     override fun getDisplayKey(): Key =
         IModelOverridden.ofItemTypeInDirectory(CustomItemType.RAW_TIN, "materials")

@@ -17,7 +17,7 @@ class ShulkerDefenseModeFix : ToggleableListener() {
     private fun onShulkerTakeDamageWhileClosed(event: CustomEntityDamageByEntityEvent) {
         if (event.damaged !is Shulker)
             return
-        val shulker = event.damaged as Shulker
+        val shulker = event.damaged
         val multiplier = max(shulker.peek.toDouble(), .1)
         event.multiplyDamage(multiplier)
     }

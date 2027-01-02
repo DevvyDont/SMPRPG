@@ -90,8 +90,6 @@ class TelekinesisBlessing(id: String) : CustomEnchantment(id), Listener {
 
         // Do we have telekinesis?
         val helmet = owner.inventory.helmet
-        if (helmet == null) return false
-
         if (!helmet.containsEnchantment(enchantment)) return false
 
         // Do we have an empty spot in our inventory?
@@ -151,8 +149,6 @@ class TelekinesisBlessing(id: String) : CustomEnchantment(id), Listener {
 
         // Do we have telekinesis?
         val helmet = owner.inventory.helmet
-        if (helmet == null) return false
-
         if (!helmet.containsEnchantment(enchantment)) return false
 
         // Do we have an empty spot in our inventory?

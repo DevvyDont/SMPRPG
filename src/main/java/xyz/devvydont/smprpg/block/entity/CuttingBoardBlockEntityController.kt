@@ -23,10 +23,10 @@ import xyz.devvydont.smprpg.services.ItemService
 import java.util.function.Consumer
 
 
-class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavior: CuttingBoardBehavior) : BlockEntityController(blockEntity) {
+class CuttingBoardBlockEntityController(val board: BlockEntity, val behavior: CuttingBoardBehavior) : BlockEntityController(board) {
 
     var item: ItemStack
-    var cacheMetadata: List<Object> = listOf()
+    var cacheMetadata: List<Any> = listOf()
     val version = VersionHelper.WORLD_VERSION
     var element: CuttingBoardDisplayElement
 
@@ -79,7 +79,7 @@ class CuttingBoardBlockEntityController(val blockEntity: BlockEntity, val behavi
 
     fun updateMetadata() {
         val facing = blockEntity.blockState.customBlockState().getProperty<Direction>("facing").toString()
-        val metadataValues: List<Object> = ArrayList()
+        val metadataValues: List<Any> = ArrayList()
         DisplayData.ItemDisplayData.ItemStack.addEntityData(BukkitAdaptor.adapt(item).minecraftItem(), metadataValues)
         DisplayData.ItemDisplayData.ItemTransform.addEntityData(7, metadataValues)  // GROUND
         when (facing) {

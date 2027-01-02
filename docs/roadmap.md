@@ -43,8 +43,8 @@ Large refactors without tests would be guesswork.
 
 - [x] Fix everything marked M1 in the audit, starting with the duplication and item loss problems. What the smoke test can't
       check is in the [playtest checklist](playtest-checklist.md).
-- [ ] Delete unused code and files, `pom.xml`, and unmodified CraftEngine files.
-- [ ] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
+- [x] Delete unused code and files, `pom.xml`, and broken resource pack entries. What looks unused but stays is in the audit.
+- [x] Get compiler warnings to zero, except the 21 about `DamageModifier`, which M2 removes.
 - [ ] Update the recipe and permission docs. Add "how to add an item, block, mob and recipe".
 
 **Done when:** no M1 rows remain in the audit and only the `DamageModifier` warnings are left.

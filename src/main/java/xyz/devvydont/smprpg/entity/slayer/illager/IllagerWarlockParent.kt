@@ -149,7 +149,7 @@ open class IllagerWarlockParent
     fun onWarlockTakeDamage(event: EntityDamageEvent) {
         val entity = event.entity
         if (entity == this._entity) {
-            if (entity.isInvulnerable) {
+            if (entity.isMarkedInvulnerable) {
                 event.isCancelled = true
                 return
             }

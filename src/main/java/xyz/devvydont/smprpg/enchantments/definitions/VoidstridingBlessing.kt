@@ -59,11 +59,9 @@ class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
 
     private fun damageBoots(player: Player) {
         val boots = player.equipment.boots
-        if (boots != null) {
-            if (playerHasAttributeActive(player)) {
-                boots.damage(1, player)
-                blueprint(boots).updateItemData(boots)
-            }
+        if (playerHasAttributeActive(player)) {
+            boots.damage(1, player)
+            blueprint(boots).updateItemData(boots)
         }
     }
 
@@ -75,7 +73,7 @@ class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
     }
 
     private fun isWearingActiveBoots(player: Player): Boolean {
-        val boots = player.inventory.boots ?: return false
+        val boots = player.inventory.boots
         if (boots.getEnchantmentLevel(enchantment) == 0)
             return false
 

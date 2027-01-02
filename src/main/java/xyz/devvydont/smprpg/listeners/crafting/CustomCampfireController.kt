@@ -272,7 +272,7 @@ class CustomCampfireController : ToggleableListener() {
 
     private fun consumeFromHand(player: Player, hand: EquipmentSlot) {
         val current = player.inventory.getItem(hand)
-        if (current == null || current.isEmpty) return
+        if (current.isEmpty) return
         val remaining = current.amount - 1
         player.inventory.setItem(hand, if (remaining <= 0) null else current.asQuantity(remaining))
     }

@@ -113,7 +113,7 @@ class CriticalDamageListener : ToggleableListener() {
 
         // If this isn't a fully charged attack, it can't be a crit. Players use the charge captured
         // at swing time, since the live cooldown is reset before this event fires.
-        if (event.dealer is Player && EntityDamageCalculatorService.getMeleeAttackCharge(event.dealer as Player) < EntityDamageCalculatorService.COOLDOWN_FORGIVENESS_THRESHOLD)
+        if (event.dealer is Player && EntityDamageCalculatorService.getMeleeAttackCharge(event.dealer) < EntityDamageCalculatorService.COOLDOWN_FORGIVENESS_THRESHOLD)
             return
 
         // We have met all the conditions for a crit.
@@ -135,13 +135,13 @@ class CriticalDamageListener : ToggleableListener() {
 
         // If this isn't a fully charged attack, it can't be a crit. Players use the charge captured
         // at swing time, since the live cooldown is reset before this event fires.
-        if (event.dealer is Player && EntityDamageCalculatorService.getMeleeAttackCharge(event.dealer as Player) < EntityDamageCalculatorService.COOLDOWN_FORGIVENESS_THRESHOLD)
+        if (event.dealer is Player && EntityDamageCalculatorService.getMeleeAttackCharge(event.dealer) < EntityDamageCalculatorService.COOLDOWN_FORGIVENESS_THRESHOLD)
             return
 
         // No point on continuing unless the dealer can have attributes.
         if (event.dealer !is LivingEntity)
             return
-        val living = event.dealer as LivingEntity
+        val living = event.dealer
 
         // If the dealer does not have a critable item, ignore any calculations.
         val equipment = living.equipment;
@@ -175,7 +175,7 @@ class CriticalDamageListener : ToggleableListener() {
         if (event.projectile !is AbstractArrow)
             return
 
-        val arrow = event.projectile as AbstractArrow
+        val arrow = event.projectile
         if (arrow.isCritical)
             event.isCritical = true
     }
