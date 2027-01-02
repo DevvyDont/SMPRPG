@@ -4,12 +4,12 @@ import org.bukkit.Material
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Trident
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.inventory.EntityEquipment
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.Passive
+import xyz.devvydont.smprpg.damage.DamageStage
 import xyz.devvydont.smprpg.entity.fishing.SeaCreature
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.interfaces.IPassiveProvider
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
@@ -19,9 +19,9 @@ class AnglerListener : ToggleableListener() {
     /**
      * When a sea creature takes damage from an item with angler.
      */
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(ignoreCancelled = true)
     @Suppress("unused")
-    private fun onTakeDamage(event: CustomEntityDamageByEntityEvent) {
+    private fun onTakeDamage(event: DamageCalculationEvent) {
         if (event.dealer !is LivingEntity)
             return
 
@@ -36,7 +36,7 @@ class AnglerListener : ToggleableListener() {
             val blueprint = blueprint(event.projectile.itemStack)
             if (blueprint is IPassiveProvider) {
                 if (blueprint.getPassives().contains(Passive.ANGLER)) {
-                    event.multiplyDamage(AbyssalAnnihilationListener.Companion.MULTIPLIER.toDouble())
+                    event.multiplyDamage(DamageStage.ITEMS, MULTIPLIER.toDouble())
                     return
                 }
             }
@@ -52,7 +52,7 @@ class AnglerListener : ToggleableListener() {
         val blueprint = blueprint(mainItem)
         if (blueprint is IPassiveProvider)
             if (blueprint.getPassives().contains(Passive.ANGLER))
-                event.multiplyDamage(MULTIPLIER.toDouble())
+                event.multiplyDamage(DamageStage.ITEMS, MULTIPLIER.toDouble())
     }
 
     companion object {

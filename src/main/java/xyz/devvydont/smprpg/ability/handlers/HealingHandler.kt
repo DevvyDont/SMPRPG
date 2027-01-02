@@ -55,7 +55,7 @@ class HealingHandler(val healingPerHalfSecond: Int, val secondsActive: Int) : Ab
                     .count(2)
                     .offset(.25, .1, .25)
                     .receivers(10)
-                    .extra(0.0)
+                    .speed(0.0)
                     .spawn()
             }
 

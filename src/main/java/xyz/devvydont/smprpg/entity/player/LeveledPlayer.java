@@ -509,11 +509,6 @@ public class LeveledPlayer extends LeveledEntity<Player> implements Listener {
     }
 
     @Override
-    public void resetLevel() {
-        // Does nothing
-    }
-
-    @Override
     public void dimNametag() {
         // Does nothing
     }

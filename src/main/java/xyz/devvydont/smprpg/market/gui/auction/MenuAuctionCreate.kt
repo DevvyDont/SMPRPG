@@ -7,6 +7,7 @@ import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.ItemStack
@@ -38,11 +39,23 @@ class MenuAuctionCreate(
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         event.titleOverride(Component.text("Create Auction"))
         render()
-        savedItem?.let {
-            inventory.setItem(ITEM_SLOT, it)
-            savedItem = null
-            updateConfirmButton()
-        }
+        restoreSavedItem()
+    }
+
+    /**
+     * Moves the chosen item from the player's inventory back into the menu after they used the settings dialog. The
+     * player holds the item while the dialog is open, so disconnecting can't lose it. If they no longer have it, the
+     * slot stays empty.
+     */
+    private fun restoreSavedItem() {
+        val item = savedItem ?: return
+        savedItem = null
+        if (!player.inventory.containsAtLeast(item, item.amount))
+            return
+
+        player.inventory.removeItem(item.clone())
+        inventory.setItem(ITEM_SLOT, item)
+        updateConfirmButton()
     }
 
     override fun handleInventoryClicked(event: InventoryClickEvent) {
@@ -60,6 +73,12 @@ class MenuAuctionCreate(
         if (event.clickedInventory == inventory && event.slot == ITEM_SLOT) {
             event.isCancelled = false
         }
+    }
+
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex == ITEM_SLOT
+
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
+        Bukkit.getScheduler().runTaskLater(plugin, Runnable { updateConfirmButton() }, 0L)
     }
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
@@ -144,7 +163,6 @@ class MenuAuctionCreate(
 
     private fun openSettingsDialog() {
         val savedItemCopy = inventory.getItem(ITEM_SLOT)?.clone()
-        inventory.setItem(ITEM_SLOT, null)
         openSubMenu(
             DialogAuctionSettings(
                 player, parentMenu, selectedType, selectedDurationIndex,

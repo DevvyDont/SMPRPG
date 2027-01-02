@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Wither;
 import org.bukkit.entity.WitherSkeleton;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.EquipmentSlotGroup;
@@ -21,6 +20,8 @@ import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment;
 import xyz.devvydont.smprpg.items.interfaces.IHeaderDescribable;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
+import xyz.devvydont.smprpg.damage.DamageStage;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
 import xyz.devvydont.smprpg.util.items.AbilityUtil;
 
@@ -81,8 +82,8 @@ public abstract class ReaverArmorSet extends CustomAttributeItem implements IHea
         return DURABILITY;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void __onTakeWitherDamageWhileWearing(EntityDamageEvent event) {
+    @EventHandler
+    public void __onTakeWitherDamageWhileWearing(DamageCalculationEvent event) {
 
         var directEntityIsWitherType = event.getDamageSource().getCausingEntity() instanceof WitherSkeleton ||
                 event.getDamageSource().getCausingEntity() instanceof Wither;
@@ -93,7 +94,7 @@ public abstract class ReaverArmorSet extends CustomAttributeItem implements IHea
             return;
 
         // Check if we are wearing the set
-        if (!(event.getEntity() instanceof Player player))
+        if (!(event.damaged instanceof Player player))
             return;
 
         // Loop through all armor pieces, if its either null, air, or not the type of this item we do not care
@@ -112,8 +113,6 @@ public abstract class ReaverArmorSet extends CustomAttributeItem implements IHea
 
         // We are wearing the armor, decrease the damage
         double multiplier = 1 - (getWitherResistance()/100.0);
-        var old = event.getFinalDamage();
-        var _new = old * multiplier;
-        event.setDamage(_new);
+        event.multiplyDamage(DamageStage.DEFENSE, multiplier);
     }
 }

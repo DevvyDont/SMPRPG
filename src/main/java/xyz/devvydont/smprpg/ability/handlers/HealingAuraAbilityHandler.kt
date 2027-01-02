@@ -16,11 +16,10 @@ import org.bukkit.scheduler.BukkitRunnable
 import org.bukkit.util.Transformation
 import org.joml.AxisAngle4f
 import org.joml.Vector3f
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
@@ -48,7 +47,7 @@ class HealingAuraAbilityHandler : AbilityHandler {
         projectile.setGravity(false)
         projectile.location.direction = ctx.caster.eyeLocation.getDirection()
         projectile.velocity = ctx.caster.eyeLocation.getDirection().normalize().multiply(2)
-        SMPRPG.getService(EntityDamageCalculatorService::class.java).setBaseProjectileDamage(projectile, 0.0)
+        projectile.projectileDamage = 0.0
         setAuraProjectile(projectile)
 
         Bukkit.getScheduler().runTaskLater(plugin, Runnable {
@@ -124,7 +123,7 @@ class HealingAuraAbilityHandler : AbilityHandler {
                         .location(location)
                         .count(64)
                         .data(Particle.Spell(color.color(), 2.0f))
-                        .extra(0.0)
+                        .speed(0.0)
                         .offset(radius - 1.0, 0.5, radius - 1.0)
                         .spawn()
                     location.world.playSound(location, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.5f, radius.toFloat() * 0.5f)

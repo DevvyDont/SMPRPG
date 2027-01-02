@@ -7,20 +7,16 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Color
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
-import org.bukkit.attribute.AttributeInstance
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityRegainHealthEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
-import xyz.devvydont.smprpg.enchantments.EnchantmentUtil
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
-import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.enchantments.weaponLevel
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
 class LeechEnchantment(id: String) : CustomEnchantment(id), Listener {
@@ -41,27 +37,17 @@ class LeechEnchantment(id: String) : CustomEnchantment(id), Listener {
     override val equipmentSlotGroup: EquipmentSlotGroup? get() = EquipmentSlotGroup.MAINHAND
     override val skillRequirement: Int get()                   = 15
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onPlayerLeechedEntity(event: CustomEntityDamageByEntityEvent) {
-        if (event.dealer !is Player) return
-
-        val dealer = event.dealer
-        val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(dealer)
-        if (!isEnchantmentActive(dealer.equipment.itemInMainHand, leveledPlayer)) return
-
-        val maxHP: AttributeInstance? = dealer.getAttribute(Attribute.MAX_HEALTH)
-        if (maxHP == null) return
-
-        // Is this player holding the enchantment?
-        val leechLevels = EnchantmentUtil.getHoldingEnchantLevel(this, EquipmentSlotGroup.HAND, dealer.equipment)
-        if (leechLevels <= 0) return
-
-        // Heal for a percentage of their max HP
-        dealer.heal(
-            getLifestealPercent(leechLevels) / 100.0 * maxHP.value,
-            EntityRegainHealthEvent.RegainReason.CUSTOM
-        )
-        dealer.world.playSound(event.damaged, Sound.BLOCK_LAVA_POP, .3f, 1.75f)
+    @EventHandler
+    @Suppress("unused")
+    private fun onPlayerLeechedEntity(event: DamageDealtEvent) {
+        if (event.dealer !is Player)
+            return
+        val level = weaponLevel(event.dealer)
+        val maxHealth = event.dealer.getAttribute(Attribute.MAX_HEALTH)?.value
+        if (level <= 0 || maxHealth == null)
+            return
+        event.dealer.heal(getLifestealPercent(level) / 100.0 * maxHealth, EntityRegainHealthEvent.RegainReason.CUSTOM)
+        event.dealer.world.playSound(event.damaged, Sound.BLOCK_LAVA_POP, .3f, 1.75f)
     }
 
     companion object {

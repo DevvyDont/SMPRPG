@@ -1,14 +1,12 @@
 package xyz.devvydont.smprpg.entity.spawning;
 
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.structure.GeneratedStructure;
 import org.bukkit.generator.structure.Structure;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public interface EntitySpawnCondition {
@@ -124,27 +122,6 @@ public interface EntitySpawnCondition {
                     return true;
 
             return false;
-        }
-    }
-
-    class BlockSpawnCondition extends SpawnCondition {
-
-        public static BlockSpawnCondition blocks(Material... blockMaterials) {
-            return new BlockSpawnCondition(blockMaterials);
-        }
-
-        private List<Material> _blockMaterials = new ArrayList<>();
-
-        public BlockSpawnCondition(Material... blockMaterials) {
-            this._blockMaterials.addAll(Arrays.asList(blockMaterials));
-        }
-
-        @Override
-        public boolean valid(Location location) {
-            var locCopy = location.clone();
-            locCopy.setY(locCopy.getBlockY() - 1);
-            var blockMatBelow = location.getWorld().getBlockAt(locCopy).getType();
-            return this._blockMaterials.contains(blockMatBelow);
         }
     }
 

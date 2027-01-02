@@ -20,14 +20,14 @@ import java.util.*
  * Everything that depends on the block entity's world is allocated **lazily**, on the first
  * [show]/[update], rather than in the constructor: CraftEngine assigns the backing block
  * entity's world via `setWorld(...)` *after* this element is constructed, so touching
- * `boardEntity.blockEntity.world` during construction would risk a null world. By the time a
+ * `boardEntity.board.world` during construction would risk a null world. By the time a
  * player is shown the element its chunk is loaded and the world is set.
  */
 class CuttingBoardDisplayElement(val boardEntity: CuttingBoardBlockEntityController, val pos: BlockPos) : BlockEntityElement {
 
     @Suppress("DEPRECATION") // Bukkit.getUnsafe() is the only public accessor for a fresh entity id.
     private val entityId: Int by lazy {
-        val bukkitWorld = boardEntity.blockEntity.world.world.platformWorld() as org.bukkit.World
+        val bukkitWorld = boardEntity.board.world.world.platformWorld() as org.bukkit.World
         Bukkit.getUnsafe().nextEntityId(bukkitWorld)
     }
 

@@ -43,20 +43,6 @@
                 }
             },
             {
-                "when": "smprpg:obsidian_tool_rod",
-                "model": {
-                    "type": "model",
-                    "model": "materials:item/obsidian_tool_rod"
-                }
-            },
-            {
-                "when": "smprpg:steel_tool_shaft",
-                "model": {
-                    "type": "model",
-                    "model": "materials:item/steel_tool_shaft"
-                }
-            },
-            {
                 "when": "smprpg:wooden_staff",
                 "model": {
                     "type": "model",

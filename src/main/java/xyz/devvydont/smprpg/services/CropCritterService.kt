@@ -30,6 +30,7 @@ import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 import net.momirealms.craftengine.core.util.Key as CEKey
+import xyz.devvydont.smprpg.util.world.LocationUtil
 
 class CropCritterService: IService, Listener {
 
@@ -37,7 +38,6 @@ class CropCritterService: IService, Listener {
     val spawningCritters = mutableListOf<UUID>()
 
     override fun setup() {
-        plugin.server.pluginManager.registerEvents(this, plugin)
     }
 
     override fun cleanup() {
@@ -52,7 +52,7 @@ class CropCritterService: IService, Listener {
         if (spawningCritters.contains(event.player.uniqueId)) return
         if (activeCritters.getOrDefault(event.player.uniqueId, null) != null) {
             val critter = activeCritters.get(event.player.uniqueId)
-            if (event.player.location.distance(critter!!.entity!!.location) < 100) {
+            if (LocationUtil.isWithin(event.player.location, critter!!.entity!!.location, 100.0)) {
                 event.player.sendMessage(ComponentUtils.error("The critter you dug up is scaring others away!"))
                 event.player.playSound(event.player.location, Sound.ENTITY_SILVERFISH_AMBIENT, 1f, 1.25f)
                 return

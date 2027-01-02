@@ -6,10 +6,9 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.WitherSkull
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 
@@ -33,8 +32,7 @@ class WitherSkullAbilityHandler : AbilityHandler {
             WitherSkull::class.java,
             ctx.caster.location.getDirection().normalize().multiply(0.025f)
         )
-        SMPRPG.getService(EntityDamageCalculatorService::class.java)
-            .setBaseProjectileDamage(projectile, DAMAGE.toDouble())
+        projectile.projectileDamage = DAMAGE.toDouble()
         setSkullProjectile(projectile)
         ctx.caster.world.playSound(ctx.caster.location, Sound.ENTITY_WITHER_SHOOT, .4f, 1f)
 

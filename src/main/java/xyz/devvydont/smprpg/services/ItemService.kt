@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.services
 
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent
 import io.papermc.paper.datacomponent.DataComponentTypes
+import io.papermc.paper.registry.tag.Tag
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.key.Keyed
 import net.kyori.adventure.text.Component
@@ -1299,10 +1300,10 @@ class ItemService : IService, Listener {
 
         // Damage resistant?
         if (meta != null && meta.hasDamageResistant()) {
-            val resistance = meta.damageResistant
-            if (resistance != null) lore.add(
+            val resistance = meta.damageResistantTypes
+            if (resistance is Tag) lore.add(
                 ComponentUtils.create(
-                    Symbols.FIRE + resistance.key.asMinimalString(),
+                    Symbols.FIRE + resistance.tagKey().key().asMinimalString(),
                     NamedTextColor.GOLD
                 )
             )

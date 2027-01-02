@@ -19,9 +19,9 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
+import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.inventory.InventoryType
-import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.persistence.PersistentDataType
@@ -174,6 +174,17 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
             actionButtonState = ActionButtonState.CALCULATING
             Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
         }
+    }
+
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = when (slotIndex) {
+        ITEM_SLOT -> true
+        SCROLL_SLOT -> ItemService.blueprint(item) is DynamicEnchantingScroll
+        else -> false
+    }
+
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
+        actionButtonState = ActionButtonState.CALCULATING
+        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(ACTION_SLOT, generateEnchantButton()) }, 0L)
     }
 
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
@@ -492,68 +503,50 @@ class MenuEnchantingTable(owner: Player, private val enchantingTable: Enchanting
         }
     }
 
-    fun handleShiftClicks(event : InventoryClickEvent) {
-        val fromInv : Inventory
-        val toInv : Inventory
-
-        if (event.clickedInventory!!.type == InventoryType.PLAYER) {
-            fromInv = player.inventory
-            toInv = this.inventory
-        }
-        else if (event.clickedInventory == this.inventory) {
-            fromInv = this.inventory
-            toInv = player.inventory
-
-            if (event.slot !in WHITELISTED_SLOTS) {
-                event.isCancelled = true
-                return
-            }
-        }
-        else
+    /**
+     * Moves a shift-clicked item between the player and the scroll and item slots. Vanilla would also use the other empty
+     * slots of the menu, which are wiped whenever the ingredients are shown, so its handling is always cancelled.
+     */
+    private fun handleShiftClicks(event: InventoryClickEvent) {
+        event.isCancelled = true
+        val clickedItem = event.currentItem ?: return
+        if (clickedItem.isEmpty)
             return
 
-        val clickedItem = event.clickedInventory!!.getItem(event.slot)
-        if (clickedItem == null)
+        if (event.clickedInventory == this.inventory) {
+            if (event.slot in WHITELISTED_SLOTS)
+                returnToPlayer(event.slot, clickedItem)
             return
-
-        val clickedBp = ItemService.blueprint(clickedItem)
-        if (clickedBp is DynamicEnchantingScroll) {
-            val scrollItem = this.inventory.getItem(SCROLL_SLOT)
-            if (toInv == this.inventory) {
-                // Scroll slot is empty, fill it up
-                if (scrollItem == null) {
-                    toInv.setItem(SCROLL_SLOT, clickedItem)
-                    // Remove entire stack since it filled the slot.
-                    fromInv.setItem(event.slot, null)
-                }
-                else {
-                    val maxStack = scrollItem.maxStackSize
-
-                    // Scroll is already full, return
-                    if (scrollItem.amount == maxStack)
-                        return
-
-                    if (scrollItem.isSimilar(clickedItem)) {
-                        val maxRemovable = maxStack - scrollItem.amount
-                        val removed = clickedItem.amount - maxRemovable
-                        scrollItem.amount = maxStack + removed
-                    }
-                }
-            }
         }
-        else {
-            // Anything else goes into the item slot, as long as there is room.
-            if (toInv == this.inventory) {
-                if (toInv.getItem(ITEM_SLOT) == null) {
-                    val clickedItem = event.clickedInventory!!.getItem(event.slot)
-                    if (clickedItem == null)
-                        return
 
-                    toInv.setItem(ITEM_SLOT, clickedItem)
-                    fromInv.setItem(event.slot, null)
-                }
-            }
+        val targetSlot = if (ItemService.blueprint(clickedItem) is DynamicEnchantingScroll) SCROLL_SLOT else ITEM_SLOT
+        val remaining = clickedItem.amount - insert(targetSlot, clickedItem)
+        event.currentItem = if (remaining > 0) clickedItem.asQuantity(remaining) else null
+    }
+
+    /** Moves as much of a slot as fits into the player's inventory, and keeps the rest in the menu. */
+    private fun returnToPlayer(slotIndex: Int, item: ItemStack) {
+        val leftover = player.inventory.addItem(item.clone()).values.firstOrNull()
+        this.inventory.setItem(slotIndex, leftover)
+    }
+
+    /**
+     * Adds as much of an item as fits into a menu slot, without changing the item.
+     * @return How many were added.
+     */
+    private fun insert(slotIndex: Int, item: ItemStack): Int {
+        val existing = getItem(slotIndex)
+        if (existing == null || existing.isEmpty) {
+            setSlot(slotIndex, item.clone())
+            return item.amount
         }
+
+        if (!existing.isSimilar(item))
+            return 0
+
+        val inserted = item.amount.coerceAtMost(existing.maxStackSize - existing.amount).coerceAtLeast(0)
+        setSlot(slotIndex, existing.asQuantity(existing.amount + inserted))
+        return inserted
     }
 
     /**

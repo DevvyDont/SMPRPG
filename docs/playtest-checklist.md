@@ -17,6 +17,50 @@ trades. With simulated players: mining, `/pay`, opening villager trades, chat fo
 - [ ] **Economy with two players:** `/pay` and player trades, then restart and check both balances.
 - [ ] **Stations:** cook, freeze, cut and reforge something, including taking the result out of the menu.
 
+## Changed by the January 2027 bug fixes
+
+Fixing these changed how strong things are, or couldn't be checked by the smoke test.
+
+- [ ] **Difficulty:** mobs in the Nether, Aether and End, deep underground and far from spawn are now as strong as intended.
+      They used to spawn at their lowest level.
+- [ ] **Damage:** every critical hit now deals critical damage, and several enchantments for the same stat add up. One For All
+      gives 10x strength instead of 11x.
+- [ ] **Lumbering** now chops exactly as many extra logs as the stat says. It used to chop several times more.
+- [ ] **Haste and Mining Fatigue** are one level stronger: 400 mining speed per level, starting at level I.
+- [ ] **Voidstriding boots:** fall into the void and check that you glide and can move sideways.
+- [ ] **Portals:** leave the Aether as a player with and without a bed, and push a mob through.
+- [ ] **Group kills:** two players kill one mob. Both get combat XP and drops.
+- [ ] **Protocol armour** takes less damage in the End, per piece.
+- [ ] **Magic XP** from enchanting is higher for high levels and rare enchantments.
+- [ ] **Sounds** of custom wood and rune blocks can be heard.
+- [ ] **Enchanting table:** sneak and right-click with empty hands. Our menu should open.
+- [ ] **Loot chests** fill with loot, and a Luck bonus still helps.
+- [ ] **Slimes** hit you at a normal pace when you stand in them.
+- [ ] **Cutting board:** items show on it and can be cut and taken off.
+- [ ] **Illager Warlock** can't be hurt while it revives, then fights on.
+- [ ] **Explosions** in a WorldGuard region drop nothing. Lumbering doesn't chop logs inside one.
+
+## Changed by the new damage system
+
+Normal hits deal the same damage as before. These are different on purpose:
+
+- [ ] **Bosses** (not slayers) take less from strong melee hits. Their damage cap now counts critical hits, enchantments and
+      item bonuses, which used to go around it. Check that fights still fit in the time limit. Arrows still have no cap.
+- [ ] **Density** adds its damage for every block fallen, as it says. It used to add it once. Level 4 was weaker than level 3.
+- [ ] **Warlock armor:** every piece now protects against the Illager Warlock. Only the shoes did.
+- [ ] **Abominable Halberd** now protects its holder from abominations.
+- [ ] **Forsaken Cutlass** withers enemies 20% of the time, as it says. It was 80%.
+- [ ] **Angler tridents** deal 5x damage to sea creatures when thrown, as they say. It was 10x.
+- [ ] **Blessing of Mercy** saves you from a fatal hit, and the absorption it gives stays.
+- [ ] **Dodging** with Sirenic armor shows no damage number and doesn't heal the attacker.
+- [ ] **Damage numbers** match the health lost, including while shrouded or with Reaver armor. With absorption, only the
+      absorption number shows.
+- [ ] **Magic weapons** only use mana when they really deal damage.
+- [ ] **Ender pearls** ignore difficulty and armor.
+- [ ] **Dragon summoning crystals** deal 1000 damage on Normal when they explode. Difficulty now changes that.
+- [ ] **Shields** block attacks, but not falling, fire or poison.
+- [ ] **Fishing** in water, lava and the void still catches the right things.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.

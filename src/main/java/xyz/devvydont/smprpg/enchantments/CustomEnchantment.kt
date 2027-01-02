@@ -72,7 +72,7 @@ abstract class CustomEnchantment(val id: String) : Cloneable {
         check(!this.isBootstrapped) { "Enchantment " + javaClass.getName() + " is already bootstrapped!" }
 
         context.getLifecycleManager().registerEventHandler(
-            RegistryEvents.ENCHANTMENT.compose()
+            RegistryEvents.compose(RegistryKey.ENCHANTMENT)
                 .newHandler(LifecycleEventHandler { event: RegistryComposeEvent<Enchantment, EnchantmentRegistryEntry.Builder> ->
                     event.registry().register(
                         this.typedKey,
@@ -214,17 +214,16 @@ abstract class CustomEnchantment(val id: String) : Cloneable {
         return min(100, enchantLevelRequirement)
     }
 
-    fun getMagicExperience(level: Int): Int {
+    /** The magic experience awarded for applying this enchantment at the given level. */
+    open fun getMagicExperience(level: Int): Int {
         // 100-1000 XP for level bonus
-        val levelBonus = (this.level / this.maxLevel.toDouble() * 900 + 100).toInt()
+        val levelBonus = (level / this.maxLevel.toDouble() * 900 + 100).toInt()
         // Rarity multiplier, rarer enchants provide better bonuses
         // can get 100-1000 xp for this as well
-        val rarityBonus = (1.0 / (this.weight + 1.0)).toInt() * 900 + 100
+        val rarityBonus = (1.0 / (this.weight + 1.0) * 900 + 100).toInt()
 
         return levelBonus + rarityBonus
     }
-
-    open val magicExperience: Int get() = getMagicExperience(0)
 
     override fun toString(): String {
         return this.key.toString() + " " + this.level

@@ -13,6 +13,7 @@ import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.scheduler.BukkitRunnable
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.entity.EntityGlobals
 import xyz.devvydont.smprpg.entity.player.settings.HealthDisplayMode
 import xyz.devvydont.smprpg.entity.player.settings.PlayerSettings
@@ -154,14 +155,14 @@ class ActionBarService : IService, Listener {
 
             HealthDisplayMode.EFFECTIVE ->
                 healthReadout(
-                    ceil(EntityDamageCalculatorService.calculateEffectiveHealth(totalHp, defense)).toLong(),
-                    ceil(EntityDamageCalculatorService.calculateEffectiveHealth(maxHp, defense)).toLong(),
+                    ceil(DamageFormulas.calculateEffectiveHealth(totalHp, defense)).toLong(),
+                    ceil(DamageFormulas.calculateEffectiveHealth(maxHp, defense)).toLong(),
                     color, effectiveHeartSymbol()
                 )
 
             HealthDisplayMode.EHP_ONLY ->
                 healthReadout(
-                    ceil(EntityDamageCalculatorService.calculateEffectiveHealth(totalHp, defense)).toLong(),
+                    ceil(DamageFormulas.calculateEffectiveHealth(totalHp, defense)).toLong(),
                     null, color, effectiveHeartSymbol()
                 )
 

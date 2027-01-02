@@ -39,7 +39,7 @@ class FortuityEnchantment(id: String) : CustomEnchantment(id), AttributeEnchantm
         )
     }
 
-    override val magicExperience: Int get() = level * 200 * (1 + (level * 4 / maxLevel))
+    override fun getMagicExperience(level: Int): Int = level * 200 * (1 + (level * 4 / maxLevel))
 
     companion object {
         fun getChanceIncrease(level: Int): Int {

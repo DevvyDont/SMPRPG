@@ -17,14 +17,10 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.ability.listeners.PlayerFreezeService
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockParent
-import xyz.devvydont.smprpg.events.slayer.SlayerSpawnBossEvent
 import xyz.devvydont.smprpg.services.AttributeService
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.services.EntityService
-import xyz.devvydont.smprpg.slayer.quest.SlayerQuest
-import xyz.devvydont.smprpg.slayer.quest.SlayerQuest.SlayerQuestState
 import xyz.devvydont.smprpg.util.goals.GoalUtils
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import xyz.devvydont.smprpg.util.time.TickTime
@@ -257,11 +253,7 @@ class IllagerWarlockSpellGoal(val slayer : IllagerWarlockParent, val spawnPlayer
                             Fireball::class.java,
                             evoker.location.getDirection().normalize().multiply(2)
                         )
-                        SMPRPG.getService(EntityDamageCalculatorService::class.java)
-                            .setBaseProjectileDamage(
-                                fireball,
-                                AttributeService.instance.getOrCreateAttribute(evoker, AttributeWrapper.STRENGTH).value
-                            )
+                        fireball.projectileDamage = AttributeService.instance.getOrCreateAttribute(evoker, AttributeWrapper.STRENGTH).value
                         slayer.fireballs.add(fireball)
                     }
 

@@ -17,6 +17,7 @@ import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockBrutal
 import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockExpert
 import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockParent
 import xyz.devvydont.smprpg.entity.slayer.shambling.ShamblingAbominationParent
+import xyz.devvydont.smprpg.util.extensions.isSupportedByBlock
 import xyz.devvydont.smprpg.util.goals.GoalUtils
 import java.util.EnumSet
 
@@ -50,7 +51,7 @@ class IllagerWarlockFangChaseGoal(val slayer : IllagerWarlockParent, val spawnPl
         if (attackClock == 0) {
             attackClock = cycleSpeed  // Reset our clock
             for (player in slayer.activelyInvolvedPlayers) {
-                if (player.isOnGround) {
+                if (player.isSupportedByBlock) {
                     spawnFang(player.location)
                     if (slayer is IllagerWarlockExpert) {
                         for (i in 0..3) {

@@ -15,7 +15,6 @@ import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.entity.CustomEntityType;
 import xyz.devvydont.smprpg.entity.base.CustomEntityInstance;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll;
 import xyz.devvydont.smprpg.items.interfaces.IFishingRod;
 import xyz.devvydont.smprpg.services.EnchantmentService;
@@ -25,6 +24,7 @@ import xyz.devvydont.smprpg.skills.utils.SkillExperienceReward;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
 
 import java.util.UUID;
+import xyz.devvydont.smprpg.util.world.LocationUtil;
 
 public class SeaCreature<T extends LivingEntity> extends CustomEntityInstance<T> implements Listener {
 
@@ -117,7 +117,7 @@ public class SeaCreature<T extends LivingEntity> extends CustomEntityInstance<T>
             return;
 
         // We probably shouldn't do this if they are pretty far away.
-        if (event.getPlayer().getLocation().distance(_entity.getLocation()) > 100)
+        if (!LocationUtil.isWithin(event.getPlayer().getLocation(), _entity.getLocation(), 100))
             return;
 
         // Our owner is attempting to spawn a fish. Cancel it if we roll an rng check.

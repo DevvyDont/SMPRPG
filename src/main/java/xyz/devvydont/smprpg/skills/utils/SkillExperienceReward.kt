@@ -42,9 +42,12 @@ class SkillExperienceReward {
             return true
         }
 
-    fun multiply(multiplier: Double) {
-        for (entry in amounts.entries)
-            add(entry.key, (entry.value * multiplier).toInt())
+    /** A copy with every amount multiplied, so one reward can be split between players. */
+    fun scaled(multiplier: Double): SkillExperienceReward {
+        val copy = SkillExperienceReward()
+        for ((type, amount) in amounts)
+            copy.add(type, (amount * multiplier).toInt())
+        return copy
     }
 
     fun value(type: SkillType) : Int {

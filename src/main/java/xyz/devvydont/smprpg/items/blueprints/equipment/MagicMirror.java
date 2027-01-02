@@ -279,7 +279,7 @@ public class MagicMirror extends CustomItemBlueprint implements IConsumable, Lis
                 .location(event.getPlayer().getLocation().add(0, 1, 0))
                 .offset(.75, .1, .75)
                 .count(50)
-                .extra(0)
+                .speed(0)
                 .spawn();
     }
 
@@ -309,7 +309,7 @@ public class MagicMirror extends CustomItemBlueprint implements IConsumable, Lis
                 .location(event.getPlayer().getLocation().add(0, 1, 0))
                 .offset(.75, .1, .75)
                 .count(25)
-                .extra(0)
+                .speed(0)
                 .data(1.0f)  // DRAGON_BREATH now requires a Float ("power of the breath") in newer MC
                 .spawn();
         event.getPlayer().teleport(getLocation(event.getPlayer(), mirror.getMode(event.getItem())));
@@ -318,7 +318,7 @@ public class MagicMirror extends CustomItemBlueprint implements IConsumable, Lis
                 .location(event.getPlayer().getLocation().add(0, 1, 0))
                 .offset(.75, .1, .75)
                 .count(25)
-                .extra(0)
+                .speed(0)
                 .data(1.0f)  // DRAGON_BREATH now requires a Float ("power of the breath") in newer MC
                 .spawn();
         player = SMPRPG.getService(EntityService.class).getPlayerInstance(event.getPlayer());

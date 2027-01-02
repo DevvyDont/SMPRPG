@@ -42,14 +42,12 @@ class MenuReforge(player: Player) : MenuBase(player, ROWS) {
         }
     }
 
-    val balance: Int
+    val balance: Long
         /**
          * Shortcut method to get the balance of the player who owns this inventory.
          * @return The balance of the player
          */
-        get() = Math.toIntExact(
-            SMPRPG.getService(EconomyService::class.java).getMoney(player)
-        )
+        get() = SMPRPG.getService(EconomyService::class.java).getMoney(player)
 
     /**
      * Generates the button to be displayed in the anvil click slot. Updates based on the state of the interface.
@@ -242,6 +240,12 @@ class MenuReforge(player: Player) : MenuBase(player, ROWS) {
         if (event.clickedInventory == inventory && event.slot == INPUT_SLOT) {
             event.isCancelled = false
         }
+    }
+
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex == INPUT_SLOT
+
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
+        Bukkit.getScheduler().runTaskLater(plugin, Runnable { setSlot(BUTTON_SLOT, generateAnvilButton()) }, 0L)
     }
 
     /**

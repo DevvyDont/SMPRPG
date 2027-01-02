@@ -29,12 +29,13 @@ downloads it. The build has been verified green on a local JDK 21.
 Run from the repo root (`.\gradlew` in PowerShell on Windows, `./gradlew` elsewhere):
 
 - `./gradlew build` — compiles all Java + Kotlin and produces the shaded jar in
-  `build/libs/`. **This is the primary correctness gate: there is currently no `src/test`,
-  so a green build is the main automated signal.** Run it before declaring a change done.
+  `build/libs/`. Also runs the unit tests in `src/test/kotlin`. Run it before declaring a change done.
 - `./gradlew runServer` — boots a throwaway Paper test server at the Minecraft version set
   in `build.gradle` (`runServer { minecraftVersion(...) }`). It requires the hard-dependency
   plugins to be present: run-paper **cannot** auto-download CraftEngine / BetterModel /
   ProtocolLib, so place those jars manually in the run server's `plugins/` folder.
+- `./gradlew smokeTest` — boots a throwaway server twice and checks gameplay, menus and saving on it (about two minutes). Run it
+  after changing menus, stations, items or combat, and add a check when you fix a bug. See `docs/testing.md`.
 - `./gradlew shadowJar` — the jar only.
 
 ## Architecture
@@ -72,6 +73,7 @@ Data & assets:
 - **`run/plugins/CraftEngine/cache/custom_block_states.json`** — tracked on purpose. Structure `.nbt` files store custom
   blocks as `craftengine:custom_<number>`, and CraftEngine assigns those numbers from this file. Never delete or regenerate
   it: every structure would silently generate with the wrong blocks. Save new structures on a server that uses this file.
+- **`docs/adding-content.md`** — how to add an item, block, mob or recipe, and how to change damage.
 - **`docs/playtest-checklist.md`** — what still needs checking by a real player.
 - **`docs/roadmap.md`** and **`docs/audit.md`** — the plan for refactoring, and the known problems behind it. Update both as
   work lands.
@@ -111,7 +113,7 @@ The version-brittle surface for MC upgrades is small: ~16 files import `net.mine
 
 ## Coding conventions
 
-Authoritative; reconciles `CLAUDE.md` and `CONTRIBUTING.md`. Code must produce **zero IDE
+Authoritative; reconciles `CLAUDE.md` and `CONTRIBUTING.md`. Compiler warnings fail the build. Code must also produce **zero IDE
 warnings** on default IntelliJ inspections — no unused imports/vars/params, no unresolved
 references, no name shadowing.
 

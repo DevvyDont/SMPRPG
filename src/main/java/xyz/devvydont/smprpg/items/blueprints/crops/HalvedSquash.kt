@@ -13,7 +13,7 @@ class HalvedSquash(itemService: ItemService, type: CustomItemType) : CraftEngine
     ISellable {
     override val itemClassification: ItemClassification get() = ItemClassification.CONSUMABLE
 
-    override fun getWorth(itemStack: ItemStack): Int { return 5 * itemStack.amount }
+    override fun getWorth(item: ItemStack): Int { return 5 * item.amount }
 
     override fun getNutrition(item: ItemStack?): Int { return 0 }
 

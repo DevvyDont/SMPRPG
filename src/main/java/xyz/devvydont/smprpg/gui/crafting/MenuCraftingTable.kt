@@ -8,7 +8,6 @@ import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
@@ -115,13 +114,13 @@ class MenuCraftingTable(player: Player) : MenuBase(player, ROWS), IRecipeDepende
         val match = craftable() ?: run { playInvalidAnimation(); return }
         val result = match.result
         val cursor = event.cursor
-        val cursorOccupied = cursor != null && !cursor.isEmpty
-        if (cursorOccupied && !canStackOnto(cursor!!, result)) {
+        val cursorOccupied = !cursor.isEmpty
+        if (cursorOccupied && !canStackOnto(cursor, result)) {
             playInvalidAnimation()
             return
         }
         consumeMatch(match)
-        val held = if (cursorOccupied) cursor!!.clone().apply { amount += result.amount } else result.clone()
+        val held = if (cursorOccupied) cursor.clone().apply { amount += result.amount } else result.clone()
         player.setItemOnCursor(held)
         // A cancelled click leaves the client thinking the cursor is empty; resync it next tick.
         Bukkit.getScheduler().runTaskLater(plugin, Runnable { player.updateInventory() }, 1L)
@@ -227,19 +226,9 @@ class MenuCraftingTable(player: Player) : MenuBase(player, ROWS), IRecipeDepende
         event.isCancelled = true
     }
 
-    /**
-     * Prevents dragging items onto protected slots (borders and the result), which would otherwise strand items
-     * that never return to the player. Drags across the grid are allowed and refresh the result.
-     */
-    @EventHandler
-    @Suppress("unused")
-    private fun onItemDragged(event: InventoryDragEvent) {
-        if (event.inventory != inventory) return
-        val touchesProtectedSlot = event.rawSlots.any { it < inventorySize && it !in GRID_SLOTS }
-        if (touchesProtectedSlot) {
-            event.isCancelled = true
-            return
-        }
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean = slotIndex in GRID_SLOTS
+
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
         Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
     }
 

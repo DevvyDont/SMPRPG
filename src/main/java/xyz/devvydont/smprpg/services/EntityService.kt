@@ -11,6 +11,7 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.*
+import org.bukkit.entity.Mannequin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
@@ -39,6 +40,7 @@ import xyz.devvydont.smprpg.entity.interfaces.IDamageTrackable
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.entity.vanilla.*
 import xyz.devvydont.smprpg.events.LeveledEntitySpawnEvent
+import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.listeners.damage.ShulkerDefenseModeFix
 import xyz.devvydont.smprpg.listeners.entity.EntityTamingAttributeFix
 import xyz.devvydont.smprpg.listeners.entity.TamedEntityFeedFix
@@ -139,6 +141,8 @@ class EntityService : IService, Listener {
         vanillaEntityHandlers.put(EntityType.ZOMBIFIED_PIGLIN, LeveledZombifiedPiglin::class.java)
         vanillaEntityHandlers.put(EntityType.STRIDER, LeveledStrider::class.java)
         vanillaEntityHandlers.put(EntityType.ENDERMAN, LeveledEnderman::class.java)
+        vanillaEntityHandlers.put(EntityType.ENDERMITE, LeveledEndermite::class.java)
+        vanillaEntityHandlers.put(EntityType.SILVERFISH, LeveledSilverfish::class.java)
         vanillaEntityHandlers.put(EntityType.PHANTOM, LeveledPhantom::class.java)
         vanillaEntityHandlers.put(EntityType.ENDER_DRAGON, LeveledDragon::class.java)
         vanillaEntityHandlers.put(EntityType.WITHER, LeveledWither::class.java)
@@ -425,7 +429,6 @@ class EntityService : IService, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     private fun onEntitySpawnForTheFirstTime(event: CreatureSpawnEvent) {
         val entity = getEntityInstance(event.getEntity())
-        entity.resetLevel()
 
         val leveledSpawnEvent = LeveledEntitySpawnEvent(entity)
         leveledSpawnEvent.callEvent()
@@ -456,9 +459,11 @@ class EntityService : IService, Listener {
     private fun onEntitySpawn(event: EntityAddToWorldEvent) {
 
         // Ensures that this entity does not display any sort of information under their name unless
-        // we explicitly say so in our class.
-        val obj = Bukkit.getScoreboardManager().mainScoreboard.getObjective(BELOW_NAME_HEALTH_OBJECTIVE)
-        obj?.getScoreFor(event.entity)?.numberFormat(NumberFormat.blank())
+        // we explicitly say so in our class. Only player-like entities can show it, and the server saves every score forever.
+        if (event.entity is Player || event.entity is Mannequin) {
+            val obj = Bukkit.getScoreboardManager().mainScoreboard.getObjective(BELOW_NAME_HEALTH_OBJECTIVE)
+            obj?.getScoreFor(event.entity)?.numberFormat(NumberFormat.blank())
+        }
 
         if (event.getEntity() !is LivingEntity && event.getEntity() !is Display)
             return
@@ -544,10 +549,7 @@ class EntityService : IService, Listener {
     private fun onPotionEffectUpdate(event: EntityPotionEffectEvent) {
         if (event.isCancelled) return
 
-        if (event.getEntity() !is LivingEntity)
-            return
-
-        val leveled = getEntityInstance(event.getEntity() as LivingEntity)
+        val leveled = getEntityInstance(event.entity)
 
         object : BukkitRunnable() {
             override fun run() {
@@ -580,29 +582,18 @@ class EntityService : IService, Listener {
         }.runTaskLater(plugin, 1L)
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler
     @Suppress("unused")
-    private fun onDamageEntity(event: EntityDamageByEntityEvent) {
-
-        if (event.getEntity() !is LivingEntity)
+    private fun onDamageEntity(event: DamageDealtEvent) {
+        if (event.damaged !is LivingEntity || event.damaged is Player)
             return
-
-        val living = event.entity as LivingEntity
-        val leveled = getEntityInstance(living)
-        var dealer = event.damageSource.causingEntity
-        if (dealer == null)
-            dealer = event.damager
-
-        // Only consider players that dealt damage
+        val dealer = event.damageSource.causingEntity ?: event.dealer
         if (dealer !is Player)
             return
 
-        // Don't "brighten" a player's nametag or track damage dealt to them
-        if (living is Player)
-            return
-
-        // Show the nametag and track the damage dealt if it is a monster
-        if (leveled is IDamageTrackable) leveled.getDamageTracker().addDamageDealtByEntity(dealer, event.damage.toInt())
+        val leveled = getEntityInstance(event.damaged)
+        if (leveled is IDamageTrackable)
+            leveled.damageTracker.addDamageDealtByEntity(dealer, event.damage.toInt())
         leveled.brightenNametag()
     }
 

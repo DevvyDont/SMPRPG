@@ -31,6 +31,7 @@ import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 import kotlin.math.roundToInt
+import xyz.devvydont.smprpg.util.world.LocationUtil
 
 class ShamblingAbominationImplodeGoal(val slayer : ShamblingAbominationParent,
                                       val spawnPlayer : Player?,
@@ -101,7 +102,7 @@ class ShamblingAbominationImplodeGoal(val slayer : ShamblingAbominationParent,
                 // Damage all participants in a 10 block radius
                 val damage = 500.0  // This damage value actually doesn't matter. the damage is overridden during an event handler anyway.
                 for (participant in slayer.activelyInvolvedPlayers) {
-                    if (participant.location.distance(zombie.location) <= 10.0) {
+                    if (LocationUtil.isWithin(participant.location, zombie.location, 10.0)) {
                         participant.damage(damage, DamageSource.builder(DamageType.EXPLOSION).withCausingEntity(zombie).withDirectEntity(zombie).build())
                         participant.playSound(participant, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1f)
                     }
@@ -126,21 +127,21 @@ class ShamblingAbominationImplodeGoal(val slayer : ShamblingAbominationParent,
             .location(zombie.location)
             .count(512)
             .data(Particle.Spell(Color.WHITE, 1.0f))
-            .extra(0.0)
+            .speed(0.0)
             .offset(radius, 0.0, radius)
             .spawn()
         ParticleBuilder(Particle.EFFECT)
             .location(zombie.location)
             .count(512)
             .data(Particle.Spell(Color.GRAY, 1.0f))
-            .extra(0.0)
+            .speed(0.0)
             .offset(radius, 0.0, radius)
             .spawn()
         ParticleBuilder(Particle.EFFECT)
             .location(zombie.location)
             .count(512)
             .data(Particle.Spell(Color.RED, 0.1f))
-            .extra(0.0)
+            .speed(0.0)
             .offset(radius, 0.0, radius)
             .spawn()
     }

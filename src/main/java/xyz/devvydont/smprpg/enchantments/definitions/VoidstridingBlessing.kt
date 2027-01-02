@@ -1,6 +1,5 @@
 package xyz.devvydont.smprpg.enchantments.definitions
 
-import io.papermc.paper.event.entity.EntityMoveEvent
 import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.keys.tags.ItemTypeTagKeys
 import io.papermc.paper.registry.set.RegistryKeySet
@@ -19,6 +18,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.event.server.ServerLoadEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
@@ -59,11 +59,9 @@ class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
 
     private fun damageBoots(player: Player) {
         val boots = player.equipment.boots
-        if (boots != null) {
-            if (playerHasAttributeActive(player)) {
-                boots.damage(1, player)
-                blueprint(boots).updateItemData(boots)
-            }
+        if (playerHasAttributeActive(player)) {
+            boots.damage(1, player)
+            blueprint(boots).updateItemData(boots)
         }
     }
 
@@ -74,52 +72,30 @@ class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
         return attributeInstance.getModifier(Companion.key) != null
     }
 
+    private fun isWearingActiveBoots(player: Player): Boolean {
+        val boots = player.inventory.boots
+        if (boots.getEnchantmentLevel(enchantment) == 0)
+            return false
+
+        return isEnchantmentActive(boots, SMPRPG.getService(EntityService::class.java).getPlayerInstance(player))
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    fun onTouchVoid(event: EntityMoveEvent) {
-        if (!event.hasChangedBlock()) return
-
-        // Check that the item is enchanted.
-        val entity = event.entity
-        val equipment = entity.equipment
-        if (equipment == null) return
-
-        if (entity is Player) {
-            val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(entity)
-            if (!isEnchantmentActive(equipment.boots, leveledPlayer)) return
-        }
-
-        val boots = equipment.boots
-        val attribute = event.getEntity().getAttribute(Attribute.GRAVITY)
-        if (boots == null) {
-            // Player has no boots, can't have enchanted boots.
-            attribute?.removeModifier(Companion.key)
+    @Suppress("unused")
+    private fun onTouchVoid(event: PlayerMoveEvent) {
+        val player = event.player
+        val gravity = player.getAttribute(Attribute.GRAVITY) ?: return
+        if (event.to.y > player.world.minHeight || !isWearingActiveBoots(player)) {
+            gravity.removeModifier(Companion.key)
             return
         }
 
-        val enchLevel = boots.getEnchantmentLevel(enchantment)
-        if (enchLevel == 0) {
-            attribute?.removeModifier(Companion.key)
+        val isFalling = event.to.y < event.from.y
+        if (!isFalling || gravity.getModifier(Companion.key) != null)
             return
-        }
 
-        val destLoc = event.to
-        val minHeight = event.entity.world.minHeight
-
-        if ((destLoc.y <= minHeight) && (event.entity.velocity.y < 0)) {
-            event.entity.velocity = event.entity.velocity.setY(0)
-            if (attribute != null) {
-                attribute.removeModifier(Companion.key)
-                attribute.addTransientModifier(
-                    AttributeModifier(
-                        Companion.key,
-                        -1.0,
-                        AttributeModifier.Operation.MULTIPLY_SCALAR_1
-                    )
-                )
-            }
-        } else if (destLoc.y > minHeight) {
-            attribute?.removeModifier(Companion.key)
-        }
+        player.velocity = player.velocity.setY(0)
+        gravity.addTransientModifier(AttributeModifier(Companion.key, -1.0, AttributeModifier.Operation.MULTIPLY_SCALAR_1))
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

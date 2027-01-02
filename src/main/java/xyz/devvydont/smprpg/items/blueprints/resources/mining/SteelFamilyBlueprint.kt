@@ -21,7 +21,7 @@ class SteelFamilyBlueprint(itemService: ItemService, type: CustomItemType) :
         CustomItemType.STEEL_INGOT, CustomItemType.ENCHANTED_STEEL, CustomItemType.STEEL_SINGULARITY ->
             IModelOverridden.ofItemTypeInDirectory(CustomItemType.STEEL_INGOT, "materials")
         CustomItemType.STEEL_BLOCK, CustomItemType.ENCHANTED_STEEL_BLOCK ->
-            IModelOverridden.ofItemTypeInDirectory(CustomItemType.STEEL_BLOCK, "blocks")
+            IModelOverridden.ofItemType(CustomItemType.STEEL_BLOCK)
         else -> null
     }
 }

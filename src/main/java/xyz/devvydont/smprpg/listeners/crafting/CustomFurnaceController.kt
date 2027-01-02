@@ -85,7 +85,7 @@ class CustomFurnaceController : ToggleableListener() {
         val viewers = HashMap<Location, MutableList<Player>>()
         for (player in Bukkit.getOnlinePlayers()) {
             val top = player.openInventory.topInventory as? FurnaceInventory ?: continue
-            val location = (top.holder as? Furnace)?.location ?: continue
+            val location = top.holder?.location ?: continue
             viewers.getOrPut(location) { ArrayList() }.add(player)
         }
         return viewers
@@ -263,7 +263,7 @@ class CustomFurnaceController : ToggleableListener() {
     @Suppress("unused")
     private fun onInventoryClick(event: InventoryClickEvent) {
         val furnace = event.view.topInventory as? FurnaceInventory ?: return
-        val location = (furnace.holder as? Furnace)?.location ?: return
+        val location = furnace.holder?.location ?: return
 
         if (event.isShiftClick && event.clickedInventory?.type == InventoryType.PLAYER) {
             val clicked = event.currentItem
@@ -283,7 +283,7 @@ class CustomFurnaceController : ToggleableListener() {
     @Suppress("unused")
     private fun onInventoryMove(event: InventoryMoveItemEvent) {
         val furnace = event.destination as? FurnaceInventory ?: return
-        val location = (furnace.holder as? Furnace)?.location ?: return
+        val location = furnace.holder?.location ?: return
         trackLater(location)
     }
 

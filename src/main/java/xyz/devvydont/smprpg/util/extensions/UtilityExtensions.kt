@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.util.extensions
 
 import com.google.common.base.Preconditions
 import org.bukkit.enchantments.Enchantment
+import org.bukkit.entity.Entity
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
@@ -68,6 +69,9 @@ fun Inventory.takeIfPresent(vararg req : ItemStack) : Boolean {
     return takeIfPresent(*itemsToTake.toTypedArray())
 }
 
+/** Whether the entity stands on a block. The same call on a [org.bukkit.entity.Player] trusts what their client says. */
+val Entity.isSupportedByBlock: Boolean get() = isOnGround
+
 /**
  * Shorthand for addEnchantment that allows for CustomEnchantment support
  * Also overrides the canEnchant functionality to work with ItemTypeTags
@@ -75,7 +79,6 @@ fun Inventory.takeIfPresent(vararg req : ItemStack) : Boolean {
 fun ItemStack.addEnchantment(enchant: CustomEnchantment, level: Int) {
     val blueprint = ItemService.blueprint(this)
     val canEnchant = blueprint.itemClassification.getItemTagKeys().contains(enchant.itemTypeTag)
-    Preconditions.checkArgument(enchant != null, "CustomEnchantment cannot be null")
     require(!((level < enchant.enchantment.getStartLevel()) || (level > enchant.maxLevel))) { "Enchantment level is either too low or too high (given " + level + ", bounds are " + enchant.enchantment.startLevel + " to " + enchant.enchantment.maxLevel + ")" }
     require(canEnchant) { "Specified enchantment cannot be applied to this itemstack" }
 

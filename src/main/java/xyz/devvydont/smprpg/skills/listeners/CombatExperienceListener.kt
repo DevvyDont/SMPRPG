@@ -54,11 +54,11 @@ class CombatExperienceListener() : Listener {
             val percentage = min(1.0, entry.value / dead.getMaxHp()).toFloat()
             // Take that percentage and multiply it by 3 for generosity
             val multiplier = min(1.0, (percentage * 3).toDouble())
-            experience.multiply(multiplier)
+            val share = experience.scaled(multiplier)
 
             val player = SMPRPG.getService(EntityService::class.java).getPlayerInstance(entry.key)
-            experience.apply(player, SkillExperienceGainEvent.ExperienceSource.KILL)
-            val slayerEvent = SlayerQuestEarnExperienceEvent(player, dead, experience.value(SkillType.COMBAT))
+            share.apply(player, SkillExperienceGainEvent.ExperienceSource.KILL)
+            val slayerEvent = SlayerQuestEarnExperienceEvent(player, dead, share.value(SkillType.COMBAT))
             slayerEvent.callEvent()
         }
     }

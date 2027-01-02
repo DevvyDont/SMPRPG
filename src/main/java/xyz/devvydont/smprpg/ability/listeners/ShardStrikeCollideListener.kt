@@ -8,16 +8,13 @@ import org.bukkit.block.BlockType
 import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.Player
-import org.bukkit.entity.Projectile
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.ProjectileHitEvent
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
-import xyz.devvydont.smprpg.ability.handlers.HotShotAbilityHandler
 import xyz.devvydont.smprpg.ability.handlers.ShardStrikeAbilityHandler
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
@@ -34,9 +31,7 @@ class ShardStrikeCollideListener : ToggleableListener() {
         // If this isn't an inferno projectile we don't care
         if (!ShardStrikeAbilityHandler.Companion.isShardProjectile(event.getEntity())) return
 
-        var source: Player? = null
-        if (event.entity is Projectile && (event.entity as Projectile).shooter is Player)
-            source = (event.entity as Projectile).shooter as Player
+        val source = event.entity.shooter as? Player
 
         ParticleBuilder(Particle.BLOCK_CRUMBLE)
             .location(event.entity.location)
@@ -50,7 +45,7 @@ class ShardStrikeCollideListener : ToggleableListener() {
 
             if (living is Player) continue
 
-            val damage: Double = SMPRPG.getService(EntityDamageCalculatorService::class.java).getBaseProjectileDamage(event.entity as Projectile)
+            val damage: Double = event.entity.projectileDamage
 
             if (source != null) {
                 living.killer = source

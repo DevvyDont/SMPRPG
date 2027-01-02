@@ -12,9 +12,9 @@ import org.bukkit.entity.Player
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.entity.slayer.shambling.goals.ShamblingAbominationSyphonGoal.Companion.SYPHON_PARTICLE
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.util.particles.ParticleUtil
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.function.Predicate
@@ -42,7 +42,7 @@ class SyphonAbilityHandler : AbilityHandler {
             PLAYER_FILTER)
 
         val source = ctx.caster as Player
-        val dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(
+        val dmg = DamageFormulas.getIntelligenceScaledDamage(
             DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
                 AttributeWrapper.STRENGTH).value,
             instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.INTELLIGENCE).value,
@@ -89,12 +89,12 @@ class SyphonAbilityHandler : AbilityHandler {
         val PLAYER_FILTER = Predicate<Entity> { entity -> entity is LivingEntity && entity.type != EntityType.PLAYER }
 
         val SYPHON_PARTICLE : Particle = Particle.HEART.builder()
-            .extra(0.0)
+            .speed(0.0)
             .count(3)
             .offset(0.05, 0.05, 0.05)
             .particle()
         val FAILED_SYPHON_PARTICLE : Particle = Particle.ANGRY_VILLAGER.builder()
-            .extra(0.0)
+            .speed(0.0)
             .count(3)
             .offset(0.05, 0.05, 0.05)
             .particle()

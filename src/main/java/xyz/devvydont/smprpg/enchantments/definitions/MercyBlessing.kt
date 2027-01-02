@@ -17,7 +17,6 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
@@ -28,6 +27,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.ScrollColor
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.ActionBarService
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.EntityService
@@ -58,14 +58,11 @@ class MercyBlessing(id: String) : CustomEnchantment(id), Listener {
             EnchantmentService.KEEPING_BLESSING.typedKey
         )
 
-    /**
-     * Listen for when damage is dealt. We aren't *supposed* to use monitor here, but this needs to happen
-     * ABSOLUTELY LAST. If it's not, then there's a chance we risk this proc'ing when it's not supposed to.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onFatalDamage(event: EntityDamageEvent) {
-        if (event.entity !is Player) return
-        val player = event.entity as Player
+    /** Runs after everything else that changes the damage, so it only saves players from hits that really are fatal. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun onFatalDamage(event: DamageCalculationEvent) {
+        if (event.damaged !is Player) return
+        val player = event.damaged
 
         val leveledPlayer = SMPRPG.getService(EntityService::class.java).getPlayerInstance(player)
         if (!isEnchantmentActive(player.equipment.chestplate, leveledPlayer)) return
@@ -89,9 +86,9 @@ class MercyBlessing(id: String) : CustomEnchantment(id), Listener {
         if (player.absorptionAmount > 0) return
 
         // Is this going to kill us?
-        if (event.damage < player.health) return
+        if (event.finalDamage < player.health) return
 
-        event.setDamage(EntityDamageEvent.DamageModifier.BASE, player.health - 1)
+        event.limitDamage(player.health - 1)
         player.setCooldown(chestplate, COOLDOWN * 20)
         player.world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.eyeLocation, 25)
         player.world.playSound(player.location, Sound.ITEM_TOTEM_USE, 1f, 1f)

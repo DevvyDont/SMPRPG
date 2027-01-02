@@ -199,9 +199,9 @@ public class EntityGlobals {
     public static int getMinimumEnvironmentLevel(NamespacedKey dimKey) {
         // TODO: Convert this to switch when kotlin ported.
 
-        if (dimKey == KeyStore.DIM_NETHER || dimKey == KeyStore.DIM_AETHER)
+        if (dimKey.equals(KeyStore.DIM_NETHER) || dimKey.equals(KeyStore.DIM_AETHER))
             return 20;
-        else if (dimKey == KeyStore.DIM_END)
+        else if (dimKey.equals(KeyStore.DIM_END))
             return 40;
         else
             return 1;

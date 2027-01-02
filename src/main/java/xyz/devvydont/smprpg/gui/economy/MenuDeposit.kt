@@ -26,6 +26,12 @@ class MenuDeposit(owner: Player) : MenuBase(owner, 5) {
         return blueprint is ISellable || blueprint is WalletBlueprint
     }
 
+    /** Dragging skips the click checks, so only accept items that can actually be sold. */
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean {
+        val blueprint = ItemService.blueprint(item)
+        return blueprint is WalletBlueprint || (blueprint is ISellable && blueprint.getWorth(item) > 0)
+    }
+
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         // Prepare the inventory
         event.titleOverride(ComponentUtils.create("Sell Items", NamedTextColor.BLACK))
@@ -78,7 +84,7 @@ class MenuDeposit(owner: Player) : MenuBase(owner, 5) {
     override fun handleInventoryClosed(event: InventoryCloseEvent) {
         // Work out how much was deposited.
         var quantitySold = 0
-        var amountToCredit = 0
+        var amountToCredit = 0L
         for (depositedItem in this.items) {
             if (depositedItem == null) {
                 continue
@@ -95,11 +101,16 @@ class MenuDeposit(owner: Player) : MenuBase(owner, 5) {
                 continue
             }
 
-            if (itemBlueprint is ISellable) {
-                quantitySold += depositedItem.amount
-                amountToCredit += itemBlueprint.getWorth(depositedItem)
-                depositedItem.amount = 0
+            // A full stack of the most valuable coins is worth more than an Int can hold.
+            val worth = if (itemBlueprint is ISellable) itemBlueprint.getWorth(depositedItem.asOne()).toLong() * depositedItem.amount else 0L
+            if (worth <= 0) {
+                giveItemToPlayer(depositedItem)
+                continue
             }
+
+            quantitySold += depositedItem.amount
+            amountToCredit += worth
+            depositedItem.amount = 0
         }
 
         // Ignore if nothing was deposited.

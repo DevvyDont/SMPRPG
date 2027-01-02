@@ -88,7 +88,7 @@ public class MagmaHelmet extends CustomAttributeItem implements IHeaderDescribab
         };
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onHeatDamageWithHelmet(EntityDamageEvent event) {
 
         if (!(event.getEntity() instanceof LivingEntity living))

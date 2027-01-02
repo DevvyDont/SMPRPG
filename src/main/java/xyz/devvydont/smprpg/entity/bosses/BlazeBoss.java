@@ -14,7 +14,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.potion.PotionEffectType;
@@ -29,6 +28,7 @@ import xyz.devvydont.smprpg.effects.tasks.TetheredEffect;
 import xyz.devvydont.smprpg.entity.CustomEntityType;
 import xyz.devvydont.smprpg.entity.base.CustomBossInstance;
 import xyz.devvydont.smprpg.entity.base.LeveledEntity;
+import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.items.CustomItemType;
 import xyz.devvydont.smprpg.services.EntityService;
 import xyz.devvydont.smprpg.services.ItemService;
@@ -115,7 +115,7 @@ public class BlazeBoss extends CustomBossInstance<Blaze> implements Listener {
 
         // If the blaze cannot be hit, set its bar color to white, otherwise red.
         if (bossBar != null)
-            bossBar.color(_entity.isInvulnerable() ? BossBar.Color.WHITE : BossBar.Color.RED);
+            bossBar.color(_entity.isMarkedInvulnerable() ? BossBar.Color.WHITE : BossBar.Color.RED);
 
         // If we are in the mobbing phase, we are invulnerable
         if (phase == BlazeBossPhase.MOBBING) {
@@ -344,14 +344,14 @@ public class BlazeBoss extends CustomBossInstance<Blaze> implements Listener {
     /*
      * When a player damages the boss....
      */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    private void __onDamageBoss(EntityDamageEvent event) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    private void __onDamageBoss(DamageCalculationEvent event) {
 
-        if (!(event.getEntity() instanceof LivingEntity living))
+        if (!(event.damaged instanceof LivingEntity living))
             return;
 
         // Was the damaged entity the boss?
-        if (!event.getEntity().equals(_entity))
+        if (!event.damaged.equals(_entity))
             return;
 
         // Is the boss already under half HP?
@@ -360,11 +360,11 @@ public class BlazeBoss extends CustomBossInstance<Blaze> implements Listener {
 
         double threshold = getMaxHp() / 2;
         // Are we hitting the half hp threshold?
-        if (!(getEntity().getHealth() - event.getDamage() < threshold))
+        if (!(getEntity().getHealth() - event.getFinalDamage() < threshold))
             return;
 
         // Set the damage to hit the threshold exactly and spawn a bunch of minions
-        event.setDamage(living.getHealth()-threshold);
+        event.limitDamage(living.getHealth() - threshold);
 
         if (getActivelyInvolvedPlayers().isEmpty())
             return;
@@ -409,7 +409,7 @@ public class BlazeBoss extends CustomBossInstance<Blaze> implements Listener {
 
         // Damage the boss for how much health the minion had
         double damage = event.getEntity().getAttribute(Attribute.MAX_HEALTH).getValue();
-        boolean invulnState = _entity.isInvulnerable();
+        boolean invulnState = _entity.isMarkedInvulnerable();
         _entity.setInvulnerable(false);
         getEntity().damage(damage, DamageSource.builder(DamageType.MAGIC).withCausingEntity(event.getDamageSource().getCausingEntity()).withDirectEntity(event.getDamageSource().getDirectEntity()).build());
         _entity.setInvulnerable(invulnState);

@@ -8,7 +8,6 @@ import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.block.data.Directional
 import org.bukkit.entity.Player
-import org.bukkit.event.EventHandler
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
@@ -189,23 +188,10 @@ class MenuAnvil(player: Player, private val anvilLocation: Location? = null) : M
         event.isCancelled = true
     }
 
-    /**
-     * Prevents dragging items onto protected menu slots (borders and the result slot), which would otherwise
-     * strand items that are never returned to the player.
-     */
-    @EventHandler
-    @Suppress("unused")
-    private fun onItemDragged(event: InventoryDragEvent) {
-        if (event.inventory != inventory) return
+    override fun canDragInto(slotIndex: Int, item: ItemStack): Boolean =
+        slotIndex == PRIMARY_SLOT || slotIndex == SECONDARY_SLOT
 
-        val touchesProtectedSlot = event.rawSlots.any { slot ->
-            slot < inventorySize && slot != PRIMARY_SLOT && slot != SECONDARY_SLOT
-        }
-        if (touchesProtectedSlot) {
-            event.isCancelled = true
-            return
-        }
-
+    override fun handleInventoryDragged(event: InventoryDragEvent) {
         Bukkit.getScheduler().runTaskLater(plugin, Runnable { refreshResult() }, 1L)
     }
 

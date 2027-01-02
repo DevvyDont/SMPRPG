@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.entity.base;
 
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Tameable;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
 import xyz.devvydont.smprpg.entity.EntityGlobals;
 import xyz.devvydont.smprpg.entity.components.DamageTracker;
@@ -71,7 +72,16 @@ public class VanillaEntity<T extends Entity> extends LeveledEntity<T> implements
 
     @Override
     public void setup() {
+        var isKnown = hasLevelSet();
+        var savedLevel = getLevel();
         super.setup();
+
+        // Entities keep the level they spawned with when their chunk loads again, unless they follow their owner's level.
+        var isTamed = _entity instanceof Tameable tameable && tameable.getOwnerUniqueId() != null;
+        if (isKnown && !isTamed) {
+            this.setLevel(savedLevel);
+            return;
+        }
 
         // Since this is a vanilla entity, we need to calculate its level.
         // We essentially just want to make sure the entity is at least the level high enough compared to the location.

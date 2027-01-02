@@ -23,7 +23,7 @@ class ItemSweepAbilityHandler : AbilityHandler {
      * @return True if the ability succeeded and should have cost reduced, false otherwise.
      */
     override fun execute(ctx: AbilityContext): Boolean {
-        val canUse = ctx.caster.permissionValue("smprpg.item.itemsweep").toBooleanOrElse(false) || ctx.caster.isOp
+        val canUse = ctx.caster.permissionValue("smprpg.items.itemsweep").toBooleanOrElse(false) || ctx.caster.isOp
         if (!canUse) {
             ctx.caster.sendMessage(ComponentUtils.error("You cannot use this item."))
             return false

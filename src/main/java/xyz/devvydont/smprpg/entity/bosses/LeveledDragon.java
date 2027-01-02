@@ -21,7 +21,6 @@ import xyz.devvydont.smprpg.effects.tasks.DisintegratingEffect;
 import xyz.devvydont.smprpg.entity.base.BossInstance;
 import xyz.devvydont.smprpg.entity.base.VanillaEntity;
 import xyz.devvydont.smprpg.entity.components.EntityConfiguration;
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent;
 import xyz.devvydont.smprpg.items.CustomItemType;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.items.ChancedItemDrop;
@@ -225,10 +224,10 @@ public class LeveledDragon extends BossInstance<EnderDragon> implements Listener
      * When we take damage and there's still crystals up, give us some reduction.
      * @param event
      */
-    @EventHandler
-    public void onDamageReceivedWhileCrystalsActive(CustomEntityDamageByEntityEvent event) {
+    @EventHandler(ignoreCancelled = true)
+    public void onDamageReceivedWhileCrystalsActive(EntityDamageByEntityEvent event) {
 
-        if (!(event.damaged.equals(_entity)))
+        if (!(event.getEntity().equals(_entity)))
             return;
 
         var dragonBattle = _entity.getWorld().getEnderDragonBattle();

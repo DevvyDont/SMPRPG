@@ -13,7 +13,7 @@ class CabbageLeaf(itemService: ItemService, type: CustomItemType) : CraftEngineB
     ISellable {
     override val itemClassification: ItemClassification get() = ItemClassification.CONSUMABLE
 
-    override fun getWorth(itemStack: ItemStack): Int { return 2 * itemStack.amount }
+    override fun getWorth(item: ItemStack): Int { return 2 * item.amount }
 
     override fun getNutrition(item: ItemStack?): Int { return 2 }
 

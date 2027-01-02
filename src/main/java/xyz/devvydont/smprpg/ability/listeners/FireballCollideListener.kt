@@ -9,9 +9,8 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.ProjectileHitEvent
-import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.ability.handlers.FireballAbilityHandler
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
+import xyz.devvydont.smprpg.damage.projectileDamage
 import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
@@ -36,7 +35,7 @@ class FireballCollideListener : ToggleableListener() {
             .location(event.entity.location)
             .count(24)
             .receivers(32, true)
-            .extra(0.05)
+            .speed(0.05)
             .spawn()
 
         for (living in event.entity.location.getNearbyLivingEntities(FireballAbilityHandler.Companion.ENGULF_RADIUS)) {
@@ -44,7 +43,7 @@ class FireballCollideListener : ToggleableListener() {
 
             if (living is Player) continue
 
-            val damage: Double = SMPRPG.getService(EntityDamageCalculatorService::class.java).getBaseProjectileDamage(event.entity)
+            val damage: Double = event.entity.projectileDamage
 
             if (source != null) {
                 living.killer = source

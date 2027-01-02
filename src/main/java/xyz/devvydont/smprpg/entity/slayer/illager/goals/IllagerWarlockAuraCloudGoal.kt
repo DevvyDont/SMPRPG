@@ -25,6 +25,7 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.entity.slayer.illager.IllagerWarlockParent
 import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.util.extensions.isSupportedByBlock
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 import kotlin.math.max
@@ -118,7 +119,7 @@ class IllagerWarlockAuraCloudGoal(val slayer : IllagerWarlockParent, val spawnPl
             .location(evoker.location)
             .count(64)
             .data(Particle.Spell(shieldType.color.color(), 2.0f))
-            .extra(0.0)
+            .speed(0.0)
             .offset(radius - 1.0, 0.5, radius - 1.0)
             .spawn()
 
@@ -133,7 +134,7 @@ class IllagerWarlockAuraCloudGoal(val slayer : IllagerWarlockParent, val spawnPl
 
         for (player in evoker.world.getNearbyPlayers(groundLoc, radius)) {
             if (player in slayer.activelyInvolvedPlayers) {
-                if (player.isOnGround) {
+                if (player.isSupportedByBlock) {
                     when (shieldType) {
                         AuraType.DAMAGE -> {
                             player.noDamageTicks = 0

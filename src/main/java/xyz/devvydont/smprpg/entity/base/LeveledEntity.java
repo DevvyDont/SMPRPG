@@ -18,10 +18,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
+import xyz.devvydont.smprpg.damage.DamageFormulas;
 import xyz.devvydont.smprpg.entity.EntityGlobals;
 import xyz.devvydont.smprpg.entity.MobType;
 import xyz.devvydont.smprpg.entity.components.EntityConfiguration;
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService;
 import xyz.devvydont.smprpg.services.AttributeService;
 import xyz.devvydont.smprpg.services.EntityService;
 import xyz.devvydont.smprpg.skills.SkillType;
@@ -39,7 +39,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
 
     protected final SMPRPG _plugin;
     protected final T _entity;
-    private int _initialLevel;  // The level that was detected at setup time. Never changes after that.
     public ArrayList<MobType> mobTypes = new ArrayList<>();
     private boolean _setupFinished = false;
     public EntityTracker entityTracker = null;
@@ -99,9 +98,8 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
         // Tag this entity class so we can construct it later.
         this.applyPersistentEntityClassTag();
 
-        // Set the initial required configuration of this entity, and then stash its initial level.
+        // Set the initial required configuration of this entity.
         this.setConfiguration(this.getDefaultConfiguration());
-        _initialLevel = getLevel();
 
         // Update the nametag.
         this.dimNametag();
@@ -427,13 +425,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
     }
 
     /**
-     * Sets this entity's level to is defined default, same as LeveledEntity#setLevel(LeveledEntity#getDefaultLevel())
-     */
-    public void resetLevel() {
-        setLevel(_initialLevel);
-    }
-
-    /**
      * Helper method to make it quicker to set the value of an attribute on an entity. Exception safe way to do this:
      *      entity.getAttribute(attribute).setBaseValue(value)
      * Also ensures that the entity will have the attribute registered to them if it is not already
@@ -510,7 +501,7 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
             return 0;
 
         int level = resistance.getAmplifier() + 1;
-        return level * EntityDamageCalculatorService.DEFENSE_PER_LEVEL_RESISTANCE;
+        return level * DamageFormulas.DEFENSE_PER_LEVEL_RESISTANCE;
     }
 
     /**

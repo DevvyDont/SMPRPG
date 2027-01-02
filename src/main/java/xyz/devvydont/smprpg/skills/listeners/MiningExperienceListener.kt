@@ -2,6 +2,7 @@ package xyz.devvydont.smprpg.skills.listeners
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
 import net.momirealms.craftengine.core.util.Key
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.event.EventHandler
@@ -33,6 +34,23 @@ class MiningExperienceListener() : Listener {
 
         // When any block is placed, it is no longer able to earn skill experience
         ChunkUtil.markBlockSkillInvalid(event.getBlock())
+    }
+
+    /**
+     * Once a placed block is gone, whatever grows or generates in its spot counts as natural again. This waits a tick
+     * because the drops of the broken block still depend on the mark.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @Suppress("unused")
+    private fun onPlacedBlockRemoved(event: BlockBreakEvent) {
+        val block = event.block
+        if (!ChunkUtil.isBlockSkillInvalid(block))
+            return
+
+        Bukkit.getScheduler().runTask(plugin, Runnable {
+            if (block.isEmpty)
+                ChunkUtil.markBlockSkillValid(block)
+        })
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -19,8 +19,8 @@ import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.gui.base.MenuBase
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService.Companion.calculateEffectiveHealth
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService.Companion.calculateResistancePercentage
+import xyz.devvydont.smprpg.damage.DamageFormulas.calculateEffectiveHealth
+import xyz.devvydont.smprpg.damage.DamageFormulas.calculateResistancePercentage
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.BreakingPowerFormatting
@@ -457,7 +457,7 @@ class SubmenuStatOverview(player: Player, private val target: LivingEntity, val 
         val stringParts = newName.split("_")
         var retName = ""
         for (part in stringParts) {
-            retName += part.capitalize()
+            retName += part.replaceFirstChar(Char::uppercaseChar)
             if (part != stringParts.last())
                 retName += " "
         }

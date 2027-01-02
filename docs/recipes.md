@@ -21,8 +21,10 @@ plugins/SMPRPG/recipes/
 
 You may organize recipes into **subfolders** (e.g. `recipes/weapons/`, `recipes/food/`) — the loader scans
 recursively. The recipe id still comes from the file name, so keep file names unique (a duplicate id is
-skipped with a warning). A handful of example recipes are seeded on first run; after that the folder is
-yours — your edits and deletions are preserved across restarts.
+skipped with a warning).
+
+Every recipe in the game comes with the plugin and is copied here on first run. Your edits and deletions are kept across
+restarts and plugin updates. Files you haven't edited are updated along with the plugin.
 
 ## Referring to items
 
@@ -57,22 +59,14 @@ This reloads **all** recipe files live — no restart. If a recipe is malformed 
 field), it is skipped and a warning is logged; the rest still load. Check the console after a reload if a
 recipe doesn't appear.
 
-## Exporting code-defined recipes
-
-Some recipes are (or were) generated from code rather than YAML. To turn them into editable YAML files,
-run once:
+## Restoring the original recipes
 
 ```
 /smprpg recipes export
 ```
 
-This writes:
-- `plugins/SMPRPG/recipes/compression/` — one file per chain/family (e.g. `iron_compression.yml`).
-  Each declares the compress direction; the decompress recipe is derived automatically.
-- `plugins/SMPRPG/recipes/crafting_table/` — one file per custom crafting recipe (e.g. `adamantium_sword.yml`).
-- `plugins/SMPRPG/recipes/enchanting/` — one file per enchantment, all levels (e.g. `abyssal_instinct.yml`).
-
-After exporting, run `/smprpg recipes reload` (or restart) to load them.
+⚠️ This **overwrites your edits**: it writes every recipe that comes with the plugin again and brings back the ones you deleted.
+Back up your `recipes/` folder first. Run `/smprpg recipes reload` afterwards.
 
 ## Recipe types
 
@@ -112,15 +106,17 @@ ingredients:
 result: "smprpg:dough"
 ```
 
-### `smelting` — furnace
+### `smelting` — furnace, blast furnace, smoker or campfire
 
-`steel_from_ore.yml`:
+`boiling_ingot.yml`:
 
 ```yaml
 type: smelting
-input: "smprpg:raw_steel"
-time: 200                # ticks to cook
-result: "smprpg:steel_ingot"
+input: "smprpg:enchanted_iron"
+cook: blasting           # furnace (default) | blasting | smoking | campfire
+time: 12000              # ticks to cook
+experience: 5.0          # optional vanilla experience
+result: "smprpg:boiling_ingot"
 ```
 
 ### `cooking_pot`
@@ -231,7 +227,12 @@ levels:
 | `time` | smelting / cooking_pot / freezer | Processing time in ticks. |
 | `tool` | cutting_board | Required tool tag (`knives` / `axes` / `shovels`). |
 | `plating` | cooking_pot | Optional vessel item consumed with the craft. |
-| `skill_xp` | cooking_pot | Optional `skill: amount` rewards on craft. |
+| `cook` | smelting | Which block cooks it: `furnace` (default), `blasting`, `smoking` or `campfire`. |
+| `experience` | smelting | Optional vanilla experience. |
+| `upgrade` | shaped / shapeless | The ingredient whose enchantments, reforge and other data carry over to the result. A pattern letter for shaped, an item for shapeless. It must be used exactly once, with amount 1. |
+| `rewards` | crafting table / cooking_pot / campfire | Ignored by other stations. Optional `coins: amount` and `skill_xp:` map of `skill: amount`. |
+| `requirements` | crafting | Optional `skills:` map of `skill: level` needed to craft. Stations ignore it. |
+| `skill_xp` | cooking_pot | Older form of `rewards.skill_xp`. |
 | `unlocked_by` | all | Optional items that reveal this recipe in the browser. |
 
 ## Quick start: add a new recipe

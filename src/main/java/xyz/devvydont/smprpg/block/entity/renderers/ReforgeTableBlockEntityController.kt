@@ -97,7 +97,7 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
         return tracker!!
     }
 
-    override fun <C : BlockEntityController?> createAsyncBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
+    override fun <C : BlockEntityController?> createBlockEntityTicker(level: CEWorld, state: ImmutableBlockState): BlockEntityTicker<C> {
         return createTickerHelper<C, ReforgeTableBlockEntityController>(BlockEntityTicker { ceWorld: CEWorld, blockPos: BlockPos, state: ImmutableBlockState, table: ReforgeTableBlockEntityController ->
             tick(
                 ceWorld,
@@ -124,7 +124,7 @@ class ReforgeTableBlockEntityController(blockEntity: BlockEntity): BlockEntityCo
                     ParticleBuilder(Particle.CRIT)
                         .location(particleLoc)
                         .count(10)
-                        .extra(0.0)
+                        .speed(0.0)
                         .offset(0.2, 0.0, 0.2)
                         .spawn()
                 }, TickTime.INSTANTANEOUSLY)

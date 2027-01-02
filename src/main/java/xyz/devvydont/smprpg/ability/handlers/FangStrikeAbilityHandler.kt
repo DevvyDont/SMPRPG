@@ -1,13 +1,6 @@
 package xyz.devvydont.smprpg.ability.handlers
 
-import org.bukkit.Bukkit
 import org.bukkit.Location
-import org.bukkit.Particle
-import org.bukkit.Sound
-import org.bukkit.craftbukkit.entity.CraftEvokerFangs
-import org.bukkit.damage.DamageSource
-import org.bukkit.damage.DamageType
-import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.EvokerFangs
 import org.bukkit.entity.LivingEntity
@@ -16,14 +9,8 @@ import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.util.Vector
 import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
-import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.entity.slayer.shambling.goals.ShamblingAbominationSyphonGoal.Companion.SYPHON_PARTICLE
-import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
-import xyz.devvydont.smprpg.util.particles.ParticleUtil
 import xyz.devvydont.smprpg.util.time.TickTime
 import xyz.devvydont.smprpg.util.world.LocationUtil
-import java.util.function.Predicate
 import kotlin.math.cos
 import kotlin.math.sin
 

@@ -125,6 +125,10 @@ class AuctionManager(private val dataStore: MarketDataStore) {
      */
     fun placeBid(bidder: Player, auction: Auction, bidAmount: Long): String? {
         disabledMessageFor(bidder)?.let { return it }
+        if (auction.type != AuctionType.BID) {
+            return "This auction doesn't accept bids!"
+        }
+
         if (auction.status != AuctionStatus.ACTIVE) {
             return "This auction is no longer active!"
         }
@@ -225,6 +229,10 @@ class AuctionManager(private val dataStore: MarketDataStore) {
 
         if (auction.status != AuctionStatus.ACTIVE) {
             return "This auction is no longer active!"
+        }
+
+        if (auction.isExpired()) {
+            return "This auction has expired!"
         }
 
         if (buyer.uniqueId.toString() == auction.sellerUUID) {

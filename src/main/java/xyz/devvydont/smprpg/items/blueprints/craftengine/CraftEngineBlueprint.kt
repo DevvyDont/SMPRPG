@@ -1,6 +1,7 @@
 package xyz.devvydont.smprpg.items.blueprints.craftengine
 
-import net.momirealms.craftengine.bukkit.item.BukkitItemManager
+import net.momirealms.craftengine.bukkit.api.CraftEngineItems
+import net.momirealms.craftengine.core.item.ItemBuildContext
 import net.momirealms.craftengine.core.util.Key
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
@@ -18,15 +19,10 @@ open class CraftEngineBlueprint(itemService: ItemService, type: CustomItemType) 
     override val itemClassification: ItemClassification get() = ItemClassification.ITEM
 
     override fun generate(): ItemStack {
-        // Make the starting item.
-
-        var itemStack : ItemStack
-        val craftEngineItem = BukkitItemManager.instance().createCustomWrappedItem(Key.of("smprpg:${customItemType.key}"), null)
-        if (craftEngineItem != null)
-            itemStack = craftEngineItem.bukkitItem
-        else
-            itemStack = ItemStack.of(customItemType.DisplayMaterial)
-
+        val itemStack = CraftEngineItems.byId(Key.of("smprpg:${customItemType.key}"))
+            ?.buildItem(ItemBuildContext.empty())
+            ?.bukkitItem
+            ?: ItemStack.of(customItemType.DisplayMaterial)
 
         // Apply updates to this item according to our blueprint's spec.
         updateItemData(itemStack)

@@ -93,7 +93,6 @@ class WingsOfIcarus(itemService: ItemService, type: CustomItemType) : CustomAttr
     @EventHandler
     fun onElytraBoost(event: PlayerElytraBoostEvent) {
         val chestplate = event.player.equipment.chestplate
-        if (chestplate == null) return
         if (itemService.getBlueprint(chestplate) is WingsOfIcarus) {
             chestplate.damage(ItemDurabilityListener.INSTA_BREAK_ITEM_AMT, event.player)
             event.player.sendMessage(
@@ -110,17 +109,15 @@ class WingsOfIcarus(itemService: ItemService, type: CustomItemType) : CustomAttr
         Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
             for (player in Bukkit.getOnlinePlayers()) {
                 val chestplate = player.equipment.chestplate
-                val bp =itemService.getBlueprint(chestplate)
-                if (chestplate != null) {
-                    if (bp is WingsOfIcarus) {
-                        // Item is broken, don't regen broken items.
-                        if (chestplate.getData(DataComponentTypes.DAMAGE) == chestplate.getData(DataComponentTypes.MAX_DAMAGE) as Int - 1)
-                            continue
+                val bp = itemService.getBlueprint(chestplate)
+                if (bp is WingsOfIcarus) {
+                    // Item is broken, don't regen broken items.
+                    if (chestplate.getData(DataComponentTypes.DAMAGE) == chestplate.getData(DataComponentTypes.MAX_DAMAGE) as Int - 1)
+                        continue
 
-                        val newDamage = max(0, chestplate.getData(DataComponentTypes.DAMAGE) as Int - 1)
-                        chestplate.setData(DataComponentTypes.DAMAGE, newDamage)
-                        bp.updateItemData(chestplate)
-                    }
+                    val newDamage = max(0, chestplate.getData(DataComponentTypes.DAMAGE) as Int - 1)
+                    chestplate.setData(DataComponentTypes.DAMAGE, newDamage)
+                    bp.updateItemData(chestplate)
                 }
             }
         }, TickTime.INSTANTANEOUSLY, TickTime.seconds(10))

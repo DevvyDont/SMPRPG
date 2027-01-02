@@ -70,6 +70,7 @@ open class IllagerWarlockParent
 
         // Set up our shield display
         this.shieldDisplay = _entity!!.world.spawnEntity(_entity.location, EntityType.ITEM_DISPLAY) as ItemDisplay
+        shieldDisplay!!.isPersistent = false // Otherwise it stays behind when the server stops during the fight.
 
         val haloItem = generate(Material.STICK)
         haloItem.setData<Key>(DataComponentTypes.ITEM_MODEL, Key.key("smprpg:illager_warlock_shield"))
@@ -148,7 +149,7 @@ open class IllagerWarlockParent
     fun onWarlockTakeDamage(event: EntityDamageEvent) {
         val entity = event.entity
         if (entity == this._entity) {
-            if (entity.isInvulnerable) {
+            if (entity.isMarkedInvulnerable) {
                 event.isCancelled = true
                 return
             }

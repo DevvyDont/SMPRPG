@@ -15,9 +15,8 @@ import xyz.devvydont.smprpg.ability.AbilityContext
 import xyz.devvydont.smprpg.ability.AbilityHandler
 import xyz.devvydont.smprpg.ability.listeners.PlayerFreezeService
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
-import xyz.devvydont.smprpg.services.AttributeService
+import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.services.EntityDamageCalculatorService
 import xyz.devvydont.smprpg.util.time.TickTime
 
 class SonicSmashAbilityHandler : AbilityHandler {
@@ -45,7 +44,7 @@ class SonicSmashAbilityHandler : AbilityHandler {
             .location(ctx.caster.location)
             .count(128)
             .data(0.0f)
-            .extra(0.0)
+            .speed(0.0)
             .offset(.75, .0, .75)
             .spawn()
 
@@ -59,7 +58,7 @@ class SonicSmashAbilityHandler : AbilityHandler {
 
         if (ctx.caster is Player && ctx.hand != null) ctx.caster.setCooldown(
             ctx.caster.equipment.getItem(ctx.hand), TickTime.seconds(
-                COOLDOWN.toLong()
+                COOLDOWN
             ).toInt()
         )
 
@@ -81,7 +80,7 @@ class SonicSmashAbilityHandler : AbilityHandler {
         SMPRPG.getService(PlayerFreezeService::class.java).removeMovementWatch(ctx.caster.uniqueId)  // Unfreeze our caster
         ctx.caster.velocity = Vector(0.0, 1.2, 0.0)
 
-        var dmg = EntityDamageCalculatorService.getIntelligenceScaledDamage(
+        var dmg = DamageFormulas.getIntelligenceScaledDamage(
             ShardStrikeAbilityHandler.Companion.DAMAGE.toDouble() + instance.getOrCreateAttribute(ctx.caster,
                 AttributeWrapper.STRENGTH).value,
             instance.getOrCreateAttribute(ctx.caster, AttributeWrapper.INTELLIGENCE).value,

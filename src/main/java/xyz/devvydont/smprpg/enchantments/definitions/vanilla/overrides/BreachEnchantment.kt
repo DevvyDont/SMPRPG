@@ -11,16 +11,13 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Color
 import org.bukkit.enchantments.Enchantment
-import org.bukkit.event.EventHandler
-import org.bukkit.event.Listener
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.VanillaEnchantment
-import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 
-class BreachEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), Listener {
+class BreachEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key) {
     override val displayName: Component get() = ComponentUtils.create("Breach")
     override val description: Component get() = ComponentUtils.merge(
             ComponentUtils.create("Attacks pierce through "),
@@ -50,11 +47,6 @@ class BreachEnchantment(key: TypedKey<Enchantment>) : VanillaEnchantment(key), L
             RegistryKey.ENCHANTMENT,
             EnchantmentKeys.DENSITY
         )
-
-    @EventHandler
-    fun onDealMaceDamage(event: CustomEntityDamageByEntityEvent?) {
-        // todo figure out how to decrease defense on attacks
-    }
 
     companion object {
         fun getDefensePiercing(level: Int): Int {

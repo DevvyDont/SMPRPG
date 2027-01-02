@@ -4,8 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
 import org.bukkit.scheduler.BukkitRunnable;
-import xyz.devvydont.smprpg.SMPRPG;
-import xyz.devvydont.smprpg.services.DropsService;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 
 /**
@@ -20,7 +18,7 @@ public class VoidProtectionTask extends BukkitRunnable {
      */
     public static void checkAndFloatAboveVoid(Item item) {
 
-        if (!item.isInvulnerable())
+        if (!item.isMarkedInvulnerable())
             return;
 
         // If this item spawned in the void in the end, lets make them float at y=1

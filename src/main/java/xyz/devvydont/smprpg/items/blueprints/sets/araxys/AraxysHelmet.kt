@@ -16,7 +16,6 @@ import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
 import xyz.devvydont.smprpg.items.interfaces.IEquippableOverride
 import xyz.devvydont.smprpg.items.interfaces.IModelOverridden
 import xyz.devvydont.smprpg.services.ItemService
-import java.util.List
 
 class AraxysHelmet(itemService: ItemService, type: CustomItemType) : AraxysArmorSet(itemService, type),
     IBreakableEquipment, IModelOverridden, IEquippableOverride {
