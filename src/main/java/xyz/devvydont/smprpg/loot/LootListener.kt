@@ -7,6 +7,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.enchantments.EnchantmentOffer
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.world.LootGenerateEvent
 import org.bukkit.generator.structure.GeneratedStructure
 import org.bukkit.inventory.Inventory
@@ -21,14 +22,13 @@ import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchanting
 import xyz.devvydont.smprpg.listeners.entity.StructureEntitySpawnListener
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.ItemService.Companion.generate
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.util.*
 import kotlin.math.roundToInt
 
 /**
  * Class responsible for hooking into chest loot generation events and populating them with overrides if desired
  */
-class LootListener : ToggleableListener() {
+class LootListener : Listener {
     // Our plugin injects custom loot tables into existing ones for extra items
     private val lootTableAdditions: MutableMap<NamespacedKey?, CustomLootTable?> =
         HashMap<NamespacedKey?, CustomLootTable?>()

@@ -53,10 +53,14 @@ Core patterns:
 
 - **Services** implement `IService` and are singletons. Every service **must** be added in
   `SMPRPG.onEnable()`. Retrieve one anywhere with `SMPRPG.getService(FooService::class.java)`
-  — a missing service throws (services are assumed to always exist). A service may also
-  implement `ToggleableListener` or Bukkit `Listener` to receive events.
-- **Listeners** that aren't core enough to be services are `ToggleableListener`s added to
-  `generalListeners` in `onEnable()`.
+  — a missing service throws (services are assumed to always exist). A service that implements
+  Bukkit's `Listener` is registered automatically.
+- **Lifecycle.** `setup(lifecycle)` gives each service a `Lifecycle`. Start listeners with
+  `lifecycle.listen(...)` and timers with `lifecycle.every(...)`, and use `lifecycle.onClose { }` for
+  other cleanup. Everything stops in reverse order, even if one step fails. Never call `registerEvents`
+  or start a permanent timer yourself. Menus, mobs, effects and station blocks still manage their own.
+- **Listeners** that aren't core enough to be services are added to `listeners.listen(...)` in
+  `onEnable()`. One that also needs a timer implements `LifecycleListener`.
 - **Commands** are registered in `SMPRPGBootstrapper.bootstrapCommands()` as `ICommand` /
   `LegacyCommand` instances.
 - **Custom enchantments** live in `EnchantmentService.CUSTOM_ENCHANTMENTS` and are
@@ -102,9 +106,9 @@ Declared in `build.gradle` and `paper-plugin.yml`:
 package.
 
 Top-level packages under `xyz.devvydont.smprpg`:
-`ability`, `attribute`, `block`, `blockbreaking`, `commands`, `economy`, `effects`, `enchantments`,
+`ability`, `attribute`, `block`, `blockbreaking`, `commands`, `damage`, `economy`, `effects`, `enchantments`,
 `entity`, `events`, `extensions`, `fishing`, `functions`, `gui`, `hooks`, `items`,
-`listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`, `trading`,
+`lifecycle`, `listeners`, `loot`, `market`, `recipe`, `reforge`, `services`, `skills`, `slayer`, `trading`,
 `unstable`, `util`.
 
 The version-brittle surface for MC upgrades is small: ~16 files import `net.minecraft` /

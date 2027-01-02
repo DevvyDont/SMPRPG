@@ -3,11 +3,11 @@ package xyz.devvydont.smprpg.damage
 import org.bukkit.Sound
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Minecraft adds up the strength of both hands, and can't tell a bow's strength from a sword's. Without this, holding a
@@ -33,7 +33,7 @@ internal object WeaponMisuse {
 }
 
 /** Punishes [WeaponMisuse] in melee. */
-class WeaponMisuseListener : ToggleableListener() {
+class WeaponMisuseListener : Listener {
 
     @EventHandler(ignoreCancelled = true)
     @Suppress("unused")

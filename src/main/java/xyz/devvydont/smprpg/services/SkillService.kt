@@ -8,6 +8,7 @@ import org.bukkit.event.player.PlayerJoinEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.skills.SkillGlobals
 import xyz.devvydont.smprpg.skills.SkillInstance
 import xyz.devvydont.smprpg.skills.SkillType
@@ -17,19 +18,17 @@ import kotlin.math.max
 
 class SkillService : IService, Listener {
 
-    init {
-        CombatExperienceListener()
-        MiningExperienceListener()
-        ForagingExperienceListener()
-        FarmingExperienceListener()
-        MagicExperienceListener()
-        FishingExperienceListener()
+    override fun setup(lifecycle: Lifecycle) {
+        lifecycle.listen(
+            CombatExperienceListener(),
+            MiningExperienceListener(),
+            ForagingExperienceListener(),
+            FarmingExperienceListener(),
+            MagicExperienceListener(),
+            FishingExperienceListener(),
+            ExperienceGainNotifier(),
+        )
 
-        ExperienceGainNotifier()
-    }
-
-    @Throws(RuntimeException::class)
-    override fun setup() {
         val plugin = plugin
         var sum = 0
         for (i in 1..SkillGlobals.maxSkillLevel) {
@@ -37,9 +36,6 @@ class SkillService : IService, Listener {
             sum += xp
             plugin.logger.fine("Skill Requirement for Level $i: $xp ($sum)")
         }
-    }
-
-    override fun cleanup() {
     }
 
     fun getNewSkillInstance(player: Player, type: SkillType): SkillInstance {

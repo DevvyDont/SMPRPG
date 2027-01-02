@@ -9,16 +9,16 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityExplodeEvent
 import xyz.devvydont.smprpg.ability.handlers.HotShotAbilityHandler
 import xyz.devvydont.smprpg.damage.projectileDamage
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * When fireballs from Hot Shot collide with something, we need to override the damage.
  */
-class HotShotProjectileCollideListener : ToggleableListener() {
+class HotShotProjectileCollideListener : Listener {
     /*
      * When the fireball explodes, we need to ensure that it does not damage terrain and also damage nearby entities
      * at a penalty (for missing)

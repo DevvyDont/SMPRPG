@@ -5,13 +5,14 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.momirealms.craftengine.core.plugin.CraftEngine
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import org.bukkit.event.Listener
 import org.bukkit.plugin.java.JavaPlugin
 import xyz.devvydont.smprpg.ability.listeners.PlayerFreezeService
 import xyz.devvydont.smprpg.block.behaviors.SMPRPGBlockBehaviors
 import xyz.devvydont.smprpg.block.behaviors.SMPRPGItemBehaviors
 import xyz.devvydont.smprpg.gui.items.search.ItemBrowserCache
 import xyz.devvydont.smprpg.items.listeners.ToolListeners
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.ServiceRegistry
 import xyz.devvydont.smprpg.listeners.ShutdownListener
 import xyz.devvydont.smprpg.listeners.advancement.AdvancementTriggerListener
 import xyz.devvydont.smprpg.listeners.block.*
@@ -21,7 +22,6 @@ import xyz.devvydont.smprpg.listeners.damage.*
 import xyz.devvydont.smprpg.listeners.entity.CatPufferfishPoisonListener
 import xyz.devvydont.smprpg.listeners.entity.HealthRegenerationListener
 import xyz.devvydont.smprpg.listeners.entity.HealthScaleListener
-import xyz.devvydont.smprpg.listeners.entity.PlayerInputListener
 import xyz.devvydont.smprpg.listeners.entity.PlayerInventoryButtonsListener
 import xyz.devvydont.smprpg.listeners.entity.StructureEntitySpawnListener
 import xyz.devvydont.smprpg.listeners.item.EquipmentRequirementValidationListener
@@ -34,32 +34,13 @@ import xyz.devvydont.smprpg.trading.VillagerTradeListener
 import xyz.devvydont.smprpg.skills.CraftEngineLevelerProvider
 import xyz.devvydont.smprpg.util.animations.AnimationService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
 class SMPRPG : JavaPlugin() {
-    /**
-     * A list of listeners that provide basic game mechanics that can be toggled on and off.
-     */
-    var generalListeners: MutableList<ToggleableListener> = ArrayList()
+    private val services = ServiceRegistry(this)
 
-    /**
-     * A list of services that are meant to provide core plugin functionality between other services.
-     */
-    var services: MutableList<IService> = ArrayList()
-
-    /**
-     * The services whose setup completed. Startup aborts when a service fails, and the server still disables the plugin
-     * afterwards, so only these are safe to clean up.
-     */
-    private val startedServices: MutableList<IService> = ArrayList()
-
-    fun getServices(): MutableCollection<IService> {
-        return services
-    }
-
-    val listeners: MutableCollection<ToggleableListener>
-        get() = generalListeners
+    /** Listeners that aren't core enough to be services. They stop first, because they use the services. */
+    private val listeners = Lifecycle(this, "General listeners")
 
     override fun onEnable() {
         INSTANCE = this
@@ -95,62 +76,40 @@ class SMPRPG : JavaPlugin() {
         services.add(AetherDimensionService()) // Manages Aether dimensional interactions
         services.add(CropCritterService()) // Manages Crop Critter spawning and heartbeats
 
-        // Start all the services. Make sure nothing goes wrong.
-        for (service in services) {
-            service.setup()
-            startedServices.add(service)
-            logger.info(service.javaClass.getSimpleName() + " service successfully enabled!")
+        services.start()
 
-            // If this service wants to listen to events, register it.
-            // Keep in mind there's two cases here, one where a service wants to be toggleable and another where
-            // the events should *always* fire, unless we manually unregister it the intended bukkit way.
-            if (service is ToggleableListener) {
-                service.start()
-                logger.info(service.javaClass.getSimpleName() + " is now listening to events and can be toggled on/off.")
-            } else if (service is Listener) {
-                server.pluginManager.registerEvents(service, INSTANCE!!)
-                logger.info(service.javaClass.getSimpleName() + " is now listening to events.")
-            }
-        }
-
-        // Initialize the general listeners that aren't core enough to be considered services.
-        generalListeners.add(HealthScaleListener()) // Makes health scale update correctly.
-        generalListeners.add(HealthRegenerationListener()) // Scales HP regeneration based on max HP.
-        generalListeners.add(DimensionPortalLockingListener()) // Implements dimension requirements.
-        generalListeners.add(AnvilMenuListener()) // Replaces the vanilla anvil GUI with our custom anvil menu.
-        generalListeners.add(CraftingTableMenuListener()) // Replaces the vanilla crafting table with our custom crafting menu.
-        generalListeners.add(PvPListener()) // Disables PVP in certain contexts.
-        generalListeners.add(StructureEntitySpawnListener()) // Allows entities to spawn as the level of the structure they're in.
-        generalListeners.add(LootListener()) // Overrides vanilla loot tables by injecting our items into it.
-        generalListeners.add(TrialChamberVaultFix()) // Allows trial chambers to work with our custom item system.
-        generalListeners.add(SlimeRapidAttackFixListener()) // Fixes the vanilla bug of slimes being able to attack every tick.
-        generalListeners.add(MultiBlockBreakListener()) // Fixes the vanilla bug of slimes being able to attack every tick.
-        generalListeners.add(MeleeVisualListener())  // Visuals melee attack particles for weapons like staffs
-        generalListeners.add(XPOrbDisablerListener())  // Overrides experience orb drops, as to disable vanilla EXP
-        generalListeners.add(ItemDurabilityListener())  // Prevents items from fully breaking, capping them at 1 durability remaining.
-        generalListeners.add(EquipmentRequirementValidationListener())  // Validates skill requirements, disallowing items to be used if you do not meet requirements.
-        generalListeners.add(UnderwaterArrowListener())  // Listens for arrows that are shot underwater
-        generalListeners.add(CraftEngineBlockEventListener())  // Listens for custom "events" sent by CraftEngine
-        generalListeners.add(AscendingBlockListener())  // Listens for transitions regarding the Aether, including portal manufacture
-        generalListeners.add(AdvancementTriggerListener())  // Listens for bukkit events to award advancement criterion
-        generalListeners.add(PlayerInventoryButtonsListener())  // Listens for events regarding player inventory buttons.
-        generalListeners.add(CustomNoteblockSoundListener())  // Listens for custom note block instruments
-        generalListeners.add(PlayerInputListener())  // Listens for player inputs
-        generalListeners.add(CatPufferfishPoisonListener())  // Feeding our pufferfish to a cat poisons it.
-        generalListeners.add(NameTagListener())  // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
-        generalListeners.add(ToolListeners())  // Listens for events related to tool progression/management
-        generalListeners.add(VillagerTradeListener())  // Replaces vanilla villager trades with our own.
-
-        generalListeners.add(ShutdownListener())  // Returns items in open menus and saves stations when the server stops.
-
-        // Uncomment this if you want some debugging events.
-//        generalListeners.add(new DebuggingListeners());  // Enables some debugging functionality.
-
-        // Start all of them.
-        for (listener in generalListeners) listener.start()
+        listeners.listen(
+            HealthScaleListener(), // Makes health scale update correctly.
+            HealthRegenerationListener(), // Scales HP regeneration based on max HP.
+            DimensionPortalLockingListener(), // Implements dimension requirements.
+            AnvilMenuListener(), // Replaces the vanilla anvil GUI with our custom anvil menu.
+            CraftingTableMenuListener(), // Replaces the vanilla crafting table with our custom crafting menu.
+            PvPListener(), // Disables PVP in certain contexts.
+            StructureEntitySpawnListener(), // Allows entities to spawn as the level of the structure they're in.
+            LootListener(), // Overrides vanilla loot tables by injecting our items into it.
+            TrialChamberVaultFix(), // Allows trial chambers to work with our custom item system.
+            SlimeRapidAttackFixListener(), // Fixes the vanilla bug of slimes being able to attack every tick.
+            MultiBlockBreakListener(), // Lets tools break several blocks at once.
+            MeleeVisualListener(), // Visuals melee attack particles for weapons like staffs
+            XPOrbDisablerListener(), // Overrides experience orb drops, as to disable vanilla EXP
+            ItemDurabilityListener(), // Prevents items from fully breaking, capping them at 1 durability remaining.
+            EquipmentRequirementValidationListener(), // Validates skill requirements, disallowing items to be used if you do not meet requirements.
+            UnderwaterArrowListener(), // Listens for arrows that are shot underwater
+            CraftEngineBlockEventListener(), // Listens for custom "events" sent by CraftEngine
+            AscendingBlockListener(), // Listens for transitions regarding the Aether, including portal manufacture
+            AdvancementTriggerListener(), // Listens for bukkit events to award advancement criterion
+            PlayerInventoryButtonsListener(), // Listens for events regarding player inventory buttons.
+            CustomNoteblockSoundListener(), // Listens for custom note block instruments
+            CatPufferfishPoisonListener(), // Feeding our pufferfish to a cat poisons it.
+            NameTagListener(), // Restores name tag usage (dialog + PDC) now that the vanilla anvil GUI is gone.
+            ToolListeners(), // Listens for events related to tool progression/management
+            VillagerTradeListener(), // Replaces vanilla villager trades with our own.
+            ShutdownListener(), // Returns items in open menus and saves stations when the server stops.
+        )
 
         // Begin gradually indexing the item browser registry (used by /search). This spreads the expensive item
         // generation across many ticks instead of freezing the server the first time someone opens the browser.
+        listeners.onClose { ItemBrowserCache.shutdown() }
         ItemBrowserCache.beginBuild()
 
         // CraftEngine Compat
@@ -172,9 +131,8 @@ class SMPRPG : JavaPlugin() {
     }
 
     override fun onDisable() {
-        ItemBrowserCache.shutdown()
-        for (service in startedServices) service.cleanup()
-        for (listener in generalListeners) listener.stop()
+        listeners.close()
+        services.close()
     }
 
     override fun onLoad() {
@@ -242,35 +200,10 @@ class SMPRPG : JavaPlugin() {
          * @return The [IService] instance. If not found, an application exception throws.
          */
         @JvmStatic
-        fun <T : IService?> getService(clazz: Class<T>): T {
-
-            if (INSTANCE == null)
-                throw IllegalStateException("Plugin is not initialized yet! You cannot call this!")
-            val plugin = INSTANCE!!
-
-            for (service in plugin.getServices())
-                if (clazz.isAssignableFrom(service.javaClass))
-                    return clazz.cast(service)
-
-            plugin.logger.severe("Service " + clazz.getName() + " not instantiated. Did you forget to create it?")
-            throw RuntimeException("Service " + clazz.getName() + " not instantiated?")
-        }
-
-        /**
-         * Attempts to find a listener that is of type clazz. They are not guaranteed to exist.
-         * @param clazz The class of the listener you want.
-         * @return The [ToggleableListener] instance. If not found, returns null.
-         */
-        @JvmStatic
-        fun <T : ToggleableListener?> getListener(clazz: Class<T>): T? {
-            if (INSTANCE == null)
-                throw IllegalStateException("Plugin is not initialized yet! You cannot call this!")
-            val plugin = INSTANCE!!
-
-            for (listener in plugin.listeners)
-                if (clazz.isAssignableFrom(listener.javaClass))
-                    return clazz.cast(listener)
-            return null
+        fun <T : IService> getService(clazz: Class<T>): T {
+            val plugin = INSTANCE
+                ?: throw IllegalStateException("Plugin is not initialized yet! You cannot call this!")
+            return plugin.services.get(clazz)
         }
     }
 }

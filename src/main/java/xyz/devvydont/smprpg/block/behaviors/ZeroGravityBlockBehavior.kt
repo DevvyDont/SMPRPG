@@ -7,13 +7,11 @@ import net.momirealms.craftengine.core.block.behavior.BlockBehavior
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviorFactory
 import net.momirealms.craftengine.core.plugin.config.ConfigSection
 import org.bukkit.entity.ArmorStand
-import org.bukkit.entity.FishHook
 import org.bukkit.entity.Item
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
 import org.bukkit.util.Vector
-import xyz.devvydont.smprpg.listeners.entity.PlayerInputListener
 
 class ZeroGravityBlockBehavior(blockDefinition: BlockDefinition): BukkitBlockBehavior(blockDefinition) {
 
@@ -23,20 +21,16 @@ class ZeroGravityBlockBehavior(blockDefinition: BlockDefinition): BukkitBlockBeh
         if (entity is LivingEntity) {
             entity.fallDistance = 0.0f
             if (entity is Player) {
-                val input = PlayerInputListener.getPlayerInput(entity)
-                if (input != null) {
-                    val lookDir = entity.location.direction
-                    if (input.isForward) newVelocity.add(lookDir.multiply(0.21585)) // Player move speed is 4.317 blocks/sec, divide by 20 for blocks/t
-                    else if (input.isBackward) newVelocity.add(lookDir.multiply(-0.21585))
+                val input = entity.currentInput
+                val lookDir = entity.location.direction
+                if (input.isForward) newVelocity.add(lookDir.multiply(0.21585)) // Player move speed is 4.317 blocks/sec, divide by 20 for blocks/t
+                else if (input.isBackward) newVelocity.add(lookDir.multiply(-0.21585))
 
-                    if (input.isLeft) newVelocity.add(lookDir.crossProduct(Vector(0, 1, 0)).normalize().multiply(-0.21585))
-                    else if (input.isRight) newVelocity.add(lookDir.crossProduct(Vector(0, 1, 0)).normalize().multiply(0.21585))
+                if (input.isLeft) newVelocity.add(lookDir.crossProduct(Vector(0, 1, 0)).normalize().multiply(-0.21585))
+                else if (input.isRight) newVelocity.add(lookDir.crossProduct(Vector(0, 1, 0)).normalize().multiply(0.21585))
 
-
-                    if (input.isJump) newVelocity.y = 0.2
-                    else if (input.isSneak) newVelocity.y = -0.2
-                    else newVelocity.y = -0.005
-                }
+                if (input.isJump) newVelocity.y = 0.2
+                else if (input.isSneak) newVelocity.y = -0.2
                 else newVelocity.y = -0.005
             }
         }

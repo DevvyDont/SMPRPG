@@ -10,18 +10,18 @@ import org.bukkit.damage.DamageType
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.ability.handlers.ShardStrikeAbilityHandler
 import xyz.devvydont.smprpg.damage.projectileDamage
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
 /**
  * When fireballs from Hot Shot collide with something, we need to override the damage.
  */
-class ShardStrikeCollideListener : ToggleableListener() {
+class ShardStrikeCollideListener : Listener {
     /*
      * When a shard collides, deal falloff damage, then deal a bleed tick 1 second later.
      */

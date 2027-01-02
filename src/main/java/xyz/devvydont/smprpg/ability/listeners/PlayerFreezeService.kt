@@ -3,7 +3,7 @@ package xyz.devvydont.smprpg.ability.listeners
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerMoveEvent
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.services.IService
 import java.util.UUID
 
@@ -42,12 +42,5 @@ class PlayerFreezeService : IService, Listener {
         }
     }
 
-    override fun setup() {
-        val plugin = plugin
-        plugin.logger.info("Setting up Player Freeze service")
-    }
-
-    override fun cleanup() {
-        plugin.logger.info("Cleaning up PlayerFreezeService")
-    }
+    override fun setup(lifecycle: Lifecycle) = Unit
 }

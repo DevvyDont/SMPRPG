@@ -6,7 +6,6 @@ import org.bukkit.Location
 import org.bukkit.NamespacedKey
 import org.bukkit.Particle
 import org.bukkit.Sound
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -25,6 +24,7 @@ import xyz.devvydont.smprpg.events.slayer.SlayerBossDeathEvent
 import xyz.devvydont.smprpg.events.slayer.SlayerQuestEarnExperienceEvent
 import xyz.devvydont.smprpg.events.slayer.SlayerSpawnBossEvent
 import xyz.devvydont.smprpg.items.interfaces.ISlayerProficiencyBoost
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.skills.SkillType
 import xyz.devvydont.smprpg.slayer.quest.SlayerQuest
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -37,12 +37,7 @@ class SlayerService : IService, Listener {
 
     private var playersToQuests : HashMap<UUID, SlayerQuest> = HashMap()
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
-    }
-
-    override fun cleanup() {
-    }
+    override fun setup(lifecycle: Lifecycle) = Unit
 
     fun spawnSlayerBoss(quest : SlayerQuest, location : Location) {
         // Update the FSM

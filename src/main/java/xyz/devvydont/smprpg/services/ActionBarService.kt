@@ -10,13 +10,12 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerQuitEvent
-import org.bukkit.scheduler.BukkitRunnable
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.entity.EntityGlobals
 import xyz.devvydont.smprpg.entity.player.settings.HealthDisplayMode
 import xyz.devvydont.smprpg.entity.player.settings.PlayerSettings
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
@@ -41,11 +40,6 @@ class ActionBarService : IService, Listener {
         AILMENT,
         MISC
     }
-
-    /**
-     * The task that sends action bars to every player on the server.
-     */
-    private var sendAllActionBarTask: BukkitRunnable? = null
 
     /**
      * Maps player ID's to the extra components that they should be shown on their action bar.
@@ -331,25 +325,14 @@ class ActionBarService : IService, Listener {
         }
     }
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
-
-        sendAllActionBarTask?.cancel()
-        sendAllActionBarTask = object : BukkitRunnable() {
-            override fun run() {
-                for (player in Bukkit.getOnlinePlayers()) {
-                    checkForExpiredComponents(player)
-                    display(player)
-                }
+    override fun setup(lifecycle: Lifecycle) {
+        // Paper doesn't allow entity attributes, such as max health, to be read from another thread.
+        lifecycle.every(UPDATE_FREQUENCY) {
+            for (player in Bukkit.getOnlinePlayers()) {
+                checkForExpiredComponents(player)
+                display(player)
             }
         }
-        // Paper doesn't allow entity attributes, such as max health, to be read from another thread.
-        sendAllActionBarTask!!.runTaskTimer(plugin, TickTime.INSTANTANEOUSLY, UPDATE_FREQUENCY)
-    }
-
-    override fun cleanup() {
-        sendAllActionBarTask?.cancel()
-        sendAllActionBarTask = null
     }
 
     /**

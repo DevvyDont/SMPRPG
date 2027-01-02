@@ -1,5 +1,6 @@
 package xyz.devvydont.smprpg.services
 
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.unstable.listeners.DamageParticleRemover
 
 /**
@@ -7,11 +8,7 @@ import xyz.devvydont.smprpg.unstable.listeners.DamageParticleRemover
  * The job of this service is to instantiate ProtocolLib packet handlers, hence the name "Unstable".
  */
 class UnstableListenersService : IService {
-    @Throws(RuntimeException::class)
-    override fun setup() {
-        DamageParticleRemover()
-    }
-
-    override fun cleanup() {
+    override fun setup(lifecycle: Lifecycle) {
+        DamageParticleRemover().register(lifecycle)
     }
 }

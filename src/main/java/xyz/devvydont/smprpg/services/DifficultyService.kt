@@ -16,17 +16,13 @@ import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.player.ProfileDifficulty
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.gui.player.MenuDifficultyChooser
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
 class DifficultyService : IService, Listener {
 
     private val difficultyKey: NamespacedKey = NamespacedKey(plugin, "profile_type")
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
-    }
-
-    override fun cleanup() {
-    }
+    override fun setup(lifecycle: Lifecycle) = Unit
 
     /**
      * Queries for the difficulty that this player is currently playing on.

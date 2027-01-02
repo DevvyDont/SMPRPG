@@ -7,17 +7,17 @@ import org.bukkit.damage.DamageType
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import xyz.devvydont.smprpg.ability.handlers.FireballAbilityHandler
 import xyz.devvydont.smprpg.damage.projectileDamage
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
 /**
  * When fireballs from Hot Shot collide with something, we need to override the damage.
  */
-class FireballCollideListener : ToggleableListener() {
+class FireballCollideListener : Listener {
     /*
      * When a fireball collides, deal falloff damage, then ignite the enemy.
      */

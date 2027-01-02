@@ -8,13 +8,9 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
-import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerMoveEvent
-import org.bukkit.event.server.ServerLoadEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemStack
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.items.ItemClassification
@@ -24,6 +20,8 @@ import xyz.devvydont.smprpg.items.base.CustomAttributeItem
 import xyz.devvydont.smprpg.items.interfaces.IBreakableEquipment
 import xyz.devvydont.smprpg.items.interfaces.IHeaderDescribable
 import xyz.devvydont.smprpg.items.interfaces.IRepairable
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.listeners.item.ItemDurabilityListener
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -31,7 +29,7 @@ import xyz.devvydont.smprpg.util.time.TickTime
 import kotlin.math.max
 
 class WingsOfIcarus(itemService: ItemService, type: CustomItemType) : CustomAttributeItem(itemService, type),
-    IBreakableEquipment, IRepairable, IHeaderDescribable, Listener {
+    IBreakableEquipment, IRepairable, IHeaderDescribable, LifecycleListener {
 
     override val itemClassification: ItemClassification get() = ItemClassification.CHESTPLATE
 
@@ -104,23 +102,24 @@ class WingsOfIcarus(itemService: ItemService, type: CustomItemType) : CustomAttr
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    fun regenWings(event: ServerLoadEvent) {
-        Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
-            for (player in Bukkit.getOnlinePlayers()) {
-                val chestplate = player.equipment.chestplate
-                val bp = itemService.getBlueprint(chestplate)
-                if (bp is WingsOfIcarus) {
-                    // Item is broken, don't regen broken items.
-                    if (chestplate.getData(DataComponentTypes.DAMAGE) == chestplate.getData(DataComponentTypes.MAX_DAMAGE) as Int - 1)
-                        continue
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TickTime.seconds(10)) { repairWings() }
+    }
 
-                    val newDamage = max(0, chestplate.getData(DataComponentTypes.DAMAGE) as Int - 1)
-                    chestplate.setData(DataComponentTypes.DAMAGE, newDamage)
-                    bp.updateItemData(chestplate)
-                }
+    private fun repairWings() {
+        for (player in Bukkit.getOnlinePlayers()) {
+            val chestplate = player.equipment.chestplate
+            val bp = itemService.getBlueprint(chestplate)
+            if (bp is WingsOfIcarus) {
+                // Item is broken, don't regen broken items.
+                if (chestplate.getData(DataComponentTypes.DAMAGE) == chestplate.getData(DataComponentTypes.MAX_DAMAGE) as Int - 1)
+                    continue
+
+                val newDamage = max(0, chestplate.getData(DataComponentTypes.DAMAGE) as Int - 1)
+                chestplate.setData(DataComponentTypes.DAMAGE, newDamage)
+                bp.updateItemData(chestplate)
             }
-        }, TickTime.INSTANTANEOUSLY, TickTime.seconds(10))
+        }
     }
 
     companion object {

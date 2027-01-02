@@ -6,6 +6,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent
@@ -19,9 +20,8 @@ import xyz.devvydont.smprpg.items.blueprints.equipment.PocketCompressorBlueprint
 import xyz.devvydont.smprpg.recipe.CompressionGraph
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.util.extensions.takeIfPresent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class PocketCompressorListener: ToggleableListener() {
+class PocketCompressorListener: Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     fun onPickupItem(event: EntityPickupItemEvent) {

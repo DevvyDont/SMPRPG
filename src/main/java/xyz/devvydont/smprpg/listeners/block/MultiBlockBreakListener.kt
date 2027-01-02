@@ -8,6 +8,7 @@ import org.bukkit.block.Block
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.server.ServerLoadEvent
 import xyz.devvydont.smprpg.SMPRPG
@@ -20,10 +21,9 @@ import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.skills.listeners.ForagingExperienceListener.Companion.getBaseExperienceForBlock
 import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 
-class MultiBlockBreakListener : ToggleableListener() {
+class MultiBlockBreakListener : Listener {
     /** Finds up to [limit] logs of the same tree, closest to [origin] first. */
     private fun findConnectedLogs(origin: Block, limit: Int, player: Player): Set<Block> {
         val found = LinkedHashSet<Block>()

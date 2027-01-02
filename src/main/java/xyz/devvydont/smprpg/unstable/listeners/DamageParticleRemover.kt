@@ -8,6 +8,7 @@ import com.comphenix.protocol.events.PacketEvent
 import com.comphenix.protocol.reflect.FieldAccessException
 import org.bukkit.Particle
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
 const val MAX_DAMAGE_PARTICLES: Int = 10
 
@@ -17,11 +18,7 @@ const val MAX_DAMAGE_PARTICLES: Int = 10
  */
 class DamageParticleRemover {
 
-    init {
-        registerPacketListeners()
-    }
-
-    private fun registerPacketListeners() {
+    fun register(lifecycle: Lifecycle) {
         if (plugin.server.pluginManager.getPlugin("ProtocolLib") == null) {
             plugin.logger.severe("ProtocolLib is not installed. High damage particles will clutter clients' screens.")
             return
@@ -29,7 +26,7 @@ class DamageParticleRemover {
 
         // Create a packet listener where whenever we attempt to spawn damage particles over a certain amount,
         // cap the amount that can spawn so we don't obstruct player's views
-        ProtocolLibrary.getProtocolManager().addPacketListener(object :
+        val listener = object :
             PacketAdapter(plugin, ListenerPriority.HIGH, PacketType.Play.Server.WORLD_PARTICLES) {
             override fun onPacketSending(event: PacketEvent) {
 
@@ -56,6 +53,9 @@ class DamageParticleRemover {
                 if (packet.integers.read(0) > MAX_DAMAGE_PARTICLES)
                     packet.integers.write(0, MAX_DAMAGE_PARTICLES)
             }
-        })
+        }
+        val protocolManager = ProtocolLibrary.getProtocolManager()
+        protocolManager.addPacketListener(listener)
+        lifecycle.onClose { protocolManager.removePacketListener(listener) }
     }
 }

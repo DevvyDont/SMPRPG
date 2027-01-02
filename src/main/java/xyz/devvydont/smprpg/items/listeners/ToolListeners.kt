@@ -6,6 +6,7 @@ import net.momirealms.craftengine.core.block.property.IntegerProperty
 import org.bukkit.block.data.Ageable
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.inventory.PrepareItemCraftEvent
 import org.checkerframework.checker.index.qual.NonNegative
@@ -15,11 +16,10 @@ import xyz.devvydont.smprpg.items.blueprints.farming.ProgressiveHoeBlueprint
 import xyz.devvydont.smprpg.items.interfaces.IFueledEquipment
 import xyz.devvydont.smprpg.items.interfaces.IFurnaceFuel
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import kotlin.math.max
 import net.momirealms.craftengine.core.util.Key as CEKey
 
-class ToolListeners : ToggleableListener() {
+class ToolListeners : Listener {
     @EventHandler
     fun onBreakBlock(event: BlockBreakEvent) {
         val player = event.getPlayer()

@@ -1,8 +1,7 @@
 package xyz.devvydont.smprpg.util.animations;
 
-import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
-import xyz.devvydont.smprpg.SMPRPG;
+import xyz.devvydont.smprpg.lifecycle.Lifecycle;
 import xyz.devvydont.smprpg.services.IService;
 import xyz.devvydont.smprpg.util.animations.iterators.AnimationFrame;
 import xyz.devvydont.smprpg.util.animations.iterators.AnimationIterator;
@@ -18,18 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class AnimationService implements Runnable, IService {
-    private int taskId;
     private final List<AnimationPlayer> activeAnimations = new ArrayList<>();
 
     @Override
-    public void setup() throws RuntimeException {
-        var task = Bukkit.getScheduler().runTaskTimer(SMPRPG.getPlugin(), this, TickTime.INSTANTANEOUSLY, TickTime.TICK);
-        taskId = task.getTaskId();
-    }
-
-    @Override
-    public void cleanup() {
-        Bukkit.getScheduler().cancelTask(taskId);
+    public void setup(@NotNull Lifecycle lifecycle) {
+        lifecycle.every(TickTime.TICK, this);
     }
 
     /**

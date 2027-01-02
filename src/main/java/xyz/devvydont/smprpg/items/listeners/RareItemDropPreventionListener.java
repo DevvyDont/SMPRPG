@@ -7,13 +7,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import xyz.devvydont.smprpg.items.ItemRarity;
 import xyz.devvydont.smprpg.services.ItemService;
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ import java.util.UUID;
  * introducing some possible item deletion bug due to the nature of how item dropping behavior works.
  */
 @Deprecated
-public class RareItemDropPreventionListener extends ToggleableListener {
+public class RareItemDropPreventionListener implements Listener {
 
     private static final long DROP_COOLDOWN = 500L;
     private static final long WARNING_COOLDOWN = 5000L;

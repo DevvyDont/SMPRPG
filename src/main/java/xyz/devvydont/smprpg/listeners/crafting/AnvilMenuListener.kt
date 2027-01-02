@@ -5,6 +5,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.inventory.InventoryType
 import org.bukkit.inventory.Inventory
@@ -12,14 +13,13 @@ import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.anvil.MenuAnvil
 import xyz.devvydont.smprpg.hooks.WorldGuardHook
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Intercepts every attempt to open a vanilla anvil (both the vanilla block and our custom netherite anvil,
  * which opens a vanilla anvil window via CraftEngine) and replaces it with our fully custom [MenuAnvil].
  * This keeps anvil behavior entirely under our control and avoids the bugs of the vanilla anvil GUI.
  */
-class AnvilMenuListener : ToggleableListener() {
+class AnvilMenuListener : Listener {
 
     @EventHandler
     @Suppress("unused")

@@ -2,20 +2,20 @@ package xyz.devvydont.smprpg.listeners.entity
 
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityRegainHealthEvent
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
 import xyz.devvydont.smprpg.services.EntityService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Minecraft by default implements entity healing by food by adding health. Since entity health can get pretty high,
  * it would require an insane amount of food in order to trigger a full heal. This listener fixes that by changing
  * healing logic to be percentage of health instead.
  */
-class TamedEntityFeedFix : ToggleableListener() {
+class TamedEntityFeedFix : Listener {
 
     @EventHandler(ignoreCancelled = true)
     @Suppress("unused")

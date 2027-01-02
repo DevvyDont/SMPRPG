@@ -35,23 +35,17 @@ import xyz.devvydont.smprpg.enchantments.definitions.vanilla.overrides.*
 import xyz.devvydont.smprpg.enchantments.definitions.vanilla.unchanged.*
 import xyz.devvydont.smprpg.gui.enchantments.MenuEnchantingTable
 import java.util.*
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 
 class EnchantmentService : IService, Listener {
 
     val enchantments: MutableMap<Enchantment, CustomEnchantment> = HashMap<Enchantment, CustomEnchantment>()
 
-    @Throws(RuntimeException::class)
-    override fun setup() {
+    override fun setup(lifecycle: Lifecycle) {
         for (enchantment in CUSTOM_ENCHANTMENTS) {
             enchantments.put(getEnchantment(enchantment), enchantment)
-
-            // If an enchantment wants to listen to events, register it.
-            if (enchantment is Listener)
-                plugin.server.pluginManager.registerEvents(enchantment, plugin)
+            lifecycle.listenIfNeeded(enchantment)
         }
-    }
-
-    override fun cleanup() {
     }
 
     private val enchantmentRegistry: Registry<Enchantment>
@@ -520,8 +514,6 @@ class EnchantmentService : IService, Listener {
 
         @JvmField
         val ONE_FOR_ALL: CustomEnchantment = OneForAllArtificeEnchantment("one_for_all")
-
-
 
         /**
          * Enchantments to register on the server. The order you define them here will affect the order that they

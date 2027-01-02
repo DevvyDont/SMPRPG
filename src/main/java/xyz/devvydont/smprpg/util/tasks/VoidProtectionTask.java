@@ -3,13 +3,12 @@ package xyz.devvydont.smprpg.util.tasks;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
-import org.bukkit.scheduler.BukkitRunnable;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 
 /**
  * Implements simple logic to prevent certain items from falling in the void and perishing.
  */
-public class VoidProtectionTask extends BukkitRunnable {
+public class VoidProtectionTask implements Runnable {
 
     /**
      * Checks an item. If it is a drop that is worth protecting, then make sure that it will never fall into

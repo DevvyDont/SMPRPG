@@ -4,18 +4,18 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.damage.DamageStage;
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent;
 import xyz.devvydont.smprpg.items.interfaces.IShield;
 import xyz.devvydont.smprpg.services.ItemService;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 
 /*
  * Responsible for implementing shield blocking mechanics.
  */
-public class ShieldBlockingListener extends ToggleableListener {
+public class ShieldBlockingListener implements Listener {
 
     @EventHandler
     public void onBlockDamageWithShield(DamageCalculationEvent event) {

@@ -3,18 +3,18 @@ package xyz.devvydont.smprpg.fishing.listeners;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import xyz.devvydont.smprpg.fishing.events.FishingLootGenerateEvent;
 import xyz.devvydont.smprpg.fishing.loot.FishingLootType;
 import xyz.devvydont.smprpg.fishing.utils.FishingGallery;
 import xyz.devvydont.smprpg.services.ItemService;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 import xyz.devvydont.smprpg.util.persistence.PDCAdapters;
 
 /**
  * Implements the logic for incrementing the fishing gallery when we get certain catches!
  */
-public class FishingGalleryListener extends ToggleableListener {
+public class FishingGalleryListener implements Listener {
 
     /**
      * Listens for when a player rolls a fish loot item, and increments the times they caught it in their fishing

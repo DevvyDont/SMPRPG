@@ -4,8 +4,8 @@ import org.bukkit.entity.AbstractCubeMob
 import org.bukkit.entity.Entity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageByEntityEvent
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.util.WeakHashMap
 
 /**
@@ -13,7 +13,7 @@ import java.util.WeakHashMap
  * fires simply for just touching their hitbox. This is a vanilla issue.
  * This listener simply just adds cooldowns to slime attacks.
  */
-class SlimeRapidAttackFixListener : ToggleableListener() {
+class SlimeRapidAttackFixListener : Listener {
 
     /** When each slime may attack again, in milliseconds. Entries disappear along with their slime. */
     private val cooldowns = WeakHashMap<Entity, Long>()

@@ -17,23 +17,22 @@ import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
-import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerMoveEvent
-import org.bukkit.event.server.ServerLoadEvent
 import org.bukkit.inventory.EquipmentSlotGroup
 import org.bukkit.inventory.ItemType
 import xyz.devvydont.smprpg.SMPRPG
-import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.enchantments.CustomEnchantment
 import xyz.devvydont.smprpg.enchantments.EnchantmentRarity
 import xyz.devvydont.smprpg.enchantments.ScrollColor
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.services.EnchantmentService
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService.Companion.blueprint
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.time.TickTime
 
-class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
+class VoidstridingBlessing(id: String) : CustomEnchantment(id), LifecycleListener {
     override val displayName: Component get() = ComponentUtils.create("Blessing of Voidstriding", NamedTextColor.YELLOW)
     override val description: Component get() = ComponentUtils.merge(ComponentUtils.create("Instead of falling through the void, you will glide."))
     override val enchantColor: TextColor get()   = NamedTextColor.YELLOW
@@ -98,13 +97,14 @@ class VoidstridingBlessing(id: String) : CustomEnchantment(id), Listener {
         gravity.addTransientModifier(AttributeModifier(Companion.key, -1.0, AttributeModifier.Operation.MULTIPLY_SCALAR_1))
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    fun onServerLaunch(event: ServerLoadEvent?) {
-        Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
-            for (player in Bukkit.getOnlinePlayers()) {
-                damageBoots(player)
-            }
-        }, TickTime.INSTANTANEOUSLY, TickTime.seconds(1))
+    override fun onStart(lifecycle: Lifecycle) {
+        lifecycle.every(TickTime.seconds(1)) { wearDownBoots() }
+    }
+
+    private fun wearDownBoots() {
+        for (player in Bukkit.getOnlinePlayers()) {
+            damageBoots(player)
+        }
     }
 
     companion object {

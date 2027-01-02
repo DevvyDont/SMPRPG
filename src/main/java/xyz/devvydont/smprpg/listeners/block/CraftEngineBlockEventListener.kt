@@ -13,16 +13,16 @@ import org.bukkit.block.BlockState
 import org.bukkit.block.data.type.BubbleColumn
 import org.bukkit.entity.Entity
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBurnEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.gui.items.MenuReforge
 import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import kotlin.random.Random
 
-class CraftEngineBlockEventListener : ToggleableListener() {
+class CraftEngineBlockEventListener : Listener {
     @EventHandler
     private fun onBlockBurn(event: BlockBurnEvent) {
         val block = event.block

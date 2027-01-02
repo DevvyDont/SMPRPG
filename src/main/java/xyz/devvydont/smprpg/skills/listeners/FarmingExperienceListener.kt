@@ -5,7 +5,6 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState
 import net.momirealms.craftengine.core.util.Key as CEKey
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
-import org.bukkit.World
 import org.bukkit.block.BlockFace
 import org.bukkit.block.data.Ageable
 import org.bukkit.entity.EntityType
@@ -27,7 +26,6 @@ import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.events.skills.SkillExperienceGainEvent
 import xyz.devvydont.smprpg.items.CustomItemType
-import xyz.devvydont.smprpg.items.base.CustomItemBlueprint
 import xyz.devvydont.smprpg.items.blueprints.craftengine.CraftEngineBlueprint
 import xyz.devvydont.smprpg.services.DropsService
 import xyz.devvydont.smprpg.services.EntityService
@@ -37,10 +35,6 @@ import xyz.devvydont.smprpg.util.persistence.KeyStore
 import xyz.devvydont.smprpg.util.world.ChunkUtil
 
 class FarmingExperienceListener : Listener {
-
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     private fun onHarvestCrop(event: PlayerHarvestBlockEvent) {

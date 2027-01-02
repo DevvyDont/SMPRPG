@@ -16,6 +16,7 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.util.chat.CustomChatRenderer
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.formatting.PlayerChatInformation
@@ -24,14 +25,10 @@ class ChatService : IService, Listener {
     /** Supplies prefixes and suffixes. Missing when no permissions plugin provides them to Vault. */
     private var chat: Chat? = null
 
-    override fun setup() {
+    override fun setup(lifecycle: Lifecycle) {
         chat = plugin.server.servicesManager.getRegistration(Chat::class.java)?.provider
         if (chat == null)
             plugin.logger.info("No chat plugin found, so players will not have a prefix or suffix. Install LuckPerms to add them.")
-    }
-
-    override fun cleanup() {
-        plugin.logger.info("Cleaning up ChatService")
     }
 
     private fun determineNameColor(player: OfflinePlayer): TextColor? {

@@ -4,6 +4,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import org.bukkit.Sound
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -13,9 +14,8 @@ import xyz.devvydont.smprpg.gui.economy.MenuWithdrawWallet
 import xyz.devvydont.smprpg.items.blueprints.economy.CustomItemCoin
 import xyz.devvydont.smprpg.items.blueprints.equipment.WalletBlueprint
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class WalletListener: ToggleableListener() {
+class WalletListener: Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     fun onPickupCoin(event: PlayerAttemptPickupItemEvent) {

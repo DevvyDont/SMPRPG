@@ -9,17 +9,17 @@ import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.events.MeleeAttackEvent
 import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.items.interfaces.IMageBeam
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import xyz.devvydont.smprpg.util.time.TickTime
 
 /** What attackers see and pay for after a hit. */
-class AttackEffectsListener : ToggleableListener() {
+class AttackEffectsListener : Listener {
 
     @EventHandler
     @Suppress("unused")

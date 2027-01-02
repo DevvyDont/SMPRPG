@@ -3,6 +3,7 @@ package xyz.devvydont.smprpg.listeners.damage
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityPotionEffectEvent
 import org.bukkit.event.entity.EntityRegainHealthEvent
 import org.bukkit.potion.PotionEffectType
@@ -12,14 +13,13 @@ import xyz.devvydont.smprpg.events.damage.DamageDealtEvent
 import xyz.devvydont.smprpg.listeners.damage.popup.DamagePopup
 import xyz.devvydont.smprpg.listeners.damage.popup.PopupStyleResolver
 import xyz.devvydont.smprpg.services.EntityService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Listens to every health-related event and delegates the "damage popup" you see floating in the
  * world to the popup subsystem. This class only gathers context and hands it off — the styling
  * lives in [PopupStyleResolver] and the spawning/animation/merging lives in [DamagePopup].
  */
-class DamagePopupListener : ToggleableListener() {
+class DamagePopupListener : Listener {
 
     @EventHandler
     @Suppress("unused")

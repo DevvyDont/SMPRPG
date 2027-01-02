@@ -3,11 +3,11 @@ package xyz.devvydont.smprpg.listeners.crafting
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.event.inventory.InventoryType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.crafting.MenuCraftingTable
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Intercepts every attempt to open a vanilla crafting table (workbench) and replaces it with our fully
@@ -18,7 +18,7 @@ import xyz.devvydont.smprpg.util.listeners.ToggleableListener
  * surface either — its slots are repurposed as UI shortcut buttons by PlayerInventoryButtonsListener, so the
  * custom [MenuCraftingTable] is the only way to craft.
  */
-class CraftingTableMenuListener : ToggleableListener() {
+class CraftingTableMenuListener : Listener {
 
     @EventHandler
     @Suppress("unused")

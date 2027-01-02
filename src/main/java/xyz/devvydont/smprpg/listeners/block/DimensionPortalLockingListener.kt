@@ -4,7 +4,6 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks
 import org.bukkit.GameMode
 import org.bukkit.Material
-import org.bukkit.PortalType
 import org.bukkit.block.Block
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
@@ -15,10 +14,11 @@ import xyz.devvydont.smprpg.SMPRPG.Companion.plugin
 import xyz.devvydont.smprpg.block.CraftEngineBlockEnums
 import xyz.devvydont.smprpg.entity.player.LeveledPlayer
 import xyz.devvydont.smprpg.entity.player.ProfileDifficulty
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
+import xyz.devvydont.smprpg.lifecycle.LifecycleListener
 import xyz.devvydont.smprpg.services.EntityService
 import xyz.devvydont.smprpg.util.craftengine.CraftEngineHelpers
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 import java.time.Duration
 import java.time.Instant
 import java.util.*
@@ -27,7 +27,7 @@ import java.util.*
  * Intercepts dimension changing events and determines if we should allow it or not.
  * If you want dimensions to have requirements such as average skill thresholds, or time, then instantiate this listener.
  */
-class DimensionPortalLockingListener : ToggleableListener() {
+class DimensionPortalLockingListener : LifecycleListener {
     private val messageCooldown: MutableMap<UUID?, Long> = HashMap<UUID?, Long>()
 
     /**
@@ -38,9 +38,7 @@ class DimensionPortalLockingListener : ToggleableListener() {
     @JvmRecord
     data class DimensionLock(val timelock: Instant, val level: Int)
 
-    override fun start() {
-        super.start()
-
+    override fun onStart(lifecycle: Lifecycle) {
         // Reload from config to initialize.
         try {
             reload()
@@ -205,7 +203,6 @@ class DimensionPortalLockingListener : ToggleableListener() {
         val timeDiff = ComponentUtils.create(formatTimeDifference(lockedFor), NamedTextColor.DARK_RED)
         entity.sendMessage(ComponentUtils.error("This dimension is locked for another ").append(timeDiff))
     }
-
 
     companion object {
         // When standing in a portal, the attempt transport event fires every tick. We need a cooldown for the message.

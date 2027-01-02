@@ -7,6 +7,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ThrownExpBottle;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ExpBottleEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
@@ -14,12 +15,11 @@ import org.bukkit.persistence.PersistentDataType;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.items.interfaces.ExperienceThrowable;
 import xyz.devvydont.smprpg.services.ItemService;
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener;
 
 /*
  * Class responsible for making custom experience bottles function.
  */
-public class ExperienceBottleListener extends ToggleableListener {
+public class ExperienceBottleListener implements Listener {
 
     private final NamespacedKey EXPERIENCE_KEY = new NamespacedKey(SMPRPG.getPlugin(), "stored-experience");
 

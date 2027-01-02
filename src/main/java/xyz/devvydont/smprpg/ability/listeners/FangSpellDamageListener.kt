@@ -4,18 +4,18 @@ import org.bukkit.entity.EvokerFangs
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.ability.handlers.FangStrikeAbilityHandler.Companion.ABILITY_SCALING
 import xyz.devvydont.smprpg.ability.handlers.FangStrikeAbilityHandler.Companion.DAMAGE
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.damage.DamageFormulas
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.services.AttributeService.Companion.instance
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
 /**
  * Handles ability damage scaling for evoker fangs.
  */
-class FangSpellDamageListener: ToggleableListener() {
+class FangSpellDamageListener: Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     @Suppress("unused")

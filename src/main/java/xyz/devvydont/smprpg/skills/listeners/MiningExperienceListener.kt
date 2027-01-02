@@ -19,10 +19,6 @@ import xyz.devvydont.smprpg.util.world.ChunkUtil
 
 class MiningExperienceListener() : Listener {
 
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
-
     /**
      * When a player places a block, we need to mark that block as unable to be farmed for experience
      * 

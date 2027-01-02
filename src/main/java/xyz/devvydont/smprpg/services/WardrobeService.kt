@@ -4,7 +4,6 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
-import org.bukkit.advancement.Advancement
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -13,10 +12,10 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.persistence.PersistentDataType
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.entity.player.PlayerWardrobe
-import xyz.devvydont.smprpg.entity.player.UpgradeCategory
 import xyz.devvydont.smprpg.entity.player.WardrobeUpgrade
 import xyz.devvydont.smprpg.events.skills.SkillLevelUpEvent
 import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.lifecycle.Lifecycle
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
 import xyz.devvydont.smprpg.util.persistence.KeyStore
 import xyz.devvydont.smprpg.util.persistence.PDCAdapters
@@ -33,15 +32,13 @@ class WardrobeService : IService, Listener {
      */
     private lateinit var vanillaAdvancements: Set<NamespacedKey>
 
-    override fun setup() {
+    override fun setup(lifecycle: Lifecycle) {
         entityService = SMPRPG.getService(EntityService::class.java)
         economyService = SMPRPG.getService(EconomyService::class.java)
         itemService = SMPRPG.getService(ItemService::class.java)
         vanillaAdvancements = buildVanillaAdvancementSet()
         SMPRPG.plugin.logger.info("Tracking ${vanillaAdvancements.size} vanilla advancements for wardrobe upgrade.")
     }
-
-    override fun cleanup() {}
 
     /**
      * Reads the set of completed wardrobe upgrades from a player's PDC.

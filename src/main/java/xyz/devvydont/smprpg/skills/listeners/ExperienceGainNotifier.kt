@@ -21,10 +21,6 @@ import xyz.devvydont.smprpg.util.formatting.MinecraftStringUtils
 import xyz.devvydont.smprpg.util.formatting.Symbols
 
 class ExperienceGainNotifier : Listener {
-    init {
-        plugin.server.pluginManager.registerEvents(this, plugin)
-    }
-
     fun messagePlayerSkillLevelUp(player: Player, skill: SkillInstance, newLevel: Int) {
         val type = skill.type
         val oldLevel = (newLevel - 1).toString()

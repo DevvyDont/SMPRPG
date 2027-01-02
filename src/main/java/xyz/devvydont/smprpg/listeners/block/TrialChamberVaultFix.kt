@@ -3,11 +3,11 @@ package xyz.devvydont.smprpg.listeners.block
 import io.papermc.paper.event.block.VaultChangeStateEvent
 import org.bukkit.block.Vault
 import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.services.ItemService
-import xyz.devvydont.smprpg.util.listeners.ToggleableListener
 
-class TrialChamberVaultFix : ToggleableListener() {
+class TrialChamberVaultFix : Listener {
     /**
      * Simply just fixes vaults by updating their key requirement.
      * It is important to note that vaults require exact item data matches to
