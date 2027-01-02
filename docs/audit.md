@@ -59,7 +59,6 @@ still accepts a drill head in the base slot. Both are for M4, which brings drill
 | Tin and titanium hatchets list woodcutting fortune twice and randomly keep one. The first should be mining speed | `TinHatchet.kt`, `TitaniumHatchet.kt` | Checked | M4 |
 | The silver shovel counts as a generic tool instead of a shovel, which changes what enchantments and reforges fit | `SilverShovel.kt` | Checked | M4 |
 | The tin bow only works in the main hand, unlike every other bow | `TinBow.kt` | Checked | M4 |
-| The cobalt hatchet's 45 damage was copied from the tungsten set. With its own sword's damage it would be 35 | `items/sets/cobalt.yml` | Checked | M4, needs a decision |
 | Infinity armor lists knockback resistance twice and randomly keeps one | `sets/infinity` | Checked | M4 |
 | 17 enchantments are unfinished and have no recipe | `recipes/enchanting` | Traced | Any time |
 | Shulkers, frostbites, sulfur cubes and giants have no mob class, so no mob types or drops of ours | `services/EntityService.kt` | Checked | M6 |

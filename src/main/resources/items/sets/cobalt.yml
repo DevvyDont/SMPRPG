@@ -74,7 +74,7 @@ items:
     requirements: { woodcutting: 28, farming: 28 }
     stats:
       mining_power: 7
-      strength: 45
+      strength: 35
       attack_speed: { multiply: -0.8 }
       mining_speed: 1120
       woodcutting_fortune: 48
