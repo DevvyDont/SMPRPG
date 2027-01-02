@@ -22,6 +22,7 @@ import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItem
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItemWithDescription
 import xyz.devvydont.smprpg.gui.base.IRecipeDependentMenu
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.items.CustomItemType
 import xyz.devvydont.smprpg.recipe.core.RecipeStationType
 import xyz.devvydont.smprpg.services.RecipeService
@@ -44,8 +45,8 @@ class MenuRecipeViewer(
     private val recipes: MutableList<Recipe>,
     result: ItemStack
 ) : MenuBase(player, ROWS, parentMenu), IRecipeDependentMenu {
-    // The index of the recipe we want to show if there is more than one recipe.
-    private var currentRecipe = 0
+    // Each recipe gets its own page.
+    private val pager = Pager(1)
 
     private val result: ItemStack =
         ItemService.clean(result) // This may seem silly, but it's necessary to remove the "craftable" lore.
@@ -141,10 +142,7 @@ class MenuRecipeViewer(
             return
         }
 
-        if (currentRecipe >= recipes.size) currentRecipe = 0
-        if (currentRecipe < 0) currentRecipe = recipes.size - 1
-
-        val currentRecipeObj = recipes[currentRecipe]
+        val currentRecipeObj = pager.pageOf(recipes).single()
         // CuttingBoardRecipe.getResult() throws by design — amount stays as-is for multi-output recipes.
         if (currentRecipeObj !is CuttingBoardRecipe)
             result.amount = currentRecipeObj.result.amount
@@ -632,15 +630,6 @@ class MenuRecipeViewer(
         return paper
     }
 
-    private fun changePage(delta: Int, event: InventoryOpenEvent) {
-        currentRecipe += delta
-
-        if (delta < 0) this.sounds.playPagePrevious()
-        else this.sounds.playPageNext()
-
-        render(event)
-    }
-
     fun render(event: InventoryOpenEvent) {
         this.clear()
         this.setBorderFull()
@@ -660,32 +649,11 @@ class MenuRecipeViewer(
             this.setSlot(REQUIREMENTS, getRequirements(requirements))
         }
 
-        if (recipes.size > 1) {
-            this.setButton(
-                46,
-                getNamedItem(
-                    Material.ARROW,
-                    ComponentUtils.create(
-                        "Previous Page " + (currentRecipe + 1) + "/" + recipes.size,
-                        NamedTextColor.GOLD
-                    )
-                )
-            ) { _: InventoryClickEvent -> changePage(-1, event) }
-            this.setButton(
-                48,
-                getNamedItem(
-                    Material.ARROW,
-                    ComponentUtils.create(
-                        "Next Page " + (currentRecipe + 1) + "/" + recipes.size,
-                        NamedTextColor.GOLD
-                    )
-                )
-            ) { _: InventoryClickEvent -> changePage(1, event) }
-        }
+        setPageButtons(pager, { render(event) }, PREVIOUS_RECIPE, NEXT_RECIPE)
 
         if (this.player.isOp) {
             var key = "?"
-            val keyedRecipe = recipes[currentRecipe]
+            val keyedRecipe = recipes[pager.index]
             if (keyedRecipe is Keyed)
                 key = keyedRecipe.key.asString()
             this.setSlot(
@@ -711,5 +679,7 @@ class MenuRecipeViewer(
         const val CORNER: Int = 10
         const val RESULT: Int = 24
         const val REQUIREMENTS: Int = 26
+        private const val PREVIOUS_RECIPE = 46
+        private const val NEXT_RECIPE = 48
     }
 }

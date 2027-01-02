@@ -17,6 +17,7 @@ import xyz.devvydont.smprpg.entity.player.WardrobeUpgrade
 import xyz.devvydont.smprpg.gui.InterfaceUtil
 import xyz.devvydont.smprpg.gui.InterfaceUtil.getNamedItem
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.items.ItemClassification
 import xyz.devvydont.smprpg.items.interfaces.IModelOverridden
 import xyz.devvydont.smprpg.services.ItemService
@@ -40,7 +41,7 @@ const val MAX_PAGES = 4
 
 class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) : MenuBase(viewer, 6, parent) {
 
-    private var page = 0
+    private val pager = Pager(SETS_PER_PAGE)
     private lateinit var wardrobe: PlayerWardrobe
 
     /**
@@ -123,20 +124,8 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
             }
         }
 
-        this.setButton(
-            45,
-            getNamedItem(Material.SPECTRAL_ARROW, ComponentUtils.create("Previous Page (${page + 1}/$MAX_PAGES)", NamedTextColor.AQUA))
-        ) { _: InventoryClickEvent ->
-            changePage(-1)
-            this.sounds.playPagePrevious()
-        }
-        this.setButton(
-            53,
-            getNamedItem(Material.SPECTRAL_ARROW, ComponentUtils.create("Next Page (${page + 1}/$MAX_PAGES)", NamedTextColor.AQUA))
-        ) { _: InventoryClickEvent ->
-            changePage(1)
-            this.sounds.playPageNext()
-        }
+        pager.setTotal(MAX_PAGES * SETS_PER_PAGE)
+        this.setPageButtons(pager, this::render, beforeTurn = this::savePage)
 
         if (this.player.permissionValue("smprpg.wardrobe.admin") == TriState.TRUE) {
             this.setButton(
@@ -185,7 +174,7 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
         // Loop through every possible wardrobe slot, even if we aren't on that page. We do this so we can easily fill
         // in blanks where the wardrobe may not have an entry defined. Since we can simply just skip logic completely for
         // entries where we are out of bounds, this isn't a big deal.
-        val startToShowIndex = page * SETS_PER_PAGE
+        val startToShowIndex = pager.index * SETS_PER_PAGE
         val stopShowingIndex = startToShowIndex + SETS_PER_PAGE
         for (index in 0 until MAX_PAGES * SETS_PER_PAGE) {
 
@@ -311,7 +300,7 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
         if (this.player != this.target)
             return
 
-        val start = page * SETS_PER_PAGE
+        val start = pager.index * SETS_PER_PAGE
         for (column in 0 until SETS_PER_PAGE) {
             val wardrobeIndex = start+column
             if (wardrobeIndex == wardrobe.currentlyEquipped)
@@ -326,16 +315,6 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
             wardrobe.set(wardrobeIndex, set)
         }
         wardrobe.save(target)
-    }
-
-    private fun changePage(delta: Int) {
-        savePage()
-        page += delta
-        if (page >= MAX_PAGES )
-            page = 0
-        if (page < 0)
-            page = MAX_PAGES - 1
-        render()
     }
 
     /**
@@ -362,7 +341,7 @@ class InterfaceWardrobe(parent: MenuBase?, viewer: Player, val target: Player) :
             return null
 
         val column = index % ROW_LENGTH - 1
-        val wardrobeIndex = column + (page * SETS_PER_PAGE)
+        val wardrobeIndex = column + (pager.index * SETS_PER_PAGE)
         return wardrobeIndex
     }
 

@@ -24,8 +24,6 @@ class MenuTomeModification(player: Player, val blueprint: TomeBlueprint, val tom
     init {
         this.sounds.setMenuOpen(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, .5f)
         this.sounds.setMenuClose(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 2.0f)
-        this.sounds.setPageNext(Sound.ITEM_ARMOR_EQUIP_LEATHER, 1f, .8f)
-        this.sounds.setPageNext(Sound.ITEM_ARMOR_EQUIP_LEATHER, 1f, 1.3f)
         render()
     }
 

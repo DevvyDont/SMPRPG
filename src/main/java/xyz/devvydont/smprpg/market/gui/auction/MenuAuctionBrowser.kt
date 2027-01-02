@@ -9,6 +9,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.InterfaceUtil
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.market.auction.Auction
 import xyz.devvydont.smprpg.market.auction.AuctionCategory
@@ -30,7 +31,7 @@ class MenuAuctionBrowser(
     private var typeFilter: AuctionTypeFilter = AuctionTypeFilter.ALL
 ) : MenuBase(player, ROWS, parentMenu) {
 
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var auctions: List<Auction> = emptyList()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
@@ -87,65 +88,18 @@ class MenuAuctionBrowser(
         }
 
         // Auctions in middle area
-        val totalItems = auctions.size
-        val area = (ROWS - 2) * ITEMS_PER_ROW
-        val lastPage = if (totalItems > 0) (totalItems - 1) / area else 0
-
-        var itemIndexOffset = page * area
-        if (itemIndexOffset >= totalItems) {
-            itemIndexOffset = 0
-            page = 0
-        }
-        if (itemIndexOffset < 0) {
-            page = lastPage
-            itemIndexOffset = area * page
-        }
-
-        for (slot in 0 until inventorySize) {
-            if (itemIndexOffset >= totalItems) break
-            if (getItem(slot) != null) continue
-
-            val auction = auctions[itemIndexOffset]
+        showPage(pager, auctions, this::render) { slot, auction ->
             val auctionItem = createAuctionDisplayItem(auction)
 
             setButton(slot, auctionItem) { _: InventoryClickEvent ->
                 openSubMenu(MenuAuctionView(player, auction, this))
             }
-            itemIndexOffset++
-        }
-
-        // Pagination
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-
-        setButton(
-            (ROWS - 1) * 9,
-            createNoRenderNamedItem(
-                Material.BLACK_STAINED_GLASS_PANE,
-                ComponentUtils.create("Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { _: InventoryClickEvent ->
-            page--
-            render()
-            sounds.playPagePrevious()
-        }
-
-        setButton(
-            (ROWS - 1) * 9 + 8,
-            createNoRenderNamedItem(
-                Material.BLACK_STAINED_GLASS_PANE,
-                ComponentUtils.create("Next Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { _: InventoryClickEvent ->
-            page++
-            render()
-            sounds.playPageNext()
         }
 
         // Type filter button
         setButton(TYPE_FILTER_SLOT, buildTypeFilterItem()) { event: InventoryClickEvent ->
             typeFilter = if (event.isRightClick) typeFilter.previous() else typeFilter.next()
-            page = 0
+            pager.reset()
             refreshAuctions()
             render()
             sounds.playPageNext()
@@ -154,7 +108,7 @@ class MenuAuctionBrowser(
         // Sort mode button
         setButton(SORT_SLOT, buildSortModeItem()) { event: InventoryClickEvent ->
             sortMode = if (event.isRightClick) sortMode.previous() else sortMode.next()
-            page = 0
+            pager.reset()
             refreshAuctions()
             render()
             sounds.playPageNext()
@@ -243,7 +197,6 @@ class MenuAuctionBrowser(
 
     companion object {
         private const val ROWS = 6
-        private const val ITEMS_PER_ROW = 7
         private const val TYPE_FILTER_SLOT = 46
         private const val SORT_SLOT = 52
     }

@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.Recipe
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.gui.base.MenuButtonClickHandler
 import xyz.devvydont.smprpg.gui.items.search.ItemBrowserCache
 import xyz.devvydont.smprpg.gui.items.search.ItemSearchQuery
@@ -34,7 +35,7 @@ class MenuItemBrowser @JvmOverloads constructor(
     val query: String? = ""
 ) : MenuBase(player, ROWS) {
     private val queriedItems: MutableList<ItemStack> = ArrayList<ItemStack>()
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         super.handleInventoryOpened(event)
@@ -116,63 +117,10 @@ class MenuItemBrowser @JvmOverloads constructor(
         this.clear()
         this.setBorderEdge()
 
-        // Pagination logic, do a bounds check on the current page and allow page wrapping.
-        val totalItems = queriedItems.size
-        val area: Int = (ROWS - 2) * 7 // Exclude top and bottom rows, 7 slots in each row
-        val lastPage = totalItems / area
-        var itemIndexOffset = page * area
-        if (itemIndexOffset >= totalItems) {
-            itemIndexOffset = 0
-            page = 0
-        }
-        if (itemIndexOffset < 0) {
-            page = lastPage
-            itemIndexOffset = area * page
-        }
-
-        // Display items!
-        for (slot in 0..<inventorySize) {
-            // Is the item index out of bounds? This can happen on the last page.
-
-            if (itemIndexOffset >= totalItems) break
-
-            // Is this slot already occupied? Skip
-            if (this.getItem(slot) != null) continue
-
-            // Add the button. The item is already display-ready (lore and recipe tooltip were baked in when the
-            // cache was built), so showing it is just a slot placement with no per-flip computation.
-            val item = queriedItems[itemIndexOffset]
-            this.setButton(
-                slot,
-                item
-            ) { event: InventoryClickEvent -> this.handleClick(event, item) }
-            itemIndexOffset++
-        }
-
-        // Extra utility buttons
-        // Now set the slots for a next/prev page that increment/decrement the page and re-render
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-        val previousButton = BUTTON_PAGE_PREVIOUS.clone()
-        previousButton.editMeta {  meta -> meta.itemName(ComponentUtils.create("Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD))}
-        this.setButton(
-            (ROWS - 1) * 9,
-            previousButton
-        ) { _: InventoryClickEvent ->
-            page--
-            this.render()
-            this.sounds.playPagePrevious()
-        }
-
-        val nextButton = BUTTON_PAGE_NEXT.clone()
-        nextButton.editMeta {  meta -> meta.itemName(ComponentUtils.create("Next Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD))}
-        this.setButton(
-            (ROWS - 1) * 9 + 8,
-            nextButton
-        ) { _: InventoryClickEvent ->
-            page++
-            this.render()
-            this.sounds.playPageNext()
+        // The items are already display-ready (lore and recipe tooltip were baked in when the cache was built), so showing
+        // one is just a slot placement.
+        showPage(pager, queriedItems, this::render) { slot, item ->
+            setButton(slot, item) { event -> handleClick(event, item) }
         }
 
         // Close button

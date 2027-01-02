@@ -655,6 +655,56 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
     // -----------
     //   Presets
     // -----------
+    /** The slots inside an edge border, where menus show their lists. */
+    protected val contentSlots: List<Int>
+        get() {
+            val lastRow = this.inventory.size / ROW_LENGTH - 1
+            return (0..<this.inventory.size).filter { it / ROW_LENGTH in 1..<lastRow && it % ROW_LENGTH in 1..<ROW_LENGTH - 1 }
+        }
+
+    /**
+     * Shows one page of a list in the [contentSlots], with buttons to turn the page.
+     *
+     * @param render Redraws the whole menu, which must clear it first.
+     * @param place  Shows one item in a slot.
+     */
+    protected fun <T> showPage(pager: Pager, items: List<T>, render: Runnable, place: (Int, T) -> Unit) {
+        for ((slotIndex, item) in this.contentSlots.zip(pager.pageOf(items)))
+            place(slotIndex, item)
+        this.setPageButtons(pager, render)
+    }
+
+    /**
+     * Adds buttons to turn the page, in the bottom corners by default. There are none if everything fits on one page.
+     *
+     * @param render     Redraws the menu for the new page.
+     * @param beforeTurn Runs while the old page is still showing, so that menus which hold items can save it.
+     */
+    protected fun setPageButtons(
+        pager: Pager,
+        render: Runnable,
+        previousSlot: Int = this.inventory.size - ROW_LENGTH,
+        nextSlot: Int = this.inventory.size - 1,
+        beforeTurn: Runnable = Runnable { }
+    ) {
+        if (pager.count == 1)
+            return
+
+        val position = ComponentUtils.create(" (${pager.index + 1}/${pager.count})", NamedTextColor.GRAY)
+        fun setPageButton(slotIndex: Int, button: ItemStack, pages: Int, playSound: () -> Unit) {
+            val numbered = button.clone()
+            numbered.editMeta { it.displayName(it.displayName()?.append(position)) }
+            this.setButton(slotIndex, numbered) { _ ->
+                beforeTurn.run()
+                pager.turn(pages)
+                render.run()
+                playSound()
+            }
+        }
+        setPageButton(previousSlot, BUTTON_PAGE_PREVIOUS, -1, this.sounds::playPagePrevious)
+        setPageButton(nextSlot, BUTTON_PAGE_NEXT, 1, this.sounds::playPageNext)
+    }
+
     /**
      * Creates a context aware back/close button.
      * 
@@ -731,6 +781,8 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
 
     companion object {
 
+        private const val ROW_LENGTH = 9
+
         private val TAKES_FROM_SLOT = setOf(
             InventoryAction.PICKUP_ALL, InventoryAction.PICKUP_SOME, InventoryAction.PICKUP_HALF, InventoryAction.PICKUP_ONE,
             InventoryAction.DROP_ALL_SLOT, InventoryAction.DROP_ONE_SLOT, InventoryAction.MOVE_TO_OTHER_INVENTORY,
@@ -803,11 +855,9 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
          */
         @JvmField
         protected val BORDER_VOID: ItemStack = createNamedItem(Material.BLACK_STAINED_GLASS_PANE, Component.text(""))
-        @JvmStatic
-        protected val BUTTON_PAGE_NEXT: ItemStack =
+        private val BUTTON_PAGE_NEXT: ItemStack =
             createNamedItem(Material.ARROW, Component.text("Next Page ->", NamedTextColor.BLUE))
-        @JvmStatic
-        protected val BUTTON_PAGE_PREVIOUS: ItemStack =
+        private val BUTTON_PAGE_PREVIOUS: ItemStack =
             createNamedItem(Material.ARROW, Component.text("<- Previous Page", NamedTextColor.BLUE))
         @JvmField
         protected val BUTTON_BACK: ItemStack =
@@ -874,20 +924,6 @@ abstract class MenuBase @JvmOverloads constructor(// ---------
             val meta = item.itemMeta
             meta.displayName(name.decoration(TextDecoration.ITALIC, false))
             item.setItemMeta(meta)
-            return item
-        }
-
-        /**
-         * Creates an item stack with a custom name, and marks it with no render.
-         * 
-         * @param material The type of the item to create an item stack of.
-         * @param name     The name to apply to the item stack.
-         * @return The named item stack.
-         */
-        @JvmStatic
-        protected fun createNoRenderNamedItem(material: Material, name: Component): ItemStack {
-            val item: ItemStack = createNamedItem(material, name)
-            markItemNoRender(item)
             return item
         }
 

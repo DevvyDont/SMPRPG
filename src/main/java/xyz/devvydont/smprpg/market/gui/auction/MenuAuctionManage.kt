@@ -8,6 +8,7 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.market.MarketConstants
 import xyz.devvydont.smprpg.market.MarketService
 import xyz.devvydont.smprpg.market.auction.Auction
@@ -23,7 +24,7 @@ class MenuAuctionManage(
     parentMenu: MenuBase? = null
 ) : MenuBase(player, ROWS, parentMenu) {
 
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
     private var auctions: List<Auction> = emptyList()
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
@@ -43,8 +44,8 @@ class MenuAuctionManage(
         setBorderEdge()
 
         // Header info
-        val headerItem = createNoRenderNamedItem(
-            Material.BLACK_STAINED_GLASS_PANE,
+        val headerItem = createNamedItem(
+            Material.PAPER,
             ComponentUtils.merge(
                 ComponentUtils.create("Active: ", NamedTextColor.GRAY),
                 ComponentUtils.create("${auctions.size}/${MarketConstants.AUCTION_MAX_ACTIVE_PER_PLAYER}", NamedTextColor.GOLD)
@@ -53,25 +54,7 @@ class MenuAuctionManage(
         setSlot(4, headerItem)
 
         // Display auctions
-        val totalItems = auctions.size
-        val area = (ROWS - 2) * ITEMS_PER_ROW
-        val lastPage = if (totalItems > 0) (totalItems - 1) / area else 0
-
-        var itemIndexOffset = page * area
-        if (itemIndexOffset >= totalItems) {
-            itemIndexOffset = 0
-            page = 0
-        }
-        if (itemIndexOffset < 0) {
-            page = lastPage
-            itemIndexOffset = area * page
-        }
-
-        for (slot in 0 until inventorySize) {
-            if (itemIndexOffset >= totalItems) break
-            if (getItem(slot) != null) continue
-
-            val auction = auctions[itemIndexOffset]
+        showPage(pager, auctions, this::render) { slot, auction ->
             val displayItem = auction.getItemStack()
             val meta = displayItem.itemMeta
 
@@ -112,35 +95,6 @@ class MenuAuctionManage(
             setButton(slot, displayItem) { _: InventoryClickEvent ->
                 openSubMenu(MenuAuctionView(player, auction, this))
             }
-            itemIndexOffset++
-        }
-
-        // Pagination
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-
-        setButton(
-            (ROWS - 1) * 9,
-            createNoRenderNamedItem(
-                Material.BLACK_STAINED_GLASS_PANE,
-                ComponentUtils.create("Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { _: InventoryClickEvent ->
-            page--
-            render()
-            sounds.playPagePrevious()
-        }
-
-        setButton(
-            (ROWS - 1) * 9 + 8,
-            createNoRenderNamedItem(
-                Material.BLACK_STAINED_GLASS_PANE,
-                ComponentUtils.create("Next Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)
-            )
-        ) { _: InventoryClickEvent ->
-            page++
-            render()
-            sounds.playPageNext()
         }
 
         setBackButton()
@@ -148,6 +102,5 @@ class MenuAuctionManage(
 
     companion object {
         private const val ROWS = 6
-        private const val ITEMS_PER_ROW = 7
     }
 }

@@ -4,13 +4,13 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.entity.Player
-import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.Recipe
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.gui.base.IRecipeDependentMenu
 import xyz.devvydont.smprpg.gui.base.MenuBase
+import xyz.devvydont.smprpg.gui.base.Pager
 import xyz.devvydont.smprpg.services.ItemService
 import xyz.devvydont.smprpg.services.RecipeService.Companion.getRecipesFor
 import xyz.devvydont.smprpg.util.formatting.ComponentUtils
@@ -30,7 +30,7 @@ class MenuUsageViewer(
 
     // The distinct result items of the consuming recipes — what you can make with the source item.
     private val results: List<ItemStack> = buildResultList(usages)
-    private var page = 0
+    private val pager = Pager(contentSlots.size)
 
     override fun handleInventoryOpened(event: InventoryOpenEvent) {
         super.handleInventoryOpened(event)
@@ -69,30 +69,9 @@ class MenuUsageViewer(
         clear()
         setBorderEdgeForced()  // Remove forced when UI is made.
 
-        val area = (ROWS - 2) * 7
-        val lastPage = if (results.isEmpty()) 0 else (results.size - 1) / area
-        if (page > lastPage) page = 0
-        if (page < 0) page = lastPage
-
-        var index = page * area
-        for (slot in 0 until inventorySize) {
-            if (index >= results.size) break
-            if (getItem(slot) != null) continue  // skip border slots
-            val result = results[index]
-            setButton(slot, result) { _: InventoryClickEvent -> openRecipe(result) }
-            index++
+        showPage(pager, results, this::render) { slot, result ->
+            setButton(slot, result) { _ -> openRecipe(result) }
         }
-
-        val displayPage = page + 1
-        val displayPageMax = lastPage + 1
-        val previous = BUTTON_PAGE_PREVIOUS.clone()
-        previous.editMeta { it.itemName(ComponentUtils.create("Previous Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)) }
-        setButton((ROWS - 1) * 9, previous) { _: InventoryClickEvent -> page--; render(); sounds.playPagePrevious() }
-
-        val next = BUTTON_PAGE_NEXT.clone()
-        next.editMeta { it.itemName(ComponentUtils.create("Next Page ($displayPage/$displayPageMax)", NamedTextColor.GOLD)) }
-        setButton((ROWS - 1) * 9 + 8, next) { _: InventoryClickEvent -> page++; render(); sounds.playPageNext() }
-
         setBackButton((ROWS - 1) * 9 + 4)
     }
 
