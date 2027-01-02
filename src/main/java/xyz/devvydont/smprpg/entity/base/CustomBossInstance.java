@@ -4,8 +4,6 @@ import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.jetbrains.annotations.Nullable;
 import xyz.devvydont.smprpg.SMPRPG;
 import xyz.devvydont.smprpg.attribute.AttributeWrapper;
@@ -52,7 +50,6 @@ public class CustomBossInstance<T extends LivingEntity> extends BossInstance<T> 
     public void updateAttributes() {
         updateBaseAttribute(AttributeWrapper.HEALTH, this._config.getBaseHealth());
         updateBaseAttribute(AttributeWrapper.STRENGTH, this._config.getBaseDamage());
-        heal();
     }
 
     @Override

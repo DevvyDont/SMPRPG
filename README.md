@@ -33,11 +33,12 @@ Run the server once to generate the config, then change the following settings:
 `merge-external-folders`: add the path where the /resourcepack directory lives, relative to the plugin path. For example, if your resource pack is in `plugins/SMPRPG/resourcepack`, you would add `../SMPRPG/resourcepack` to the list of merged folders. This allows the plugin to automatically merge the resource pack with any other resource packs on the server, so that you don't have to worry about it.
 `delay-configuration-load`: set to `false` to make sure the plugin loads the config immediately. This is important for datapack-generated spawn chunks.
 
-### spigot.yml
-- Change the `settings.attribute` options (excluding movement speed) to allow values of precisely `2.0E9`.
-By default, vanilla Minecraft only allows entities to have a max of 2048 HP and deal 2048 max damage. This isn't high enough.
+### config/paper-global.yml
+- Under `attributes.overrides`, set `max` to precisely `2.0E9` for `minecraft:max_health`, `minecraft:attack_damage` and
+`minecraft:max_absorption`. By default, entities can only have 1024 HP and deal 2048 damage. This isn't high enough.
+(Older Paper versions had these options in `spigot.yml`. Paper moves them over when it updates.)
 
-### paper-world-defaults.yml
+### config/paper-world-defaults.yml
 - Change `entities.behavior.disable-player-crits` to `true`. Critical hits are managed manually by the plugin since crit
 behavior cannot be modified via either the Paper, Spigot, or Bukkit API.
 - I would recommend turning on `anticheat.anti-xray`. I have never run a server where nobody has attempted to xray, and the

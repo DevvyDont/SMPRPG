@@ -1,0 +1,220 @@
+package xyz.devvydont.smprpg.smoketest
+
+import org.bukkit.Bukkit
+import org.bukkit.Location
+import org.bukkit.attribute.Attribute
+import org.bukkit.attribute.AttributeInstance
+import org.bukkit.entity.Entity
+import org.bukkit.entity.EntityType
+import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Mob
+import org.bukkit.entity.Wolf
+import org.bukkit.entity.ZombieVillager
+import xyz.devvydont.smprpg.SMPRPG
+import xyz.devvydont.smprpg.entity.CustomEntityType
+import xyz.devvydont.smprpg.entity.MobType
+import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.services.EntityService
+import xyz.devvydont.smprpg.services.ItemService
+import java.util.UUID
+
+/** Mobs are only set up from scratch when they spawn. Loading one again brings it back the way it was. */
+class MobTests {
+
+    fun all() = listOf(
+        newMobsHaveFullHealth(),
+        levelsKeepTheShareOfHealth(),
+        mobsAreOnlySetUpOnce(),
+        staysTheSame("a vanilla mob") { spawn(EntityType.ZOMBIE, it) },
+        staysTheSame("a skeleton") { spawn(EntityType.SKELETON, it) },
+        staysTheSame("a custom mob") { spawn(CustomEntityType.UNDEAD_ARCHER, it) },
+        staysTheSame("a mob in armor that adds health", healthPercentage = FULL_PERCENTAGE) { location ->
+            spawn(EntityType.ZOMBIE, location).also {
+                it.equipment!!.setChestplate(ItemService.generate(CustomItemType.INFERNO_CHESTPLATE))
+                yield(SETTLING_TICKS)
+                expect(maxHealthOf(it).value > maxHealthOf(it).baseValue) { "the armor adds no health" }
+            }
+        },
+        staysTheSame("a boss", level = null) { spawn(CustomEntityType.SHAMBLING_ABOMINATION_1, it) },
+        staysTheSame("a pet whose owner is offline") { location ->
+            spawn(EntityType.WOLF, location).also { (it as Wolf).owner = Bukkit.getOfflinePlayer(UUID.randomUUID()) }
+        },
+        castleDwellersKeepTheirLooks(),
+    )
+
+    fun preparation() = listOf(
+        SmokeTest("prepare hurt mobs for the restart") {
+            val location = arena(RESTART_CHUNK)
+            for (mob in listOf(spawn(EntityType.ZOMBIE, location), spawn(CustomEntityType.UNDEAD_ARCHER, location))) {
+                mob.addScoreboardTag(RESTART_TAG)
+                service.getEntityInstance(mob).level = UNUSUAL_LEVEL
+                hurt(mob)
+            }
+        }
+    )
+
+    fun afterRestart() = listOf(
+        SmokeTest("hurt mobs keep their level and health through a restart") {
+            val chunk = arena(RESTART_CHUNK).chunk
+            waitUntil("the mobs load") { chunk.entities.count { RESTART_TAG in it.scoreboardTags } == 2 }
+            yield(SETTLING_TICKS)
+            for (mob in chunk.entities.filter { RESTART_TAG in it.scoreboardTags }.map { it as LivingEntity }) {
+                expectEquals(UNUSUAL_LEVEL, service.getEntityInstance(mob).level, "the level of ${mob.type}")
+                expectEquals(HURT_PERCENTAGE, percentageOf(mob), "the health percentage of ${mob.type}")
+            }
+        }
+    )
+
+    private fun newMobsHaveFullHealth() = SmokeTest("new mobs have full health") {
+        val location = arena(SPAWN_CHUNK)
+        val mobs = listOf(
+            spawn(EntityType.ZOMBIE, location),
+            spawn(EntityType.HORSE, location),
+            spawn(EntityType.WITHER, location),
+            spawn(CustomEntityType.UNDEAD_ARCHER, location),
+            spawn(CustomEntityType.SHAMBLING_ABOMINATION_1, location),
+        )
+        val percentages = mobs.associate { it.type to percentageOf(it) }
+        mobs.forEach(Entity::remove)
+        expect(percentages.values.all { it == FULL_PERCENTAGE }) { "the health percentages are $percentages" }
+    }
+
+    private fun levelsKeepTheShareOfHealth() = SmokeTest("changing a mob's level keeps its share of health") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        hurt(mob)
+        service.getEntityInstance(mob).level = UNUSUAL_LEVEL
+        val percentage = percentageOf(mob)
+        mob.remove()
+        expectEquals(HURT_PERCENTAGE, percentage, "the health percentage")
+    }
+
+    private fun mobsAreOnlySetUpOnce() = SmokeTest("mobs are only set up once") {
+        val mob = spawn(EntityType.ZOMBIE, arena(SPAWN_CHUNK))
+        val types = service.getEntityInstance(mob).mobTypes.toList()
+        mob.remove()
+        expectEquals(listOf(MobType.UNDEAD, MobType.HUMANOID), types, "the mob types")
+    }
+
+    /** Hurts a mob, unloads its chunk, loads it again and compares. A null level leaves the level as it is. */
+    private fun staysTheSame(mobName: String, level: Int? = UNUSUAL_LEVEL, healthPercentage: Int = HURT_PERCENTAGE, spawn: suspend SequenceScope<Long>.(Location) -> LivingEntity) =
+        SmokeTest("$mobName is unchanged when its chunk loads again") {
+            val mob = spawn(arena(RELOADING_CHUNK))
+            if (level != null)
+                service.getEntityInstance(mob).level = level
+            yield(SETTLING_TICKS)
+            hurt(mob, healthPercentage)
+            val before = Condition.of(mob)
+            val reloaded = reload(mob)
+            val after = Condition.of(reloaded)
+            reloaded.remove()
+            expectEquals(before, after, "the mob")
+        }
+
+    private fun castleDwellersKeepTheirLooks() = SmokeTest("castle dwellers keep their profession and gear") {
+        val dwellers = List(DWELLERS) { spawn(CustomEntityType.CASTLE_DWELLER, arena(RELOADING_CHUNK)) as ZombieVillager }
+        yield(SETTLING_TICKS)
+        val before = dwellers.map(::looksOf)
+        reload(dwellers.first())
+        val reloaded = dwellers.map { Bukkit.getEntity(it.uniqueId) as ZombieVillager }
+        val after = reloaded.map(::looksOf)
+        reloaded.forEach(Entity::remove)
+        expectEquals(before, after, "the professions and gear")
+    }
+
+    private fun looksOf(mob: ZombieVillager) =
+        listOf(mob.villagerProfession.key, mob.equipment.itemInMainHand.type, mob.equipment.chestplate.type)
+
+    private suspend fun SequenceScope<Long>.reload(mob: LivingEntity): LivingEntity {
+        val id = mob.uniqueId
+        val chunk = mob.chunk
+        chunk.removePluginChunkTicket(SMPRPG.plugin)
+        waitUntil("the mob unloads") { Bukkit.getEntity(id) == null }
+        chunk.world.addPluginChunkTicket(chunk.x, chunk.z, SMPRPG.plugin)
+        waitUntil("the mob loads") { Bukkit.getEntity(id) != null }
+        yield(SETTLING_TICKS)
+        return Bukkit.getEntity(id) as LivingEntity
+    }
+
+    private suspend fun SequenceScope<Long>.waitUntil(what: String, condition: () -> Boolean) {
+        repeat(WAITING_ATTEMPTS) {
+            if (condition())
+                return
+            yield(WAITING_TICKS)
+        }
+        expect(condition()) { "timed out while waiting until $what" }
+    }
+
+    /** A spot far from players, in a chunk that stays loaded until its ticket is removed. It is night, so nothing burns. */
+    private fun arena(chunk: Int): Location {
+        val world = Bukkit.getWorlds().first()
+        world.time = MIDNIGHT
+        world.addPluginChunkTicket(chunk, chunk, SMPRPG.plugin)
+        return world.getChunkAt(chunk, chunk).getBlock(CHUNK_CENTER, ARENA_HEIGHT, CHUNK_CENTER).location
+    }
+
+    private fun spawn(type: EntityType, location: Location) =
+        keepStill(location.world.spawnEntity(location, type) as LivingEntity)
+
+    private fun spawn(type: CustomEntityType, location: Location) =
+        keepStill(service.spawnCustomEntity(type, location).entity as LivingEntity)
+
+    private fun keepStill(mob: LivingEntity) = mob.apply {
+        setAI(false)
+        setGravity(false)
+        isCollidable = false
+        (this as Mob).isPersistenceRequired = true
+    }
+
+    private fun hurt(mob: LivingEntity, percentage: Int = HURT_PERCENTAGE) {
+        mob.health = maxHealthOf(mob).value * percentage / FULL_PERCENTAGE
+    }
+
+    /** Everything about a mob that loading it again must not change. */
+    private data class Condition(
+        val wrapper: String,
+        val mobTypes: List<MobType>,
+        val level: Int,
+        val healthPercentage: Int,
+        val maxHealth: Double,
+        val strength: Double?,
+    ) {
+        companion object {
+            fun of(mob: LivingEntity): Condition {
+                val wrapper = service.getEntityInstance(mob)
+                return Condition(
+                    wrapper.javaClass.simpleName,
+                    wrapper.mobTypes.toList(),
+                    wrapper.level,
+                    percentageOf(mob),
+                    maxHealthOf(mob).value,
+                    mob.getAttribute(Attribute.ATTACK_DAMAGE)?.value,
+                )
+            }
+        }
+    }
+
+    private companion object {
+        val service: EntityService get() = SMPRPG.getService(EntityService::class.java)
+
+        fun maxHealthOf(mob: LivingEntity): AttributeInstance = mob.getAttribute(Attribute.MAX_HEALTH)!!
+
+        fun percentageOf(mob: LivingEntity) = Math.round(mob.health / maxHealthOf(mob).value * FULL_PERCENTAGE).toInt()
+
+        const val UNUSUAL_LEVEL = 27
+        const val FULL_PERCENTAGE = 100
+        const val HURT_PERCENTAGE = 40
+        const val DWELLERS = 8
+
+        const val SPAWN_CHUNK = 200
+        const val RELOADING_CHUNK = 220
+        const val RESTART_CHUNK = 240
+        const val RESTART_TAG = "smoke-restart"
+        const val CHUNK_CENTER = 8
+        const val ARENA_HEIGHT = 250
+        const val MIDNIGHT = 18_000L
+
+        const val SETTLING_TICKS = 10L
+        const val WAITING_TICKS = 10L
+        const val WAITING_ATTEMPTS = 60
+    }
+}

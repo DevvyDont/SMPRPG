@@ -49,6 +49,7 @@ import xyz.devvydont.smprpg.util.tasks.PlaytimeTracker
 import xyz.devvydont.smprpg.util.time.TickTime
 import java.util.*
 import java.util.function.Consumer
+import java.util.logging.Level
 
 const val ENTITY_CLASS_KEY: String = "entity-class"
 const val LEVEL_KEY_STRING: String = "level"
@@ -216,11 +217,7 @@ class EntityService : IService, Listener {
             if (entity !is LivingEntity && entity !is Display)
                 continue
 
-            val leveled = getEntityInstance(entity)
-
-            leveled.updateAttributes()
-            leveled.setup()
-            trackEntity(leveled)
+            getEntityInstance(entity)
         }
 
         lifecycle.every(TickTime.minutes(5), TickTime.minutes(5)) { stopTrackingInvalidEntities() }
@@ -252,49 +249,27 @@ class EntityService : IService, Listener {
         return results
     }
 
-    /**
-     * A vanilla entity is being queried, determine if there is a child class of VanillaEntity to use as a
-     * handler class. If there is not, then we will use the default VanillaEntity that is compatible with every
-     * entity.
-     *
-     * @param entity The entity to create a new wrapper instance for.
-     */
-    fun getNewVanillaEntityInstance(entity: Entity): LeveledEntity<*> {
-        var ret: LeveledEntity<*>
+    /** Creates the wrapper of an entity from its saved class. Entities without one are vanilla. */
+    private fun createInstance(entity: Entity): LeveledEntity<*> {
+        if (entity is Player)
+            return LeveledPlayer(plugin, entity)
 
-        // Are we using the vanilla handler? (We don't have a custom class setup for this vanilla type)
-        val handler = vanillaEntityHandlers[entity.type]
-        if (handler == null) {
-            ret = VanillaEntity(entity)
-            ret.setup()
-            ret.updateAttributes()
-            trackEntity(ret)
-            return ret
-        }
+        val entityClass = entity.persistentDataContainer.get(classNamespacedKey, PersistentDataType.STRING)
+        val type = entityResolver[entityClass] ?: return createVanillaInstance(entity)
 
-        // Reflection hacks since we have a custom handler
+        // The factories need the exact type to call the right create() method.
+        return if (entity is LivingEntity) type.create(entity) else type.create(entity)
+    }
+
+    /** Creates the wrapper made for this type of vanilla entity, or a general one if there is none. */
+    private fun createVanillaInstance(entity: Entity): LeveledEntity<*> {
+        val handler = vanillaEntityHandlers[entity.type] ?: return VanillaEntity(entity)
+        val entityClass = entity.type.entityClass
         try {
-            val clazz = entity.type.entityClass
-            ret = handler.getConstructor(clazz).newInstance(entity)
-            ret.setup()
-            ret.updateAttributes()
-            trackEntity(ret)
-            return ret
-        } catch (e: Exception) {
-            plugin.logger.severe(
-                String.format(
-                    "Failed to instantiate vanilla class handler %s for entity type %s. Ensure that a constructor exists using the %s class as a parameter.: %s",
-                    handler.getName(),
-                    entity.type,
-                    entity.type.entityClass,
-                    e
-                )
-            )
-            ret = VanillaEntity(entity)
-            ret.setup()
-            ret.updateAttributes()
-            trackEntity(ret)
-            return ret
+            return handler.getConstructor(entityClass).newInstance(entity)
+        } catch (exception: ReflectiveOperationException) {
+            plugin.logger.log(Level.SEVERE, "${handler.name} needs a working constructor that takes a $entityClass", exception)
+            return VanillaEntity(entity)
         }
     }
 
@@ -313,34 +288,8 @@ class EntityService : IService, Listener {
         if (instance != null)
             return instance
 
-        // Is this a player? We use a pretty barebones instance for players for least amount of interference possible
-        if (entity is Player) {
-            val leveledPlayer = LeveledPlayer(plugin, entity)
-            leveledPlayer.setup()
-            trackEntity(leveledPlayer)
-            return leveledPlayer
-        }
-
-        // Does this entity have an associated entity handler? If no, assume vanilla entity
-        val entityClass = entity.persistentDataContainer.get(classNamespacedKey, PersistentDataType.STRING)
-        if (entityClass == null || entityClass == VanillaEntity.VANILLA_CLASS_KEY)
-            return getNewVanillaEntityInstance(entity)
-
-        // We do have an associated handler
-        val type = entityResolver[entityClass]
-        if (type == null)
-            return getNewVanillaEntityInstance(entity)
-
-        // Create an instance of the handler and track it.
-        val leveled: LeveledEntity<*>
-
-        // This might seem confusing, but we have to force the right create() method to be called based on the type.
-        if (entity is LivingEntity)
-            leveled = type.create(entity)
-        else
-            leveled = type.create(entity)
-
-        leveled.setup()
+        val leveled = createInstance(entity)
+        leveled.attach()
         trackEntity(leveled)
         return leveled
     }
@@ -418,9 +367,6 @@ class EntityService : IService, Listener {
         val leveledSpawnEvent = LeveledEntitySpawnEvent(entity)
         leveledSpawnEvent.callEvent()
 
-        entity.updateAttributes()
-        entity.updateNametag()
-
         // If this entity is holding/wearing anything, we need to fix their items to have proper stats
         val itemService = SMPRPG.getService(ItemService::class.java)
         val equipment = event.getEntity().equipment
@@ -436,8 +382,7 @@ class EntityService : IService, Listener {
     }
 
     /**
-     * Every time an entity is spawned, we need to construct an instance for them, we do this just to make sure
-     * that at least every entity has some sort stat initialization
+     * Gives every entity that spawns or loads a wrapper, which sets up its stats.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     @Suppress("unused")
@@ -453,9 +398,7 @@ class EntityService : IService, Listener {
         if (event.getEntity() !is LivingEntity && event.getEntity() !is Display)
             return
 
-        val leveled = getEntityInstance(event.getEntity())
-        leveled.updateAttributes()
-        trackEntity(leveled)
+        getEntityInstance(event.getEntity())
     }
 
     @EventHandler
@@ -463,7 +406,6 @@ class EntityService : IService, Listener {
     private fun onPlayerJoin(event: PlayerJoinEvent) {
         val leveled = getPlayerInstance(event.getPlayer())
         leveled.updateAttributes()
-        trackEntity(leveled)
 
         // If they are in a non survival mode, full heal them.
         if (event.getPlayer().gameMode.isInvulnerable) {
@@ -626,8 +568,7 @@ class EntityService : IService, Listener {
         if (count >= CUSTOM_ENTITY_PROXIMITY_SPAWN_LIMIT)
             return
 
-        val entity = this.spawnCustomEntity(newEntity, event.location)
-        entity.setup()
+        this.spawnCustomEntity(newEntity, event.location)
     }
 
     /**

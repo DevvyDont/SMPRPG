@@ -1,0 +1,5 @@
+# SMPRPG rolls its own critical hits.
+_version: 33
+entities:
+  behavior:
+    disable-player-crits: true

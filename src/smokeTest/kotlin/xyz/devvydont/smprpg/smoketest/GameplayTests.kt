@@ -40,7 +40,6 @@ class GameplayTests {
         enchantmentsOnOneItemAddUp(),
         netherMobsAreStrongerThanOverworldMobs(),
         silverfishAndEndermitesAreArthropods(),
-        mobsKeepTheirLevel(),
         customIngredientsCanBeCrafted(),
         pluginItemsDoNotCountAsTheirVanillaMaterial(),
         choppingTreesRespectsTheLimit(),
@@ -77,14 +76,6 @@ class GameplayTests {
             mob.remove()
             expect(MobType.ARTHROPOD in mobTypes) { "the types of $type are $mobTypes" }
         }
-    }
-
-    private fun mobsKeepTheirLevel() = SmokeTest("mobs keep their level when their chunk loads again") {
-        val zombie = spawn(Bukkit.getWorlds().first())
-        SMPRPG.getService(EntityService::class.java).getEntityInstance(zombie).level = UNUSUAL_LEVEL
-        val reloaded = SMPRPG.getService(EntityService::class.java).getNewVanillaEntityInstance(zombie)
-        zombie.remove()
-        expectEquals(UNUSUAL_LEVEL, reloaded.level, "the level")
     }
 
     private fun customIngredientsCanBeCrafted() = SmokeTest("block recipes accept custom ingredients") {
@@ -230,7 +221,6 @@ class GameplayTests {
         val SKYROOT_LOG: Key = Key.of("smprpg:skyroot_log")
         const val REGION = "smoke-test"
         const val LOWEST_NETHER_LEVEL = 17
-        const val UNUSUAL_LEVEL = 73
         const val GRID_CELLS = 9
         const val LOG_POSITION = 6
         const val LOG_PILE_SIDE = 4

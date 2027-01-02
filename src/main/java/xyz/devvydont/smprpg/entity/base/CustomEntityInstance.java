@@ -51,9 +51,6 @@ public class CustomEntityInstance<T extends Entity> extends LeveledEntity<T> imp
     public void setup() {
         super.setup();
         setNoDropEquipment();
-
-        // Ensure the entity's level and stats are synced up!
-        setLevel(getLevel());
     }
 
     @Override
@@ -93,7 +90,6 @@ public class CustomEntityInstance<T extends Entity> extends LeveledEntity<T> imp
     public void updateAttributes() {
         updateBaseAttribute(AttributeWrapper.HEALTH, this._config.getBaseHealth());
         updateBaseAttribute(AttributeWrapper.STRENGTH, this._config.getBaseDamage());
-        heal();
     }
 
     public boolean isEntityOfType(Entity entity) {
