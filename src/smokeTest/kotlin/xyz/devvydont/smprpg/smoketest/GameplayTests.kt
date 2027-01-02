@@ -20,6 +20,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import xyz.devvydont.smprpg.SMPRPG
 import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
+import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.events.CustomEntityDamageByEntityEvent
 import xyz.devvydont.smprpg.hooks.RegionProtection
 import xyz.devvydont.smprpg.items.CustomItemType
@@ -44,6 +45,7 @@ class GameplayTests {
         criticalHitsAlwaysDealCriticalDamage(),
         enchantmentsOnOneItemAddUp(),
         netherMobsAreStrongerThanOverworldMobs(),
+        silverfishAndEndermitesAreArthropods(),
         mobsKeepTheirLevel(),
         customIngredientsCanBeCrafted(),
         pluginItemsDoNotCountAsTheirVanillaMaterial(),
@@ -87,6 +89,15 @@ class GameplayTests {
         val level = levelOf(zombie)
         zombie.remove()
         expect(level >= LOWEST_NETHER_LEVEL) { "a zombie in the nether is level $level" }
+    }
+
+    private fun silverfishAndEndermitesAreArthropods() = SmokeTest("silverfish and endermites count as arthropods") {
+        for (type in listOf(EntityType.SILVERFISH, EntityType.ENDERMITE)) {
+            val mob = spawn(Bukkit.getWorlds().first(), type)
+            val mobTypes = SMPRPG.getService(EntityService::class.java).getEntityInstance(mob).mobTypes
+            mob.remove()
+            expect(MobType.ARTHROPOD in mobTypes) { "the types of $type are $mobTypes" }
+        }
     }
 
     private fun mobsKeepTheirLevel() = SmokeTest("mobs keep their level when their chunk loads again") {
@@ -195,10 +206,10 @@ class GameplayTests {
         expectEquals(emptyList<String>(), coins.filter { it in sold }, "coins for sale")
     }
 
-    private fun spawn(world: World): LivingEntity {
+    private fun spawn(world: World, type: EntityType = EntityType.ZOMBIE): LivingEntity {
         val location = world.spawnLocation
         location.chunk.load()
-        return world.spawnEntity(location, EntityType.ZOMBIE) as LivingEntity
+        return world.spawnEntity(location, type) as LivingEntity
     }
 
     private fun levelOf(entity: LivingEntity): Int =

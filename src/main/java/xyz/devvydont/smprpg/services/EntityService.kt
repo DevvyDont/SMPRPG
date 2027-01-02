@@ -140,6 +140,8 @@ class EntityService : IService, Listener {
         vanillaEntityHandlers.put(EntityType.ZOMBIFIED_PIGLIN, LeveledZombifiedPiglin::class.java)
         vanillaEntityHandlers.put(EntityType.STRIDER, LeveledStrider::class.java)
         vanillaEntityHandlers.put(EntityType.ENDERMAN, LeveledEnderman::class.java)
+        vanillaEntityHandlers.put(EntityType.ENDERMITE, LeveledEndermite::class.java)
+        vanillaEntityHandlers.put(EntityType.SILVERFISH, LeveledSilverfish::class.java)
         vanillaEntityHandlers.put(EntityType.PHANTOM, LeveledPhantom::class.java)
         vanillaEntityHandlers.put(EntityType.ENDER_DRAGON, LeveledDragon::class.java)
         vanillaEntityHandlers.put(EntityType.WITHER, LeveledWither::class.java)
