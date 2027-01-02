@@ -503,6 +503,22 @@ public class LeveledPlayer extends LeveledEntity<Player> implements Listener {
         clearBelowNameHealthScore();
     }
 
+    /** Players log in with the health they left with. Their level follows from their skills and gear instead of being saved. */
+    @Override
+    protected boolean isNew() {
+        return false;
+    }
+
+    @Override
+    protected void initializeStats() {
+        setConfiguration(getDefaultConfiguration());
+    }
+
+    @Override
+    protected void saveLevel(int level) {
+        // Does nothing
+    }
+
     @Override
     public void setLevel(int level) {
         // Does nothing

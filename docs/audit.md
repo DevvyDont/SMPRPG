@@ -33,9 +33,8 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 2. **Menus allow normal clicks unless told otherwise.** Double-clicks, drags and offhand swaps are now blocked for every menu,
    but each one must still remember to block clicks on its own buttons and to return items.
 3. **Damage had no single path.** Fixed in M2: see [`adding-content.md`](adding-content.md#damage).
-4. **Nothing owned startup and cleanup.** Fixed in M2 with `Lifecycle`. Mobs still register a listener each, which the
-   entity work in M2 replaces.
-5. **Loading a mob is treated like spawning it.** Every chunk load heals it, and resets custom mobs to their default level.
+4. **Nothing owned startup and cleanup.** Fixed in M2 with `Lifecycle`.
+5. **Loading a mob was treated like spawning it.** Fixed in M2: see [`adding-content.md`](adding-content.md#mob).
 
 ## Item and money bugs
 
@@ -51,7 +50,6 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 | Problem | Where | Confidence | Fix |
 |---|---|---|---|
 | Custom mob goals run at half speed | Paper's goal wrapper updates every second tick | Checked | M6 |
-| Chunk loads heal mobs, and reset the level of custom ones | `entity/base/LeveledEntity.java:156` | Checked | M2 |
 | Low-level players can use any sword at full strength | `services/ItemService.kt:1687` | Checked | M4 |
 | Loot chests never include loot added in code | `services/LootService.kt:189` | Checked | M5 |
 | Damage Aura and Sonic Smash use other abilities' damage numbers | `DamageAuraAbilityHandler.kt:106` | Checked (Damage Aura) | M4 |
@@ -66,7 +64,6 @@ At the time there were no unit tests and about 155 compiler warnings. Now there 
 
 | Problem | Where | Confidence | Fix |
 |---|---|---|---|
-| Mob setup runs twice for some spawns | `services/EntityService.kt:654` | Checked | M2 |
 | Vanilla spawns are canceled even when the custom mob limit is reached | `services/EntityService.kt:645` | Checked | M6 |
 | Renaming a mob breaks saved spawners that use it | `SpawnableEntity:77` | Traced | M6 |
 | Furnaces and campfires search every recipe each tick | `listeners/crafting/CustomFurnaceController.kt` | Traced | M5 |

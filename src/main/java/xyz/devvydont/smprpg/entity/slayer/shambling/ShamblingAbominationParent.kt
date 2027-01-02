@@ -11,11 +11,13 @@ import org.bukkit.event.entity.EntityTransformEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.SkullMeta
 import org.bukkit.persistence.PersistentDataType
+import xyz.devvydont.smprpg.attribute.AttributeWrapper
 import xyz.devvydont.smprpg.entity.CustomEntityType
 import xyz.devvydont.smprpg.entity.MobType
 import xyz.devvydont.smprpg.entity.slayer.SlayerBossInstance
 import xyz.devvydont.smprpg.events.damage.DamageCalculationEvent
 import xyz.devvydont.smprpg.items.CustomItemType
+import xyz.devvydont.smprpg.services.AttributeService
 import xyz.devvydont.smprpg.items.blueprints.resources.scrolls.DynamicEnchantingScroll
 import xyz.devvydont.smprpg.items.interfaces.ICustomTextured
 import xyz.devvydont.smprpg.services.EnchantmentService
@@ -42,6 +44,7 @@ open class ShamblingAbominationParent
         mobTypes.add(MobType.UNDEAD);
 
         super.setup()
+        removeZombieLeaderBonus()
 
         // Setup equipment for boss
         val equipment = _entity!!.equipment
@@ -72,6 +75,11 @@ open class ShamblingAbominationParent
             .set(KeyStore.SLAYER_SPAWN_TYPE, PersistentDataType.STRING, SPAWN_MOB_FLAG)
     }
 
+    /** Vanilla gives some zombies several times more health when they spawn. */
+    private fun removeZombieLeaderBonus() {
+        AttributeService.instance.getAttribute(_entity!!, AttributeWrapper.HEALTH)?.clearModifiers()
+    }
+
     override fun getSkillExperienceMultiplier(): Double {
         return 10.0
     }
@@ -81,26 +89,6 @@ open class ShamblingAbominationParent
      */
     override fun getTimeLimit(): Long {
         return 60L * 5L
-    }
-
-    override fun getLevel(): Int {
-        return when (entityType) {
-            CustomEntityType.SHAMBLING_ABOMINATION_2 -> 20
-            CustomEntityType.SHAMBLING_ABOMINATION_3 -> 30
-            CustomEntityType.SHAMBLING_ABOMINATION_4 -> 40
-            CustomEntityType.SHAMBLING_ABOMINATION_5 -> 50
-            else -> 10
-        }
-    }
-
-    override fun getMaxHp(): Double {
-        return when (entityType) {
-            CustomEntityType.SHAMBLING_ABOMINATION_2 -> 25_000.0
-            CustomEntityType.SHAMBLING_ABOMINATION_3 -> 300_000.0
-            CustomEntityType.SHAMBLING_ABOMINATION_4 -> 1_500_000.0
-            CustomEntityType.SHAMBLING_ABOMINATION_5 -> 10_000_000.0
-            else -> 1_000.0
-        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

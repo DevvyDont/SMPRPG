@@ -1,0 +1,10 @@
+# The caps that the README asks for. Without them, no mob gets past 1024 health.
+_version: 32
+attributes:
+  overrides:
+    minecraft:attack_damage:
+      max: 2.0E9
+    minecraft:max_absorption:
+      max: 2.0E9
+    minecraft:max_health:
+      max: 2.0E9

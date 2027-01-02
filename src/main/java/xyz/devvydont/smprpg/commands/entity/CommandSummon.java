@@ -67,7 +67,6 @@ public class CommandSummon extends LegacyCommand {
                 Entity entity = commandSourceStack.getLocation().getWorld().spawnEntity(commandSourceStack.getLocation(), type, CreatureSpawnEvent.SpawnReason.CUSTOM);
                 if (level >= 0 && entity instanceof LivingEntity living) {
                     var leveled = SMPRPG.getService(EntityService.class).getEntityInstance(living);
-                    leveled.setup();
                     leveled.setLevel(level);
                 }
                 executor.sendMessage(ComponentUtils.success("Successfully spawned a " + toSpawn + " (lv. " + level + ")"));

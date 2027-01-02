@@ -19,6 +19,7 @@ import xyz.devvydont.smprpg.util.items.ChancedItemDrop;
 import xyz.devvydont.smprpg.util.items.LootDrop;
 import xyz.devvydont.smprpg.util.persistence.KeyStore;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -41,7 +42,18 @@ public class CastleDweller extends CustomEntityInstance<ZombieVillager> {
         mobTypes.add(MobType.HUMANOID);
 
         super.setup();
-        var professions = new java.util.ArrayList<>(RegistryAccess.registryAccess().getRegistry(RegistryKey.VILLAGER_PROFESSION).stream().toList());
+        // Patch to remove the chance of spawning in w/ the "zombie leader bonus" modifier. This is a vanilla mechanic.
+        var hp = AttributeService.getInstance().getAttribute(_entity, AttributeWrapper.HEALTH);
+        if (hp != null)
+            hp.clearModifiers();
+
+        _entity.getPersistentDataContainer().set(KeyStore.SLAYER_SPAWN_TYPE, PersistentDataType.STRING, ShamblingAbominationParent.SPAWN_MOB_FLAG);
+        hp.save(_entity, AttributeWrapper.HEALTH);
+    }
+
+    @Override
+    protected void onFirstSpawn() {
+        var professions = new ArrayList<>(RegistryAccess.registryAccess().getRegistry(RegistryKey.VILLAGER_PROFESSION).stream().toList());
         Collections.shuffle(professions);
         var profession = professions.getFirst();
         _entity.setVillagerProfession(profession);
@@ -58,16 +70,7 @@ public class CastleDweller extends CustomEntityInstance<ZombieVillager> {
 
         if (Math.random() < .33)
             _entity.getEquipment().setChestplate(getAttributelessItem(Material.GOLDEN_CHESTPLATE));
-        
-        // Patch to remove the chance of spawning in w/ the "zombie leader bonus" modifier. This is a vanilla mechanic.
-        var hp = AttributeService.getInstance().getAttribute(_entity, AttributeWrapper.HEALTH);
-        if (hp != null)
-            hp.clearModifiers();
-
-        _entity.getPersistentDataContainer().set(KeyStore.SLAYER_SPAWN_TYPE, PersistentDataType.STRING, ShamblingAbominationParent.SPAWN_MOB_FLAG);
-        hp.save(_entity, AttributeWrapper.HEALTH);
     }
-
 
     @Override
     public @Nullable Collection<LootDrop> getItemDrops() {

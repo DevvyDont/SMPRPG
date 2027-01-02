@@ -272,7 +272,6 @@ class IllagerWarlockSpellGoal(val slayer : IllagerWarlockParent, val spawnPlayer
                                 ), EntityType.VEX, CreatureSpawnEvent.SpawnReason.CUSTOM
                             )
                             val leveledVex = SMPRPG.getService(EntityService::class.java).getEntityInstance(vex)
-                            leveledVex.setup()
                             leveledVex.setLevel(slayer.level - 10)
                         }
                     }

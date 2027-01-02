@@ -817,7 +817,6 @@ public abstract class BossInstance<T extends LivingEntity> extends LeveledEntity
         cleanupScoreboard();
         resetWipeMechanics();
         scoreboard = new BossSidebar(getPowerComponent().append(ComponentUtils.SPACE).append(getNameComponent()));
-        heal();
         bossBar = createBossBar();
         cleanupBrainTickTask();
         entityBrainTask = Bukkit.getScheduler().runTaskTimer(_plugin, this::tick, 1, 1);

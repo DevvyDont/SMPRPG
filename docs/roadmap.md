@@ -61,7 +61,8 @@ Large refactors without tests would be guesswork.
       rating stage has no effect until the rebalance after M4.
 - [x] **Warnings.** Any compiler warning in Kotlin, or use of something deprecated in Java, fails the build.
 - [ ] **Attributes.** Keep live values in memory on the entity, and save only what must persist.
-- [ ] **Entities.** Separate "spawned" from "loaded", and use one event dispatcher instead of a listener per mob.
+- [x] **Entities.** Loading a mob keeps its level, health and random gear, and only spawning sets them. One event dispatcher
+      replaces the listener per mob. See [`adding-content.md`](adding-content.md#mob).
 - [ ] **Player snapshot.** A read-only copy of stats, skills, gear, inventory and balance, built on the main thread. The stats
       menus use it first, and the website later.
 

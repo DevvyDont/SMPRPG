@@ -40,7 +40,6 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
     protected final SMPRPG _plugin;
     protected final T _entity;
     public ArrayList<MobType> mobTypes = new ArrayList<>();
-    private boolean _setupFinished = false;
     public EntityTracker entityTracker = null;
 
     protected EntityConfiguration _config = EntityConfiguration.DEFAULT;
@@ -88,30 +87,71 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
     public abstract void updateAttributes();
 
     /**
-     * Setup this entity. This is called any time an entity instance is attached to a vanilla Minecraft entity.
+     * Attaches this wrapper to its entity. {@link EntityService} calls this once, right after creating the wrapper.
+     * <p>
+     * Entities are wrapped both when they spawn and every time they load. Only a new entity starts with full health; one
+     * that loads keeps the level and health it was saved with.
      */
-    public void setup() {
-
-        if (_setupFinished)
+    public final void attach() {
+        var isNew = isNew();
+        setup();
+        if (!isNew)
             return;
+
+        onFirstSpawn();
+        heal();
+    }
+
+    /**
+     * Whether this entity has never been set up before. Every entity we set up is saved with its level.
+     * @return true if the entity just spawned, false if it was loaded.
+     */
+    protected boolean isNew() {
+        return getSavedLevel() == null;
+    }
+
+    /**
+     * Called once in the life of an entity, after its first setup. Anything random belongs here, because {@link #setup()}
+     * also runs every time the entity loads.
+     */
+    protected void onFirstSpawn() {
+    }
+
+    /**
+     * Setup this entity. This runs when the entity spawns and again every time it loads, so it must lead to the same
+     * result each time. Use {@link #onFirstSpawn()} for anything that should only happen once.
+     */
+    protected void setup() {
 
         // Tag this entity class so we can construct it later.
         this.applyPersistentEntityClassTag();
-
-        // Set the initial required configuration of this entity.
-        this.setConfiguration(this.getDefaultConfiguration());
+        this.initializeStats();
 
         // Update the nametag.
         this.dimNametag();
         this.updateNametag();
         if (_entity instanceof LivingEntity living)
             living.setMaximumNoDamageTicks(this.getInvincibilityTicks());
+    }
 
-        // If this entity is tamed by a player, scale them to their owner. Fails silently if they don't exist.
+    /**
+     * Gives this entity the level it was saved with, or an initial one if it is new, along with the stats for that level.
+     */
+    protected void initializeStats() {
+        var savedLevel = getSavedLevel();
+        this.setLevel(savedLevel != null ? savedLevel : getInitialLevel());
+
+        // If this entity is tamed by a player, scale them to their owner. Keeps its level while the owner is away.
         if (_entity instanceof Tameable tameable && tameable.getOwnerUniqueId() != null)
             this.copyLevel(Bukkit.getEntity(tameable.getOwnerUniqueId()));
+    }
 
-        _setupFinished = true;
+    /**
+     * Decides the level of an entity that just spawned.
+     * @return The level to start with.
+     */
+    protected int getInitialLevel() {
+        return getDefaultConfiguration().getBaseLevel();
     }
 
     /**
@@ -151,10 +191,33 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
         return _config;
     }
 
+    /**
+     * Changes the level and stats of this entity. It keeps the same share of its health.
+     * @param config The new level and stats.
+     */
     public void setConfiguration(EntityConfiguration config) {
         this._config = config;
-        this.setLevel(config.getBaseLevel());
-        this.updateAttributes();
+        this.saveLevel(config.getBaseLevel());
+        this.keepHealthPercentage(this::updateAttributes);
+        this.updateNametag();
+    }
+
+    private void keepHealthPercentage(Runnable change) {
+        var maxHealth = _entity instanceof LivingEntity living ? living.getAttribute(Attribute.MAX_HEALTH) : null;
+        if (maxHealth == null) {
+            change.run();
+            return;
+        }
+
+        // Lowering max health also lowers health, so both have to be read before the change.
+        var living = (LivingEntity) _entity;
+        var oldMaxHealth = maxHealth.getValue();
+        var percentage = living.getHealth() / oldMaxHealth;
+        change.run();
+
+        var newMaxHealth = maxHealth.getValue();
+        if (newMaxHealth != oldMaxHealth && !living.isDead())
+            living.setHealth(Math.min(newMaxHealth, newMaxHealth * percentage));
     }
 
     /**
@@ -380,13 +443,20 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
     }
 
     /**
-     * Checks if this entity has a level set in their PDC. If a level is not set, then calls to getLevel() will result
-     * in the default level being returned. An entity with a persistent level set will be prevented from having their
-     * stats recalculated when they load in the world.
-     * @return true if this entity has a persistent level set.
+     * The level this entity was saved with.
+     * @return The level, or null if this entity was never set up before.
      */
-    protected boolean hasLevelSet() {
-        return _entity.getPersistentDataContainer().has(EntityService.getLevelNamespacedKey(), PersistentDataType.INTEGER);
+    @Nullable
+    private Integer getSavedLevel() {
+        return _entity.getPersistentDataContainer().get(EntityService.getLevelNamespacedKey(), PersistentDataType.INTEGER);
+    }
+
+    /**
+     * Stores the level on the entity, so it still has it after loading again.
+     * @param level The level to store.
+     */
+    protected void saveLevel(int level) {
+        _entity.getPersistentDataContainer().set(EntityService.getLevelNamespacedKey(), PersistentDataType.INTEGER, level);
     }
 
     /**
@@ -394,22 +464,18 @@ public abstract class LeveledEntity<T extends Entity> implements LootSource {
      * @return an integer representing the current level of this entity
      */
     public int getLevel() {
-        return _entity.getPersistentDataContainer().getOrDefault(EntityService.getLevelNamespacedKey(), PersistentDataType.INTEGER, this._config.getBaseLevel());
+        var savedLevel = getSavedLevel();
+        return savedLevel != null ? savedLevel : this._config.getBaseLevel();
     }
 
     /**
-     * Sets the level stored on this entity. The level you set will be persistent so that it will successfully
-     * restore itself to its proper state on reloads.
+     * Sets the level of this entity and scales its stats to match. The level is saved, so the entity has the same stats
+     * when it loads again. Stats always scale from the default configuration, so rounding errors can't add up.
      * @param level The level to set the entity to
      */
     public void setLevel(int level) {
-        _entity.getPersistentDataContainer().set(EntityService.getLevelNamespacedKey(), PersistentDataType.INTEGER, level);
-
-        // If the level changed, we should scale their stats to reflect it.
-        if (_config.getBaseLevel() != level)
-            this.setConfiguration(EntityConfiguration.scale(_config, level));
-
-        updateNametag();
+        var defaults = getDefaultConfiguration();
+        this.setConfiguration(defaults.getBaseLevel() == level ? defaults : EntityConfiguration.scale(defaults, level));
     }
 
     /**

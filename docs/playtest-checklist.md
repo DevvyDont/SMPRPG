@@ -67,6 +67,14 @@ Normal hits deal the same damage as before. These are different on purpose:
 - [ ] **Zero gravity blocks:** you can move in every direction, jump and sneak inside one.
 - [ ] **Restart the server** with items on the market and money changing hands just before. Everything is still there.
 
+## Changed by mobs keeping their state
+
+- [ ] **Hurt mobs stay hurt** when you leave and come back. This includes bosses, which used to heal. Check that leaving a boss
+      fight to recover doesn't make it too easy.
+- [ ] **Pets** keep their level while their owner is offline, and follow the owner's level when both are around. Where they are
+      no longer matters: a pet in the Nether used to be at least as strong as the mobs there.
+- [ ] **Changing a mob's level**, such as by taming it, keeps its share of health instead of healing it.
+
 ## World generation
 
 Use newly generated chunks. Old chunks keep whatever was generated in them.

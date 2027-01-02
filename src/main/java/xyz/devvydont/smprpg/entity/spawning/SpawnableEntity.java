@@ -111,7 +111,6 @@ public record SpawnableEntity(@Nullable CustomEntityType custom, @NotNull Entity
         }
 
         var leveled = entityService.getEntityInstance(living);
-        leveled.setup();
         if (level > 0)
             leveled.setLevel(level);
         return leveled;
