@@ -80,10 +80,11 @@ class ShroudedEffect(service: SpecialEffectService, player: Player, seconds: Int
     /*
      * If our player receives damage from another entity while shrouded, don't do any damage.
      */
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler
     @Suppress("unused")
     private fun onReceiveDamageWhileShrouded(event: DamageCalculationEvent) {
-        if (event.damaged == player && event.dealer != null)
+        val isHit = event.dealer != null || event.projectile != null
+        if (event.damaged == player && isHit)
             event.limitDamage(0.0)
     }
 

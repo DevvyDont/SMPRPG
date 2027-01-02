@@ -57,6 +57,8 @@ Normal hits deal the same damage as before. These are different on purpose:
       absorption number shows.
 - [ ] **Magic weapons** only use mana when they really deal damage.
 - [ ] **Ender pearls** ignore difficulty and armor.
+- [ ] **Dragon summoning crystals** deal 1000 damage on Normal when they explode. Difficulty now changes that.
+- [ ] **Shields** block attacks, but not falling, fire or poison.
 - [ ] **Fishing** in water, lava and the void still catches the right things.
 
 ## World generation

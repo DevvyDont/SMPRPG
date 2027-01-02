@@ -59,6 +59,7 @@ Every hit goes through `DamageListener`, which replaces vanilla damage with ours
 `(base + flat) * (1 + bonuses) * every stage`, then the boss cap, then any limit.
 
 To change damage, listen to `DamageCalculationEvent`. It fires for attacks and for the environment, where `dealer` is null.
+Return early on a null `dealer` if your change is only about attacks.
 
 ```kotlin
 @EventHandler

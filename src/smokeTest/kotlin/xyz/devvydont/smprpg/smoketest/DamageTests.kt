@@ -12,6 +12,7 @@ import org.bukkit.entity.EnderPearl
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
+import org.bukkit.entity.Shulker
 import org.bukkit.entity.Zombie
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
@@ -53,6 +54,7 @@ class DamageTests {
         criticalHitsMultiply(),
         arrowsUseTheDamageTheyWereShotWith(),
         environmentalDamageIgnoresDefense(),
+        shulkerShellsOnlyStopAttacks(),
         enderPearlsDealAShareOfHealth(),
         difficultyChangesDamageTaken(),
         playersDealLessDamageToPlayers(),
@@ -99,6 +101,14 @@ class DamageTests {
         target.equipment!!.setHelmet(item(Material.IRON_HELMET).apply { addUnsafeEnchantment(Enchantment.FIRE_PROTECTION, 1) })
         val protection = 1 - FireProtectionEnchantment.getFireResistancePercent(1) / 100.0
         expectDamage(HEALTH / HALF_HEARTS * protection, target.hitBy(null, DamageType.ON_FIRE))
+    }
+
+    private fun shulkerShellsOnlyStopAttacks() = SmokeTest("closed shulkers still starve") {
+        val shulker = Bukkit.getWorlds().first().spawn(spawnPoint(), Shulker::class.java)
+        prepare(shulker)
+        val damage = shulker.hitBy(null, DamageType.STARVE)
+        shulker.remove()
+        expectDamage(HEALTH / HALF_HEARTS, damage)
     }
 
     private fun enderPearlsDealAShareOfHealth() = SmokeTest("ender pearls deal a share of health") {

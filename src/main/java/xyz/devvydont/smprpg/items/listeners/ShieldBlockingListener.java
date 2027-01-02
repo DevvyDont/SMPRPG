@@ -20,6 +20,10 @@ public class ShieldBlockingListener extends ToggleableListener {
     @EventHandler
     public void onBlockDamageWithShield(DamageCalculationEvent event) {
 
+        // Shields only block attacks, not the environment.
+        if (event.dealer == null)
+            return;
+
         // Is the receiver a player?
         if (!(event.damaged instanceof Player player))
             return;

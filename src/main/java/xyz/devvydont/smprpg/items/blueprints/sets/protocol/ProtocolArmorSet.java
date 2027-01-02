@@ -122,6 +122,9 @@ public class ProtocolArmorSet extends CustomAttributeItem implements IEquippable
     @EventHandler
     public void __onTakeDamageInEnd(DamageCalculationEvent event) {
 
+        if (event.dealer == null)
+            return;
+
         if (!event.damaged.getWorld().getEnvironment().equals(World.Environment.THE_END))
             return;
 

@@ -5,6 +5,7 @@ import org.bukkit.entity.Ageable
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
+import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause
 import org.bukkit.potion.PotionEffectType
@@ -17,11 +18,11 @@ import xyz.devvydont.smprpg.services.EntityService
 /** The modifiers that every attack goes through. Items, enchantments and mobs add theirs by listening to the event. */
 internal object AttackModifiers {
 
-    /** Baby mobs are hard to hit, so they deal much less damage. */
+    /** Baby mobs are hard to hit, so they deal much less damage up close. */
     private const val BABY_DAMAGE = 0.2
 
     fun apply(calculation: DamageCalculation, event: EntityDamageEvent, attacker: Entity, criticalTier: Int) {
-        calculation.multiply(DamageStage.ATTACK, attackMultiplier(event.cause, attacker))
+        calculation.multiply(DamageStage.ATTACK, attackMultiplier(event, attacker))
         calculation.multiply(DamageStage.STRENGTH, effectMultiplier(event.cause, attacker))
         if (criticalTier > 0)
             calculation.multiply(DamageStage.CRITICAL, CriticalHits.multiplier(attacker, criticalTier))
@@ -29,8 +30,10 @@ internal object AttackModifiers {
         calculation.multiply(DamageStage.DIFFICULTY, difficultyMultiplier(event.entity, attacker))
     }
 
-    private fun attackMultiplier(cause: DamageCause, attacker: Entity): Double {
-        if (attacker is Ageable && !attacker.isAdult)
+    private fun attackMultiplier(event: EntityDamageEvent, attacker: Entity): Double {
+        val cause = event.cause
+        val damager = (event as? EntityDamageByEntityEvent)?.damager
+        if (damager is Ageable && !damager.isAdult)
             return BABY_DAMAGE
         if (attacker is Player && cause == DamageCause.ENTITY_ATTACK)
             return DamageFormulas.chargeMultiplier(meleeCharge(attacker))
